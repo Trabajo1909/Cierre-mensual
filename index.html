@@ -434,7 +434,7 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 157 · Recibos de nómina en un solo PDF</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 158 · Subir acuses de cancelación desde el aviso</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button>
         <span class="year-nav">
@@ -2084,6 +2084,10 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   $("months").addEventListener("click", e => { const b = e.target.closest("[data-mes]"); if(b){ mesSel = +b.dataset.mes; renderFacturas(); } });
 
   const CICLO_F = ["", "done", "na"];
+  // El panel de cancelados también permite subir o ver el acuse
+  $("obsPanel").addEventListener("click", e => { const aup = e.target.closest("[data-acuseup]"), adl = e.target.closest("[data-acusedl]");
+    if(aup){ acusePara = aup.dataset.acuseup; $("acuseFile").click(); return; }
+    if(adl){ const f = facturas.find(x=>x.id===adl.dataset.acusedl); if(f && f.acuseCancel) descargarAsset(f.acuseCancel, true); } });
   $("fsheet").addEventListener("click", async e => {
     const aup = e.target.closest("[data-acuseup]"), adl = e.target.closest("[data-acusedl]");
     if(aup){ acusePara = aup.dataset.acuseup; $("acuseFile").click(); return; }
@@ -5974,7 +5978,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       if(afecta.length) out.push(`Ya presentaste ${afecta.join(", ")} de ${nom} con este comprobante incluido: revisa si necesitas una complementaria.`);
       if(balanzas[mesKey(anio, m)]) out.push(`La balanza de ${nom} ya la tenías revisada: vuelve a revisarla después de corregir.`);
     }
-    if(/^Factura/.test(clase) && !x.acuseCancel) out.push("Falta guardar el acuse de cancelación del SAT: súbelo en Facturas, en la fila de esta factura.");
+    if(/^Factura/.test(clase) && !x.acuseCancel) out.push("Falta guardar el acuse de cancelación del SAT: súbelo aquí con «Subir acuse de cancelación».");
     if(!out.length) out.push("No encontré otros movimientos ligados; solo confirma que no la hayas registrado en CONTPAQi.");
     return out;
   }
@@ -5991,7 +5995,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     el.innerHTML = `<div class="bpanel" style="margin:0 0 16px;border-left:4px solid var(--late)"><h3>Comprobantes cancelados por revisar<small>Estaban en tus cálculos y se cancelaron. Revisa lo que dejaron pendiente.</small></h3><div class="sheet" style="border:none;border-radius:0"><table class="decl"><tbody>
       ${pend.map(o=>`<tr><td><span class="aut">${esc(o.clase)}</span><div><strong>${esc(o.nombre)}</strong> · ${money.format(+o.total||0)} · ${fechaCorta(o.fecha)} ${String(o.fecha).slice(0,4)}</div><div class="uuid">${esc(o.uuid)}</div>
         <ul style="margin:6px 0 0;padding-left:18px;font-size:13px">${(o.impactos||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></td>
-        <td style="text-align:right;white-space:nowrap">${canWrite?`<button class="btn sm" data-obsok="${esc(o.id)}">Ya lo revisé</button>${o.manual && (facturas.find(f=>f.uuid===o.uuid)||{}).canceladaManual && !(facturas.find(f=>f.uuid===o.uuid)||{}).acuseCancel ? `<div style="margin-top:6px"><button class="linkbtn" data-obsdeshacer="${esc(o.uuid)}">Fue un error: volver a vigente</button></div>` : ""}`:""}<div class="fsub" style="margin-top:4px">${o.manual?"Marcada por ti":"Detectada"} ${fechaCorta(o.detectada)}</div></td></tr>`).join("")}
+        <td style="text-align:right;white-space:nowrap">${(()=>{ const fx = facturas.find(f=>f.uuid===o.uuid); if(!fx) return ""; return fx.acuseCancel ? `<div style="margin-bottom:6px"><button class="doc" data-acusedl="${esc(fx.id)}">Acuse de cancelación</button></div>` : canWrite ? `<div style="margin-bottom:6px"><button class="btn sm primary" data-acuseup="${esc(fx.id)}">Subir acuse de cancelación</button></div>` : ""; })()}${canWrite?`<button class="btn sm" data-obsok="${esc(o.id)}">Ya lo revisé</button>${o.manual && (facturas.find(f=>f.uuid===o.uuid)||{}).canceladaManual && !(facturas.find(f=>f.uuid===o.uuid)||{}).acuseCancel ? `<div style="margin-top:6px"><button class="linkbtn" data-obsdeshacer="${esc(o.uuid)}">Fue un error: volver a vigente</button></div>` : ""}`:""}<div class="fsub" style="margin-top:4px">${o.manual?"Marcada por ti":"Detectada"} ${fechaCorta(o.detectada)}</div></td></tr>`).join("")}
       </tbody></table></div></div>`;
   }
   $("obsPanel").addEventListener("click", async e => {
