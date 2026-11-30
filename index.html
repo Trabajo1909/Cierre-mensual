@@ -123,6 +123,8 @@ tfoot td.act{font-size:13px}
 .mchip small{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-top:1px}
 .mchip.ok{background:var(--done-fill);border-color:var(--done)}
 .mchip.ok small{color:var(--done-ink)}
+.mchip.wip{background:var(--wip-fill);border-color:var(--wip)}
+.mchip.wip small{color:var(--wip-ink)}
 .mchip.pend small{color:var(--wip-ink)}
 .mchip.pend{border-color:var(--wip)}
 .mchip.vacio{color:var(--muted);opacity:.6}
@@ -434,7 +436,7 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 161 · Lista de cierre en el tablero y en PDF</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 162 · Ventas: registrado o por registrar</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button>
         <span class="year-nav">
@@ -9471,7 +9473,10 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     $("yearLabel").textContent = year;
     if(!vpMes) vpMes = year===now.getFullYear() ? now.getMonth()+1 : 12;
     const f = money.format, enAnio = ventasP.filter(v=>String(v.fecha).startsWith(String(year)));
-    $("vpmonths").innerHTML = Array.from({length:12},(_,i)=>{ const xs = enAnio.filter(v=>+v.fecha.slice(5,7)===i+1 && !esCancelada(v)); return `<button class="mchip ${xs.length?"ok":""}" data-vpmes="${i+1}" aria-current="${vpMes===i+1}"><b>${ABR[i]}</b><small>${xs.length?f(r2(xs.reduce((s,v)=>s+ventaNeta(v),0))).replace(/\.\d\d$/,""):"—"}</small></button>`; }).join("");
+    // Color del mes: verde solo si las pólizas de esas ventas ya están en tus pólizas de CONTPAQi; ámbar si faltan por registrar
+    const regMes = mm => { try{ const ps = polizasMes(year, mm, "plat"); return {tot: ps.length, ya: ps.filter(p=>p.ya).length}; }catch(_){ return {tot:0, ya:0}; } };
+    $("vpmonths").innerHTML = Array.from({length:12},(_,i)=>{ const xs = enAnio.filter(v=>+v.fecha.slice(5,7)===i+1 && !esCancelada(v)); const rg = xs.length ? regMes(i+1) : {tot:0, ya:0}, listo = rg.tot>0 && rg.ya===rg.tot;
+      return `<button class="mchip ${!xs.length?"":listo?"ok":"wip"}" data-vpmes="${i+1}" aria-current="${vpMes===i+1}" title="${!xs.length?"Sin ventas":listo?"Ventas cargadas y registradas en CONTPAQi":`Ventas cargadas · ${rg.tot-rg.ya} de ${rg.tot} pólizas por registrar en CONTPAQi`}"><b>${ABR[i]}</b><small>${xs.length?f(r2(xs.reduce((s,v)=>s+ventaNeta(v),0))).replace(/\.\d\d$/,""):"—"}${xs.length?`<br>${listo?"Registrado":`${rg.tot-rg.ya} por registrar`}`:""}</small></button>`; }).join("");
     const mk = mesKey(year, vpMes), delMes = ventasP.filter(v=>String(v.fecha).slice(0,7)===mk), plats = [...new Set(ventasP.map(v=>v.plataforma))];
     const qv = normTxt(vpBuscar), opDe = v => libsDeVenta(v).map(l=>l.op).join(" ");
     const lista = (qv ? ventasP.filter(v=>String(v.fecha).startsWith(String(year))) : delMes).filter(v=>(!vpPlat || v.plataforma===vpPlat) && (!qv || normTxt(`${v.orden} ${v.producto} ${v.sku||""} ${v.idPago||""} ${opDe(v)}`).includes(qv))).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
