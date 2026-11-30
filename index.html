@@ -434,7 +434,7 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 158 · Subir acuses de cancelación desde el aviso</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 160 · Ayuda para imprimir a dos caras</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button>
         <span class="year-nav">
@@ -4703,7 +4703,8 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   // Un solo PDF con varios papeles de trabajo, uno tras otro
   async function papelesJuntos(claves, y, m){
     await loadLibs("pdflib"); const {PDFDocument} = window.PDFLib, out = await PDFDocument.create();
-    for(const cl of claves){ const p = await papelTrabajo(cl, y, m, true); const src = await PDFDocument.load(await p.blob.arrayBuffer()); (await out.copyPages(src, src.getPageIndices())).forEach(pg=>out.addPage(pg)); }
+    const ambos = await confirmar("¿Lo vas a imprimir por ambos lados? Si dices que sí, cada papel de trabajo empieza en una hoja nueva.");
+    for(const cl of claves){ const p = await papelTrabajo(cl, y, m, true); const src = await PDFDocument.load(await p.blob.arrayBuffer()); const pags = await out.copyPages(src, src.getPageIndices()); pags.forEach(pg=>out.addPage(pg)); if(ambos && pags.length % 2 === 1){ const s = pags[pags.length-1].getSize(); out.addPage([s.width, s.height]); } }
     await guardarArchivo(`Papeles de trabajo ${empresaNombre} ${ABR[m-1]} ${y}.pdf`, new Blob([await out.save()], {type:"application/pdf"}));
   }
   async function papelesTodos(y, m, elegidos){
@@ -8534,7 +8535,9 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
 
   $("verCerrar").onclick = () => { $("verDlg").close(); };
   $("verImprimir").onclick = async () => { if(!verActual) return; const s = await verBlobSalida(); if(!s) return; const url = URL.createObjectURL(s.blob.type ? s.blob : new Blob([s.blob], {type: /\.pdf$/i.test(s.nombre) ? "application/pdf" : "application/octet-stream"}));
-    const w = window.open(url, "_blank"); if(!w){ toast("Tu navegador bloqueó la ventana. En el iPad usa Enviar → Imprimir."); return; } setTimeout(()=>{ try{ w.focus(); w.print(); }catch(_){} }, 1200); };
+    const w = window.open(url, "_blank"); if(!w){ toast("Tu navegador bloqueó la ventana. En el iPad usa Enviar → Imprimir."); return; }
+    toast("Para dos caras: en la ventana de imprimir abre «Más configuración» y elige «Imprimir en ambas caras · voltear por el borde largo», o usa «Imprimir con el cuadro de diálogo del sistema».");
+    setTimeout(()=>{ try{ w.focus(); w.print(); }catch(_){} }, 1200); };
   $("verDlg").addEventListener("close", () => { $("verDlg").style.display = "none"; verActual = null; });
   $("verDescargar").onclick = async () => { if(!verActual) return; if(!downloads){ toast("Las descargas no están disponibles en esta vista."); return; } const s = await verBlobSalida(); if(!s) return; try{ await downloads.save({filename: s.nombre, data: s.blob}); }catch(_){ toast("No se pudo descargar el archivo."); } };
   $("verCompartir").onclick = async () => { if(!verActual) return; const s = await verBlobSalida(); if(!s) return; const f = new File([s.blob], s.nombre, {type: s.blob.type || "application/octet-stream"});
@@ -9625,8 +9628,11 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     const xs = nominas.filter(n=>n.anio===year && n.mes===nomMes && vigente(n)).sort((a,b)=>String(a.fechaPago).localeCompare(String(b.fechaPago)) || String(a.nombre).localeCompare(String(b.nombre)));
     const con = xs.filter(n=>(cfdiMap[String(n.uuid).toUpperCase()]||{}).pdf), sin = xs.length - con.length;
     if(!con.length){ toast(xs.length ? "Ningún recibo de este mes tiene su PDF. Súbelos con \"Subir PDF y XML de recibos\"." : "No hay recibos en este mes."); return; }
+    const ambos = await confirmar("¿Lo vas a imprimir por ambos lados? Si dices que sí, cada recibo empieza en una hoja nueva (se agrega una página en blanco cuando hace falta), para que no quede un recibo en la parte de atrás de otro.");
     try{ setSaving(`Juntando ${con.length} recibos…`); await loadLibs("pdflib"); const {PDFDocument} = window.PDFLib, out = await PDFDocument.create(); let n = 0;
-      for(const nm of con){ const a = cfdiMap[String(nm.uuid).toUpperCase()].pdf; try{ const r0 = await fetch("/_blob/"+a.id); if(!r0.ok) continue; const src = await PDFDocument.load(await r0.arrayBuffer(), {ignoreEncryption:true}); (await out.copyPages(src, src.getPageIndices())).forEach(pg=>out.addPage(pg)); n++; setSaving(`Juntando ${n} de ${con.length}…`); }catch(err){ console.error(err); } }
+      for(const nm of con){ const a = cfdiMap[String(nm.uuid).toUpperCase()].pdf; try{ const r0 = await fetch("/_blob/"+a.id); if(!r0.ok) continue; const src = await PDFDocument.load(await r0.arrayBuffer(), {ignoreEncryption:true}); const pags = await out.copyPages(src, src.getPageIndices()); pags.forEach(pg=>out.addPage(pg));
+        if(ambos && pags.length % 2 === 1){ const ult = pags[pags.length-1].getSize(); out.addPage([ult.width, ult.height]); }
+        n++; setSaving(`Juntando ${n} de ${con.length}…`); }catch(err){ console.error(err); } }
       setSaving(""); if(!n){ toast("No pude abrir los PDF de los recibos."); return; }
       const nombre = `Recibos de nomina ${empresaNombre} ${ABR[nomMes-1]} ${year}.pdf`, blob = new Blob([await out.save()], {type:"application/pdf"});
       toast(`Listo: ${n} recibos en un solo PDF${sin?` (${sin} sin PDF no se incluyeron)`:""}. Usa Imprimir arriba.`);
