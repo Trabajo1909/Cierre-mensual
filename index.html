@@ -434,7 +434,7 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 160 · Ayuda para imprimir a dos caras</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 161 · Lista de cierre en el tablero y en PDF</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button>
         <span class="year-nav">
@@ -457,7 +457,8 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   </header>
 
   <section id="vTablero">
-  <div class="seg" id="tabModo" aria-label="Cómo ver el tablero" style="margin-bottom:10px"><button data-tmodo="tabla" aria-pressed="true">Tabla</button><button data-tmodo="oficina" aria-pressed="false">Oficina</button></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><div class="seg" id="tabModo" aria-label="Cómo ver el tablero"><button data-tmodo="tabla" aria-pressed="true">Tabla</button><button data-tmodo="oficina" aria-pressed="false">Oficina</button></div>
+    <span style="display:flex;gap:6px;flex-wrap:wrap;margin-left:auto"><button class="btn sm" id="lcCargar" type="button" title="Agrega al tablero las actividades recomendadas para cerrar el mes, en orden">Cargar lista de cierre recomendada</button><button class="btn sm" id="lcPdf" type="button">Lista de cierre (PDF)</button><button class="btn sm" id="lcPdfEd" type="button">Lista de cierre · editar</button></span></div>
   <div id="oficina" hidden></div>
   <div class="legend" aria-label="Significado de colores">
     <span><i class="sw none"></i>Pendiente</span>
@@ -3429,7 +3430,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   }
   // Mantiene el modelo al día: renumera y arma la lista de impresión con lo que quede en el índice
   function sincronizarModelo(M){
-    if(!M) return; M.secciones.forEach(s=>{ if(s.numerar){ let n = 0; s.filas.forEach(r=>{ if(r.cells && !r.bold) r.cells[0] = String(++n); }); } });
+    if(!M) return; let nG = 0; M.secciones.forEach(s=>{ if(s.numerar){ let n = M.continua ? nG : 0; s.filas.forEach(r=>{ if(r.cells && !r.bold) r.cells[0] = String(++n); }); if(M.continua && s.visible!==false) nG = n; } });
     M.secciones.filter(s=>s.derivada).forEach(s=>{ const src = M.secciones.find(x=>x.id===s.derivada); if(!src) return;
       s.filas = src.filas.filter(r=>r.imp && String(r.cells[1]||"").trim()).map(r=>({cells:["[   ]", r.cells[1], /falta/i.test(r.cells[3]||"") ? "Falta" : (r.cells[3]||"")]})); });
   }
@@ -10562,6 +10563,68 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     $("oficina").innerHTML = h;
     $("statusLine").innerHTML = `Oficina de <strong>${MESES[ofMes-1].toLowerCase()} ${year}</strong>: ${cuenta("listo")} de ${zonas.filter(z=>z.estado!=="na").length} áreas listas.`;
   }
+  // ---------- Lista de cierre recomendada (en el tablero y en PDF editable) ----------
+  const LISTA_CIERRE = [
+    ["1. Juntar la información (días 1 a 5)", [
+      ["Descargar XML del mes de AdminXML y subirlos", "Facturas y cuentas > Subir reporte / carpeta"],
+      ["Descargar y subir estados de cuenta de bancos y tarjetas", "Bancos"],
+      ["Juntar invoices de licencias y comprobantes de pago", "Expediente / Facturas y cuentas"],
+      ["Revisar facturas canceladas y guardar sus acuses", "Facturas y cuentas > Cancelados por revisar"]]],
+    ["2. Registrar en CONTPAQi (días 3 a 10)", [
+      ["Provisionar facturas PPD emitidas y recibidas", "CONTPAQi · revisar en Facturas > Falta provisión"],
+      ["Registrar ingresos (cobros) con su complemento", "CONTPAQi · IVA de 209 a 208"],
+      ["Registrar egresos (pagos a proveedores, nómina, impuestos, comisiones)", "CONTPAQi · IVA de 119 a 118"],
+      ["Registrar facturas PUE del mes", "CONTPAQi"],
+      ["Registrar nómina y provisiones de IMSS e ISN", "CONTPAQi · Nóminas"],
+      ["Registrar ventas en plataformas (Mercado Libre, TikTok)", "Ventas en plataformas"],
+      ["Registrar la depreciación del mes", "Activo fijo"],
+      ["Revisar que todo tenga su póliza", "Facturas > Falta póliza · Balanza > XML contra pólizas"]]],
+    ["3. Conciliar y revisar (días 8 a 12)", [
+      ["Exportar y subir auxiliares de bancos", "Bancos"],
+      ["Conciliar cada banco y tarjeta", "Bancos > Conciliación"],
+      ["Revisar cuentas por cobrar y por pagar", "Facturas y cuentas > Con saldo"],
+      ["Subir balanza y pólizas, y revisar la balanza", "Balanza > Revisión de balanza"]]],
+    ["4. Impuestos (días 10 a 17)", [
+      ["Calcular impuestos y comparar con tu Excel", "Impuestos"],
+      ["Presentar declaraciones del SAT e ISN y subir acuses", "Impuestos > Subir acuses"],
+      ["Presentar la DIOT", "Impuestos > DIOT"],
+      ["Pagar IMSS (SUA) e INFONAVIT", "Impuestos > IMSS"],
+      ["Subir comprobantes de pago y registrar pólizas de impuestos", "Impuestos · CONTPAQi"]]],
+    ["5. Cierre y archivo (días 15 a 20)", [
+      ["Revisar estados financieros y dashboard", "Estados financieros · Dashboard"],
+      ["Imprimir pólizas del mes y subir el PDF", "Expediente > Pólizas impresas"],
+      ["Descargar índice y lista para imprimir", "Expediente"],
+      ["Descargar carpeta del mes y subirla a Drive", "Expediente > Carpeta final"],
+      ["Anotar pendientes y preguntas", "Notas"]]]];
+  async function cargarListaCierre(){
+    if(!canWrite){ toast("Solo puedes ver."); return; }
+    const existentes = new Set(actividades.map(a=>normTxt(a.nombre)));
+    const nuevas = []; LISTA_CIERRE.forEach(([g, items])=>items.forEach(([n])=>{ if(!existentes.has(normTxt(n))) nuevas.push({id: `lc-${normTxt(n).replace(/[^a-z0-9]+/g,"-").slice(0,40)}`, nombre: n, grupo: g}); }));
+    if(!nuevas.length){ toast("Esta empresa ya tiene toda la lista de cierre."); return; }
+    if(!await confirmar(`¿Agrego al tablero de ${empresaNombre} las ${nuevas.length} actividades de la lista de cierre, en 5 grupos por semana? Lo que ya tienes no se borra ni se mueve. Después puedes quitar las que no apliquen con "Editar lista", o marcarlas N/A en un mes.`)) return;
+    actividades = [...actividades, ...nuevas]; LISTA_CIERRE.forEach(([g])=>{ if(!grupos.includes(g)) grupos.push(g); });
+    await saveEmpresa(); render(); toast(`Listo: ${nuevas.length} actividades agregadas.`);
+  }
+  function modeloListaCierre(m){
+    const st = id => { const v = (estados[id]||{})[m] || (estados[id]||{})[String(m)] || ""; return v==="done" ? "Listo" : v==="wip" ? "En proceso" : v==="na" ? "No aplica" : "Pendiente"; };
+    const enTablero = n => actividades.find(a=>normTxt(a.nombre)===normTxt(n));
+    const e = empActual();
+    return {empresa: empresaNombre, titulo: `Lista de cierre · ${MESES[m-1].toLowerCase()} ${year}`, datos: `${e.rfc?`RFC: ${e.rfc}    `:""}Elaborado: ${now.toLocaleDateString("es-MX",{day:"numeric",month:"long",year:"numeric"})}`,
+      logo:"derecha", orient:"portrait", letra:8.5, nota:"", continua: true, nombreArchivo:`Lista de cierre ${empresaNombre} ${ABR[m-1]} ${year}.pdf`,
+      secciones: LISTA_CIERRE.map(([g, items], gi)=>({id:`g${gi}`, titulo:g, resumen:"", nueva: gi===0, visible:true, numerar:true, head:["#","Actividad","Dónde","Estatus","Hecho"], der:[],
+        filas: items.filter(([n])=>{ const a = enTablero(n); return !a || st(a.id)!=="No aplica"; }).map(([n, donde])=>{ const a = enTablero(n), s = a ? st(a.id) : "Pendiente"; return {cells:["", n, donde, s, s==="Listo"?"[x]":"[   ]"]}; })}))};
+  }
+  async function descargarListaCierre(editar){
+    const m = year===now.getFullYear() ? Math.max(1, now.getMonth()) : 12;
+    const mesTxt = prompt(`¿De qué mes? (1 a 12)`, String(m)); if(mesTxt==null) return; const mm = Math.min(12, Math.max(1, +mesTxt||m));
+    const M0 = modeloListaCierre(mm), M = editar ? await abrirEditorPdf(null, M0) : M0; if(!M) return;
+    pdfModelo = M; await loadLibs("pdf"); const doc = new (window.jspdf.jsPDF)({orientation: M.orient, unit:"pt", format:"letter"}); pdfDesdeModelo(doc);
+    await guardarArchivo(M.nombreArchivo, doc.output("blob"));
+  }
+
+  $("lcCargar").onclick = () => cargarListaCierre();
+  $("lcPdf").onclick = () => descargarListaCierre(false).catch(err=>{ console.error(err); toast("No se pudo armar la lista."); });
+  $("lcPdfEd").onclick = () => descargarListaCierre(true).catch(err=>{ console.error(err); toast("No se pudo armar la lista."); });
   $("tabModo").addEventListener("click", e => { const b = e.target.closest("[data-tmodo]"); if(!b) return; tabModo = b.dataset.tmodo; try{ localStorage.setItem("tabModo", tabModo); }catch(_){} render(); });
   $("oficina").addEventListener("click", async e => {
     const mb = e.target.closest("[data-ofmes]"); if(mb){ ofMes = +mb.dataset.ofmes; renderOficina(); return; }
