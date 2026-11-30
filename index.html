@@ -436,7 +436,7 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 162 · Ventas: registrado o por registrar</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 163 · Marcar a mano las pólizas de ventas registradas</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button>
         <span class="year-nav">
@@ -6849,7 +6849,12 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     if(mpCta){ const tr = concs.filter(c=>c.cuenta===mpCta.id && c.anio===y && c.mes===m).flatMap(c=>c.banco||[]).filter(b=>b.tipo==="ret" && /transferencia enviada/i.test(b.nombre));
       tr.forEach((b,i)=>{ const dest = cuentasB.find(c=>c.id!==mpCta.id && normTxt(b.nombre).includes(normTxt(c.nombre).split(" ")[0])); 
         out.push({key:`plat-trasp-${b.id}`, tipo:"Diario", fecha:b.fecha, concepto:`TRASPASO MERCADO PAGO A ${dest?dest.nombre.toUpperCase():"BANCO"}`, ref:String(b.concepto||"").slice(0,30), lin:[L(dest?dest.cuentaContable:"", b.monto, 0), L(bancoMP, 0, b.monto)], ct:{}, plat:true}); }); }
-    out.forEach(p=>{ const ca = r2(p.lin.reduce((s,l)=>s+l.ca,0)), ab = r2(p.lin.reduce((s,l)=>s+l.ab,0)); p.dif = r2(ca-ab); p.ya = null; });
+    // ¿Ya está registrada? Primero lo que marcaste tú; si no, se busca en tus pólizas de CONTPAQi del mes una con el mismo tipo e importe
+    const mkR = mesKey(y, m), marcas = ((contaCfg.platReg||{})[mkR])||{}, polsCQ = ((polCQ[mkR]||{}).polizas)||[], usadas = new Set();
+    out.forEach(p=>{ const ca = r2(p.lin.reduce((s,l)=>s+l.ca,0)), ab = r2(p.lin.reduce((s,l)=>s+l.ab,0)); p.dif = r2(ca-ab); p.ya = null;
+      if(marcas[p.key]){ p.ya = marcas[p.key]===true ? "marcada por ti" : marcas[p.key]; p.yaManual = true; return; }
+      const tk = tokens(`${p.concepto} ${p.ref||""}`), c = polsCQ.find(q=>!usadas.has(`${q.tipo} ${q.num}`) && q.tipo===p.tipo && Math.abs(r2((q.movs||[]).reduce((s,mv)=>s+(+mv.ca||0),0)) - ca) <= 1 && (inter(tk, tokens(`${q.concepto||""} ${(q.movs||[]).map(mv=>mv.n||"").join(" ")}`))>=1));
+      if(c){ usadas.add(`${c.tipo} ${c.num}`); p.ya = `${c.tipo} ${c.num}`; } });
     return out;
   }
 
@@ -7004,7 +7009,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     for(const p of ps){
       const inc = !excl.has(p.key) && !p.ya;
       html += `<div class="bpanel" style="margin-bottom:12px;${inc?"":"opacity:.6"}"><h3 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label class="check" style="margin:0"><input type="checkbox" data-coinc="${esc(p.key)}" ${inc?"checked":""}><span>${p.tipo} ${inc&&p.num!=null?p.num:""}</span></label><span style="font-weight:600">${fechaCorta(p.fecha)} · ${esc(p.concepto)}</span>
-        ${p.ya?`<span class="st pagado">Ya está en tus pólizas (${esc(p.ya)})</span>`:""}${p.f && p.f.tipo==="recibida" && canWrite ? (p.f.noDed ? `<span class="st parcial">No deducible</span> <button class="linkbtn" data-nodedu="${esc(p.f.id)}" data-quitar="1">quitar</button>` : `<button class="linkbtn" data-nodedu="${esc(p.f.id)}">Mandar a no deducible</button>`) : ""}${p.manual && canWrite?`<button class="linkbtn" data-coman="${esc(p.id)}">Editar</button> <button class="linkbtn" data-codup="${esc(p.id)}">Duplicar</button>`:""}${p.sinPago?`<span class="st parcial">PUE sin pago registrado: se usa la fecha de la factura</span>`:""}${p.bk && p.bk.supuesto?`<span class="st parcial">Banco supuesto: ${esc(p.bk.nombre)}</span>`:""}<small>Ref. ${esc(p.ref)}</small></h3>
+        ${p.ya?`<span class="st pagado">${p.yaManual ? `Ya registrada (${esc(p.ya)})` : `Ya está en tus pólizas (${esc(p.ya)})`}</span>`:""}${p.plat && canWrite ? (p.yaManual ? ` <button class="linkbtn" data-platreg="${esc(p.key)}" data-quitar="1" style="font-size:12px">quitar marca</button>` : !p.ya ? ` <button class="linkbtn" data-platreg="${esc(p.key)}" style="font-size:12px">ya la registré</button>` : "") : ""}${p.f && p.f.tipo==="recibida" && canWrite ? (p.f.noDed ? `<span class="st parcial">No deducible</span> <button class="linkbtn" data-nodedu="${esc(p.f.id)}" data-quitar="1">quitar</button>` : `<button class="linkbtn" data-nodedu="${esc(p.f.id)}">Mandar a no deducible</button>`) : ""}${p.manual && canWrite?`<button class="linkbtn" data-coman="${esc(p.id)}">Editar</button> <button class="linkbtn" data-codup="${esc(p.id)}">Duplicar</button>`:""}${p.sinPago?`<span class="st parcial">PUE sin pago registrado: se usa la fecha de la factura</span>`:""}${p.bk && p.bk.supuesto?`<span class="st parcial">Banco supuesto: ${esc(p.bk.nombre)}</span>`:""}<small>Ref. ${esc(p.ref)}</small></h3>
         <div class="sheet" style="border:none;border-radius:0"><table class="pt" style="min-width:0;width:100%"><thead><tr><th>Cuenta</th><th class="num">Cargo</th><th class="num">Abono</th></tr></thead><tbody>
         ${p.lin.map((l,i)=>{ const ok = l.c && esDetalle(l.c);
           const sel = p.manual ? (ok ? "" : `<span class="falta">${l.c?`${esc(l.c)} no existe en tu catálogo`:"Falta cuenta"}</span>`) : l.falta || !ok ? (l.falta==="gasto" || (!ok && /^(5|6|7)/.test(l.c||"")) ? `<select data-coset="gasto" data-id="${esc(p.ct.id)}" style="max-width:340px">${opts(["5","6","7","15"], l.c)}</select>` : l.falta==="prov" ? `<select data-coset="prov" data-id="${esc(p.ct.id)}" style="max-width:340px">${opts(["201","205"], l.c)}</select>` : l.falta==="cli" ? `<select data-coset="cli" data-id="${esc(p.ct.id)}" style="max-width:340px">${opts(["105"], l.c)}</select>` : `<span class="falta">${l.c?`${esc(l.c)} no existe en tu catálogo`:"Falta cuenta"}</span>`) : "";
@@ -7020,6 +7025,9 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   $("cobody").addEventListener("input", e => { if(e.target.id==="coEditBuscar" && coEdit){ coEdit.q = e.target.value; const pos = e.target.selectionStart; renderConta(); const inp = $("coEditBuscar"); if(inp){ inp.focus(); inp.setSelectionRange(pos, pos); } } });
   $("ctabs").addEventListener("click", e => { const b = e.target.closest("[data-cotab]"); if(b){ coTab = b.dataset.cotab; renderConta(); } });
   $("cmonths2").addEventListener("click", e => { const b = e.target.closest("[data-comes]"); if(b){ coMes = +b.dataset.comes; renderConta(); } });
+  document.addEventListener("click", async e => { const b = e.target.closest("[data-platreg]"); if(!b) return; const mk = mesKey(year, coMes), pr = {...(contaCfg.platReg||{})}, mm = {...(pr[mk]||{})};
+    if(b.dataset.quitar) delete mm[b.dataset.platreg]; else { const num = prompt("¿Con qué póliza la registraste en CONTPAQi? (por ejemplo: Ingresos 5). Puedes dejarlo vacío.", ""); if(num==null) return; mm[b.dataset.platreg] = num.trim() || true; }
+    pr[mk] = mm; await guardarCfgConta({platReg: pr}); });
   async function guardarCfgConta(cambios){ contaCfg = {...contaCfg, ...cambios}; try{ await db.doc(`empresas/${empresa}/catalogo/config`).set(contaCfg); }catch(err){ handleWriteError(err); } renderConta(); }
   $("cobody").addEventListener("change", async e => {
     const s = e.target.closest("[data-coset]");
