@@ -436,7 +436,7 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 166 · ISR e IVA retenidos por separado</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 167 · Excel de ventas con desglose hasta el depósito</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button>
         <span class="year-nav">
@@ -9615,9 +9615,14 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   async function exportVentasPlat(){
     const xs = ventasP.filter(v=>String(v.fecha).startsWith(String(year))).sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))); if(!xs.length){ toast("Sin ventas este año."); return; }
     await loadLibs("excel"); const wb = new ExcelJS.Workbook(), w = wb.addWorksheet("Ventas"), M = '"$"#,##0.00';
-    w.columns = [{width:12},{width:16},{width:22},{width:40},{width:8},{width:14},{width:14},{width:14},{width:14},{width:18},{width:12}];
-    w.addRow(["Fecha","Plataforma","Orden","SKU","Producto","Cantidad","Venta","Devolución","Comisión","Envío","Neto","Estado","Factura"]).font = {bold:true};
-    xs.forEach(v=>{ const r = w.addRow([v.fecha, v.plataforma, v.orden, v.sku||"", v.producto, v.cantidad, v.bruto, v.reembolso||0, v.cargos, v.envio, v.neto, v.estado, v.facturada?"Individual":"Global"]); [7,8,9,10,11].forEach(i=>r.getCell(i).numFmt = M); });
+    // Desglose completo por venta: de la venta original a lo que te depositaron
+    w.columns = [{width:12},{width:16},{width:22},{width:14},{width:40},{width:8},{width:14},{width:14},{width:14},{width:14},{width:14},{width:14},{width:16},{width:16},{width:14},{width:22},{width:14},{width:12}];
+    w.addRow(["Fecha","Plataforma","Orden","SKU","Producto","Cantidad","Venta","Devolución","Comisión","Envío","ISR retenido","IVA retenido","Te deben depositar","Depositado","Diferencia","Operación / pago","Fecha de depósito","Factura"]).font = {bold:true};
+    xs.forEach(v=>{ const D = depVenta(v), ls = libsDeVenta(v) || [];
+      const r = w.addRow([v.fecha, v.plataforma, v.orden, v.sku||"", v.producto, v.cantidad, +v.bruto||0, +v.reembolso||0, +v.cargos||0, +v.envio||0, D.isr, D.iva, D.deber, D.dep==null ? "" : D.dep, D.dep==null ? "" : r2(D.dep - D.deber), ls.length ? ls.map(l=>l.op).join(", ") : (v.idPago||""), ls.length ? ls.map(l=>l.fecha).join(", ") : (v.liquidado||""), v.facturada?"Individual":"Global"]);
+      [7,8,9,10,11,12,13,14,15].forEach(i=>r.getCell(i).numFmt = M); });
+    const nT = xs.length + 1, tr = w.addRow(["Total", "", "", "", "", "", ...["G","H","I","J","K","L","M","N","O"].map(c=>({formula:`SUM(${c}2:${c}${nT})`}))]); tr.font = {bold:true}; [7,8,9,10,11,12,13,14,15].forEach(i=>tr.getCell(i).numFmt = M);
+    w.views = [{state:"frozen", ySplit:1}];
     await guardarArchivo(`Ventas en plataformas ${empresaNombre} ${year}.xlsx`, new Blob([await wb.xlsx.writeBuffer()]));
   }
 
