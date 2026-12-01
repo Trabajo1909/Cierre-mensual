@@ -436,7 +436,7 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 169 · Ventas en $0 no piden póliza</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 170 · Depósito según tu póliza de Ingresos</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button>
         <span class="year-nav">
@@ -9417,8 +9417,15 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     else if(tk){ isr = r2(ret * 2.5/10.5); iva = r2(ret - isr); est = true; }
     else { isr = r2(ret * 2.5/10.5); iva = r2(ret - isr); est = ret > 0; }
     const deber = r2((+v.bruto||0) - (+v.reembolso||0) - (+v.cargos||0) - (+v.envio||0) - ret);
-    const dep = ls.length ? r2(ls.reduce((s,l)=>s+(+l.credito||0)-(+l.debito||0),0)) : (tk && v.liquidado ? r2(+v.neto||0) : null);
-    return {ret, isr, iva, est, deber, dep};
+    let dep = ls.length ? r2(ls.reduce((s,l)=>s+(+l.credito||0)-(+l.debito||0),0)) : (tk && v.liquidado && (v.isrRet!=null || +v.impuestos || +v.cargos) ? r2(+v.neto||0) : null), depPol = null;
+    // Si la plataforma aún no reporta el pago, se busca tu póliza de Ingresos con el número de pedido (el cargo a bancos es lo depositado)
+    if(dep==null && String(v.orden||"").length>=6){ const o = String(v.orden).trim(), mk0 = String(v.fecha).slice(0,7), [yy, mm0] = mk0.split("-").map(Number);
+      const meses = [0,1,2].map(i=>{ const mm = mm0+i; return mesKey(mm>12?yy+1:yy, mm>12?mm-12:mm); });
+      for(const mk of meses){ const q = (((polCQ[mk]||{}).polizas)||[]).find(q=>q.tipo!=="Diario" && `${q.concepto||""} ${(q.movs||[]).map(mv=>mv.n||"").join(" ")}`.includes(o));
+        if(q){ const banco = (q.movs||[]).filter(mv=>/^102/.test(String(mv.c||"").replace(/\s/g,""))).reduce((s,mv)=>s+(+mv.ca||0),0); if(banco>0){ dep = r2(banco); depPol = `${q.tipo} ${q.num} · ${fechaCorta(q.fecha)}`; break; } } } }
+    // Retenciones de tu póliza, si la plataforma no las reportó
+    let isrP = isr, ivaP = iva;
+    return {ret, isr: isrP, iva: ivaP, est, deber, dep, depPol};
   }
   function htmlCascadaVentas(){
     const f = money.format, mk = mesKey(year, vpMes), plats = ["Mercado Libre", "TikTok Shop"];
@@ -9563,7 +9570,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       <div><button class="btn sm primary" id="vpAgregar">Registrar venta</button></div></div></details>`;
     h += `<div class="pairbar" style="margin:14px 0 8px;flex-wrap:wrap;gap:8px"><input id="vpBuscar" type="search" placeholder="Buscar orden, ID de operación, producto o SKU (todo el año)" value="${esc(vpBuscar)}" style="max-width:340px"><div class="seg"><button data-vpplat="" aria-pressed="${!vpPlat}">Todas</button>${plats.map(p=>`<button data-vpplat="${esc(p)}" aria-pressed="${vpPlat===p}">${esc(p)}</button>`).join("")}</div></div>`;
     h += lista.length ? `<div class="sheet"><table class="ft" style="min-width:980px"><thead><tr><th>Fecha</th><th>Plataforma</th><th>Orden</th><th>Producto</th><th class="num">Cant.</th><th class="num">Venta</th><th class="num">Devolución</th><th class="num">Comisión</th><th class="num">Envío</th><th class="num">ISR retenido</th><th class="num">IVA retenido</th><th class="num">Te deben depositar</th><th class="num">Depositado</th><th>Liberación / pago</th><th>Estado</th><th>Factura</th><th></th></tr></thead><tbody>
-      ${lista.map(v=>`<tr class="${esCancelada(v)?"canc":""}"><td>${fechaCorta(v.fecha)}</td><td>${esc(v.plataforma)}</td><td class="uuid">${esc(v.orden)}</td><td><div class="fname" title="${esc(v.producto)}">${esc(v.producto||"—")}</div></td><td class="num">${v.cantidad}</td><td class="num">${f(v.bruto)}</td><td class="num">${v.reembolso?f(-v.reembolso):""}</td><td class="num">${v.cargos?f(v.cargos):""}</td><td class="num">${v.envio?f(v.envio):""}</td>${(()=>{ const D = depVenta(v); return `<td class="num">${D.isr?f(D.isr):""}${D.est&&D.isr?'<div class="fsub" title="Se separó con las tasas de 2.5% de ISR y 8% de IVA (Mercado Libre da un solo importe; en TikTok, vuelve a subir el reporte de ingresos para el dato exacto)">aprox.</div>':""}</td><td class="num">${D.iva?f(D.iva):""}${D.est&&D.iva?'<div class="fsub">aprox.</div>':""}</td><td class="num"><strong>${f(D.deber)}</strong></td><td class="num">${D.dep==null?'<span class="fsub">pendiente</span>':`<strong>${f(D.dep)}</strong>${Math.abs(D.dep - D.deber) > 1 ? `<div class="fsub" style="color:var(--late-ink)">dif. ${f(r2(D.dep - D.deber))}</div>` : ""}`}</td>`; })()}<td>${(()=>{ const ls = libsDeVenta(v);
+      ${lista.map(v=>`<tr class="${esCancelada(v)?"canc":""}"><td>${fechaCorta(v.fecha)}</td><td>${esc(v.plataforma)}</td><td class="uuid">${esc(v.orden)}</td><td><div class="fname" title="${esc(v.producto)}">${esc(v.producto||"—")}</div></td><td class="num">${v.cantidad}</td><td class="num">${f(v.bruto)}</td><td class="num">${v.reembolso?f(-v.reembolso):""}</td><td class="num">${v.cargos?f(v.cargos):""}</td><td class="num">${v.envio?f(v.envio):""}</td>${(()=>{ const D = depVenta(v); return `<td class="num">${D.isr?f(D.isr):""}${D.est&&D.isr?'<div class="fsub" title="Se separó con las tasas de 2.5% de ISR y 8% de IVA (Mercado Libre da un solo importe; en TikTok, vuelve a subir el reporte de ingresos para el dato exacto)">aprox.</div>':""}</td><td class="num">${D.iva?f(D.iva):""}${D.est&&D.iva?'<div class="fsub">aprox.</div>':""}</td><td class="num"><strong>${f(D.deber)}</strong></td><td class="num">${D.dep==null?'<span class="fsub">pendiente</span>':`<strong>${f(D.dep)}</strong>${D.depPol?`<div class="fsub" title="Tomado de tu póliza de CONTPAQi porque la plataforma aún no reporta este pago">según tu póliza ${esc(D.depPol)}</div>`:""}${Math.abs(D.dep - D.deber) > 1 && !D.depPol ? `<div class="fsub" style="color:var(--late-ink)">dif. ${f(r2(D.dep - D.deber))}</div>` : ""}`}</td>`; })()}<td>${(()=>{ const ls = libsDeVenta(v);
         if(ls.length) return ls.map(l=>`<div style="white-space:nowrap">Op. <span class="uuid">${esc(l.op)}</span></div><div class="fsub">liberado ${fechaCorta(l.fecha)} · ${f(r2(l.credito-l.debito))}</div>`).join("");
         if(v.idPago) return `<div style="white-space:nowrap">Pago <span class="uuid">${esc(v.idPago)}</span></div><div class="fsub">${v.liquidado?`liquidado ${fechaCorta(v.liquidado)}`:""}</div>`;
         return `<span class="fsub" style="max-width:none;white-space:normal">${esc(motivoSinLiberacion(v))}</span>`; })()}</td><td>${esc(v.estado||"")}</td>
