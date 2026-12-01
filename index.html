@@ -436,7 +436,7 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 170 · Depósito según tu póliza de Ingresos</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 171 · Precio original y descuentos de cada venta</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button>
         <span class="year-nav">
@@ -9185,7 +9185,11 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     recCP: [/^direccion$/],
     recUso: [/^cfdi$/, /^uso de cfdi$/],
     recReg: [/^tipo de contribuyente$/],
-    sku: [/^sku$/, /^seller sku$/]
+    sku: [/^sku$/, /^seller sku$/],
+    // Precio antes de descuentos y descuentos (reporte de pedidos de TikTok)
+    precioLista: [/subtotal before discount/, /antes del descuento/, /^precio original/],
+    descPlat: [/platform discount/, /descuento de la plataforma/],
+    descVend: [/seller discount/, /descuento del vendedor/]
   };
   function leerReporteVentas(wb, nombre){
     for(const hoja of wb.SheetNames){
@@ -9213,13 +9217,15 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
         const sv = k => C[k]>=0 ? String(r[C[k]]||"").trim() : "";
         const rfcRec = (sv("recDoc").match(/[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}/i)||[])[0] || "";
         ventas.push({receptor: sv("recNombre"), rfcReceptor: rfcRec.toUpperCase(), cpReceptor: sv("recCP"), usoCfdi: sv("recUso"), regimenReceptor: sv("recReg"), reembolso: r2(reemb), sku: C.sku>=0 ? String(r[C.sku]||"").trim() : "", facturaAdjunta: !!fac && !/^no$/i.test(fac), plataforma: platFila, orden, fecha: f, estado: C.estado>=0 ? String(r[C.estado]).trim() : "", producto: C.producto>=0 ? String(r[C.producto]).trim() : "", cantidad: C.cantidad>=0 ? num(r[C.cantidad])||1 : 1,
-          bruto: r2(bruto), cargos: r2(cargos), envio: r2(envio), neto: r2(neto), canal: C.canal>=0 ? String(r[C.canal]).trim() : ""});
+          bruto: r2(bruto), cargos: r2(cargos), envio: r2(envio), neto: r2(neto), canal: C.canal>=0 ? String(r[C.canal]).trim() : "",
+          precioLista: C.precioLista>=0 ? r2(Math.abs(num(r[C.precioLista]))) : null, descPlat: C.descPlat>=0 ? r2(Math.abs(num(r[C.descPlat]))) : 0, descVend: C.descVend>=0 ? r2(Math.abs(num(r[C.descVend]))) : 0});
       }
       // Un pedido puede venir en varios renglones (uno por producto): se juntan
       const porOrden = {};
       for(const v of ventas){ const k = `${v.plataforma}|${v.orden}`, a = porOrden[k];
         if(!a){ porOrden[k] = {...v}; continue; }
         a.bruto = r2(a.bruto + v.bruto); a.cargos = r2(a.cargos + v.cargos); a.envio = r2(a.envio + v.envio); a.cantidad += v.cantidad;
+        if(v.precioLista!=null) a.precioLista = r2((+a.precioLista||0) + v.precioLista); a.descPlat = r2((+a.descPlat||0) + (+v.descPlat||0)); a.descVend = r2((+a.descVend||0) + (+v.descVend||0));
         a.neto = C.neto>=0 ? r2(a.neto + v.neto) : r2(a.bruto - a.cargos - a.envio); a.reembolso = Math.max(a.reembolso||0, v.reembolso||0);
         if(v.producto && !a.producto.includes(v.producto)) a.producto = `${a.producto} + ${v.producto}`; if(v.sku && !String(a.sku).includes(v.sku)) a.sku = `${a.sku} ${v.sku}`.trim(); }
       return {plataforma: plat, ventas: Object.values(porOrden), hoja, sinComision: C.cargos<0};
@@ -9427,6 +9433,11 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     let isrP = isr, ivaP = iva;
     return {ret, isr: isrP, iva: ivaP, est, deber, dep, depPol};
   }
+  document.addEventListener("click", async e => { const b = e.target.closest("[data-vpprecio]"); if(!b) return; const v = ventasP.find(x=>x.id===b.dataset.vpprecio); if(!v) return;
+    const pl = prompt(`Precio original de la venta ${v.orden} (antes de descuentos). Ahora dice ${money.format(+v.bruto||0)}:`, String(v.precioLista || v.bruto || "")); if(pl==null) return; const P = r2(+String(pl).replace(/[$,\s]/g,"")||0); if(!(P>0)){ toast("Escribe un importe válido."); return; }
+    const quien = await confirmar(`El descuento de ${money.format(r2(P - (+v.bruto||0)))} ¿lo dio la plataforma? (Sí = lo pagó la plataforma; No = lo diste tú)`);
+    const d = r2(Math.max(0, P - (+v.bruto||0))), {id, ...resto} = v;
+    try{ await db.doc(`empresas/${empresa}/ventasPlat/${id}`).set({...resto, precioLista: P, descPlat: quien ? d : 0, descVend: quien ? 0 : d}); toast("Listo: guardé el precio original y el descuento."); }catch(err){ handleWriteError(err); } });
   function htmlCascadaVentas(){
     const f = money.format, mk = mesKey(year, vpMes), plats = ["Mercado Libre", "TikTok Shop"];
     const filas = plats.map(p=>{
@@ -9570,7 +9581,9 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       <div><button class="btn sm primary" id="vpAgregar">Registrar venta</button></div></div></details>`;
     h += `<div class="pairbar" style="margin:14px 0 8px;flex-wrap:wrap;gap:8px"><input id="vpBuscar" type="search" placeholder="Buscar orden, ID de operación, producto o SKU (todo el año)" value="${esc(vpBuscar)}" style="max-width:340px"><div class="seg"><button data-vpplat="" aria-pressed="${!vpPlat}">Todas</button>${plats.map(p=>`<button data-vpplat="${esc(p)}" aria-pressed="${vpPlat===p}">${esc(p)}</button>`).join("")}</div></div>`;
     h += lista.length ? `<div class="sheet"><table class="ft" style="min-width:980px"><thead><tr><th>Fecha</th><th>Plataforma</th><th>Orden</th><th>Producto</th><th class="num">Cant.</th><th class="num">Venta</th><th class="num">Devolución</th><th class="num">Comisión</th><th class="num">Envío</th><th class="num">ISR retenido</th><th class="num">IVA retenido</th><th class="num">Te deben depositar</th><th class="num">Depositado</th><th>Liberación / pago</th><th>Estado</th><th>Factura</th><th></th></tr></thead><tbody>
-      ${lista.map(v=>`<tr class="${esCancelada(v)?"canc":""}"><td>${fechaCorta(v.fecha)}</td><td>${esc(v.plataforma)}</td><td class="uuid">${esc(v.orden)}</td><td><div class="fname" title="${esc(v.producto)}">${esc(v.producto||"—")}</div></td><td class="num">${v.cantidad}</td><td class="num">${f(v.bruto)}</td><td class="num">${v.reembolso?f(-v.reembolso):""}</td><td class="num">${v.cargos?f(v.cargos):""}</td><td class="num">${v.envio?f(v.envio):""}</td>${(()=>{ const D = depVenta(v); return `<td class="num">${D.isr?f(D.isr):""}${D.est&&D.isr?'<div class="fsub" title="Se separó con las tasas de 2.5% de ISR y 8% de IVA (Mercado Libre da un solo importe; en TikTok, vuelve a subir el reporte de ingresos para el dato exacto)">aprox.</div>':""}</td><td class="num">${D.iva?f(D.iva):""}${D.est&&D.iva?'<div class="fsub">aprox.</div>':""}</td><td class="num"><strong>${f(D.deber)}</strong></td><td class="num">${D.dep==null?'<span class="fsub">pendiente</span>':`<strong>${f(D.dep)}</strong>${D.depPol?`<div class="fsub" title="Tomado de tu póliza de CONTPAQi porque la plataforma aún no reporta este pago">según tu póliza ${esc(D.depPol)}</div>`:""}${Math.abs(D.dep - D.deber) > 1 && !D.depPol ? `<div class="fsub" style="color:var(--late-ink)">dif. ${f(r2(D.dep - D.deber))}</div>` : ""}`}</td>`; })()}<td>${(()=>{ const ls = libsDeVenta(v);
+      ${lista.map(v=>`<tr class="${esCancelada(v)?"canc":""}"><td>${fechaCorta(v.fecha)}</td><td>${esc(v.plataforma)}</td><td class="uuid">${esc(v.orden)}</td><td><div class="fname" title="${esc(v.producto)}">${esc(v.producto||"—")}</div></td><td class="num">${v.cantidad}</td><td class="num">${f(v.bruto)}${(()=>{ const pl = +v.precioLista||0, dp = +v.descPlat||0, dv = +v.descVend||0;
+          const lineas = []; if(pl && pl - (+v.bruto||0) > 0.5) lineas.push(`precio original ${f(pl)}`); if(dp) lineas.push(`desc. de la plataforma ${f(dp)}`); if(dv) lineas.push(`desc. tuyo ${f(dv)}`);
+          return (lineas.length ? `<div class="fsub" style="max-width:none;white-space:normal">${lineas.join(" · ")}</div>` : "") + (canWrite ? `<div><button class="linkbtn" data-vpprecio="${esc(v.id)}" style="font-size:11px">${lineas.length?"cambiar precio":"precio original"}</button></div>` : ""); })()}</td><td class="num">${v.reembolso?f(-v.reembolso):""}</td><td class="num">${v.cargos?f(v.cargos):""}</td><td class="num">${v.envio?f(v.envio):""}</td>${(()=>{ const D = depVenta(v); return `<td class="num">${D.isr?f(D.isr):""}${D.est&&D.isr?'<div class="fsub" title="Se separó con las tasas de 2.5% de ISR y 8% de IVA (Mercado Libre da un solo importe; en TikTok, vuelve a subir el reporte de ingresos para el dato exacto)">aprox.</div>':""}</td><td class="num">${D.iva?f(D.iva):""}${D.est&&D.iva?'<div class="fsub">aprox.</div>':""}</td><td class="num"><strong>${f(D.deber)}</strong></td><td class="num">${D.dep==null?'<span class="fsub">pendiente</span>':`<strong>${f(D.dep)}</strong>${D.depPol?`<div class="fsub" title="Tomado de tu póliza de CONTPAQi porque la plataforma aún no reporta este pago">según tu póliza ${esc(D.depPol)}</div>`:""}${Math.abs(D.dep - D.deber) > 1 && !D.depPol ? `<div class="fsub" style="color:var(--late-ink)">dif. ${f(r2(D.dep - D.deber))}</div>` : ""}`}</td>`; })()}<td>${(()=>{ const ls = libsDeVenta(v);
         if(ls.length) return ls.map(l=>`<div style="white-space:nowrap">Op. <span class="uuid">${esc(l.op)}</span></div><div class="fsub">liberado ${fechaCorta(l.fecha)} · ${f(r2(l.credito-l.debito))}</div>`).join("");
         if(v.idPago) return `<div style="white-space:nowrap">Pago <span class="uuid">${esc(v.idPago)}</span></div><div class="fsub">${v.liquidado?`liquidado ${fechaCorta(v.liquidado)}`:""}</div>`;
         return `<span class="fsub" style="max-width:none;white-space:normal">${esc(motivoSinLiberacion(v))}</span>`; })()}</td><td>${esc(v.estado||"")}</td>
@@ -9633,9 +9646,9 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     await loadLibs("excel"); const wb = new ExcelJS.Workbook(), w = wb.addWorksheet("Ventas"), M = '"$"#,##0.00';
     // Desglose completo por venta: de la venta original a lo que te depositaron
     w.columns = [{width:12},{width:16},{width:22},{width:14},{width:40},{width:8},{width:14},{width:14},{width:14},{width:14},{width:14},{width:14},{width:16},{width:16},{width:14},{width:22},{width:14},{width:12}];
-    w.addRow(["Fecha","Plataforma","Orden","SKU","Producto","Cantidad","Venta","Devolución","Comisión","Envío","ISR retenido","IVA retenido","Te deben depositar","Depositado","Diferencia","Operación / pago","Fecha de depósito","Factura"]).font = {bold:true};
+    w.addRow(["Fecha","Plataforma","Orden","SKU","Producto","Cantidad","Venta","Devolución","Comisión","Envío","ISR retenido","IVA retenido","Te deben depositar","Depositado","Diferencia","Operación / pago","Fecha de depósito","Factura","Precio original","Desc. plataforma","Desc. tuyo"]).font = {bold:true};
     xs.forEach(v=>{ const D = depVenta(v), ls = libsDeVenta(v) || [];
-      const r = w.addRow([v.fecha, v.plataforma, v.orden, v.sku||"", v.producto, v.cantidad, +v.bruto||0, +v.reembolso||0, +v.cargos||0, +v.envio||0, D.isr, D.iva, D.deber, D.dep==null ? "" : D.dep, D.dep==null ? "" : r2(D.dep - D.deber), ls.length ? ls.map(l=>l.op).join(", ") : (v.idPago||""), ls.length ? ls.map(l=>l.fecha).join(", ") : (v.liquidado||""), v.facturada?"Individual":"Global"]);
+      const r = w.addRow([v.fecha, v.plataforma, v.orden, v.sku||"", v.producto, v.cantidad, +v.bruto||0, +v.reembolso||0, +v.cargos||0, +v.envio||0, D.isr, D.iva, D.deber, D.dep==null ? "" : D.dep, D.dep==null ? "" : r2(D.dep - D.deber), ls.length ? ls.map(l=>l.op).join(", ") : (v.idPago||""), ls.length ? ls.map(l=>l.fecha).join(", ") : (v.liquidado||""), v.facturada?"Individual":"Global", +v.precioLista||"", +v.descPlat||"", +v.descVend||""]); [19,20,21].forEach(i=>r.getCell(i).numFmt = M);
       [7,8,9,10,11,12,13,14,15].forEach(i=>r.getCell(i).numFmt = M); });
     const nT = xs.length + 1, tr = w.addRow(["Total", "", "", "", "", "", ...["G","H","I","J","K","L","M","N","O"].map(c=>({formula:`SUM(${c}2:${c}${nT})`}))]); tr.font = {bold:true}; [7,8,9,10,11,12,13,14,15].forEach(i=>tr.getCell(i).numFmt = M);
     w.views = [{state:"frozen", ySplit:1}];
