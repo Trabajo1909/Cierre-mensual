@@ -442,13 +442,13 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
 <body>
 <div class="wrap">
   <nav class="tabs" id="tabs" role="tablist" aria-label="Empresas"></nav>
-  <div class="views" role="tablist" aria-label="Secciones"><button class="view" data-view="tablero" aria-selected="true">Tablero de cierre</button><button class="view" data-view="facturas" aria-selected="false">Facturas y cuentas</button><button class="view" data-view="cuentas" aria-selected="false">Cuentas</button><button class="view" data-view="bancos" aria-selected="false">Bancos</button><button class="view" data-view="impuestos" aria-selected="false">Impuestos</button><button class="view" data-view="balanza" aria-selected="false">Balanza</button><button class="view" data-view="auxiliares" aria-selected="false">Auxiliares</button><button class="view" data-view="metadata" aria-selected="false">Metadata y cruces</button><button class="view" data-view="activos" aria-selected="false">Activo fijo</button><button class="view" data-view="conta" aria-selected="false">Contabilidad</button><button class="view" data-view="directorio" aria-selected="false">Directorio</button><button class="view" data-view="documentos" aria-selected="false">Documentos</button><button class="view" data-view="resumen" aria-selected="false">Resumen</button><button class="view" data-view="presupuesto" aria-selected="false">Presupuesto</button><button class="view" data-view="estados" aria-selected="false">Estados financieros</button><button class="view" data-view="finanzas" aria-selected="false">Finanzas</button><button class="view" data-view="ventas" aria-selected="false">Ventas en plataformas</button><button class="view" data-view="nominas" aria-selected="false">Nóminas</button><button class="view" data-view="calendario" aria-selected="false">Calendario</button><button class="view" data-view="leyes" aria-selected="false">Leyes</button><button class="view" data-view="noticias" aria-selected="false">Noticias fiscales</button><button class="view" data-view="prestaciones" aria-selected="false">Nómina: calculadora y prestaciones</button><button class="view" data-view="accesos" aria-selected="false">Accesos</button><button class="view" data-view="dashboard" aria-selected="false">Dashboard</button><button class="view" data-view="expediente" aria-selected="false">Expediente</button><button class="view" data-view="notas" aria-selected="false">Notas</button></div>
+  <div class="views" role="tablist" aria-label="Secciones"><button class="view" data-view="tablero" aria-selected="true">Tablero de cierre</button><button class="view" data-view="facturas" aria-selected="false">Facturas y cuentas</button><button class="view" data-view="cuentas" aria-selected="false">Cuentas</button><button class="view" data-view="bancos" aria-selected="false">Bancos</button><button class="view" data-view="impuestos" aria-selected="false">Impuestos</button><button class="view" data-view="balanza" aria-selected="false">Balanza</button><button class="view" data-view="auxiliares" aria-selected="false">Auxiliares</button><button class="view" data-view="metadata" aria-selected="false">Metadata y cruces</button><button class="view" data-view="fiscal" aria-selected="false">Conciliación fiscal</button><button class="view" data-view="biblioteca" aria-selected="false">Mi biblioteca</button><button class="view" data-view="control" aria-selected="false">Control de CFDI</button><button class="view" data-view="activos" aria-selected="false">Activo fijo</button><button class="view" data-view="conta" aria-selected="false">Contabilidad</button><button class="view" data-view="directorio" aria-selected="false">Directorio</button><button class="view" data-view="documentos" aria-selected="false">Documentos</button><button class="view" data-view="resumen" aria-selected="false">Resumen</button><button class="view" data-view="presupuesto" aria-selected="false">Presupuesto</button><button class="view" data-view="estados" aria-selected="false">Estados financieros</button><button class="view" data-view="finanzas" aria-selected="false">Finanzas</button><button class="view" data-view="ventas" aria-selected="false">Ventas en plataformas</button><button class="view" data-view="nominas" aria-selected="false">Nóminas</button><button class="view" data-view="calendario" aria-selected="false">Calendario</button><button class="view" data-view="leyes" aria-selected="false">Leyes</button><button class="view" data-view="noticias" aria-selected="false">Noticias fiscales</button><button class="view" data-view="prestaciones" aria-selected="false">Nómina: calculadora y prestaciones</button><button class="view" data-view="accesos" aria-selected="false">Accesos</button><button class="view" data-view="dashboard" aria-selected="false">Dashboard</button><button class="view" data-view="expediente" aria-selected="false">Expediente</button><button class="view" data-view="notas" aria-selected="false">Notas</button></div>
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 183 · Centro de cruces</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 190 · Costo o gasto (listo para enero 2027)</p>
       <h1>
-        <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button>
+        <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button>
         <span class="year-nav">
           <button id="prevYear" aria-label="Año anterior">‹</button>
           <button id="nextYear" aria-label="Año siguiente">›</button>
@@ -599,6 +599,18 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
     <div id="cobody"></div>
   </section>
 
+  <section id="vControl" hidden>
+    <div id="ctlbody"></div>
+  </section>
+
+  <section id="vBiblioteca" hidden>
+    <div id="bibbody"></div>
+  </section>
+
+  <section id="vFiscal" hidden>
+    <div id="fisbody"></div>
+  </section>
+
   <section id="vMetadata" hidden>
     <div id="metabody"></div>
   </section>
@@ -617,7 +629,7 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
       <div style="padding:12px 14px;display:grid;gap:10px">
         <textarea id="notaTexto" rows="2" placeholder="Por ejemplo: preguntarle a mi jefe si el gasto de Costco va como deducible" style="width:100%;font-family:inherit;font-size:15px;padding:9px 10px;border-radius:8px;border:1px solid var(--line-strong);background:var(--bg);color:var(--ink);resize:vertical" aria-label="Texto de la nota"></textarea>
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-          <div class="chips" id="notaTipo" aria-label="Tipo"><button class="chip" data-ntipo="pendiente" aria-pressed="true">Pendiente</button><button class="chip" data-ntipo="pregunta" aria-pressed="false">Pregunta para mi jefe</button><button class="chip" data-ntipo="nota" aria-pressed="false">Nota</button></div>
+          <div class="chips" id="notaTipo" aria-label="Tipo"><button class="chip" data-ntipo="pendiente" aria-pressed="true">Pendiente</button><button class="chip" data-ntipo="registrar" aria-pressed="false">Por registrar en CONTPAQi</button><button class="chip" data-ntipo="pregunta" aria-pressed="false">Pregunta para mi jefe</button><button class="chip" data-ntipo="nota" aria-pressed="false">Nota</button></div>
           <select id="notaMes" style="width:auto" aria-label="Mes relacionado"></select>
           <select id="notaPrio" style="width:auto" aria-label="Importancia y urgencia"></select>
           <label style="margin:0;display:flex;gap:6px;align-items:center;font-size:13px">Fecha límite <input id="notaLimite" type="date" style="width:auto"></label>
@@ -626,6 +638,7 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
       </div>
     </div>
     <div class="ftools"><div class="chips" id="notaFiltro"><button class="chip" data-nfil="abiertas" aria-pressed="true">Abiertas</button><button class="chip" data-nfil="hechas" aria-pressed="false">Resueltas</button><button class="chip" data-nfil="todas" aria-pressed="false">Todas</button></div><div class="chips" id="notaPrioFil" style="margin-left:8px"></div></div>
+    <div id="nauto"></div>
     <div id="nbody"></div>
   </section>
 
@@ -1349,7 +1362,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   const CICLO = ["", "wip", "done", "na"];
   const NOMBRE_ESTADO = {"":"Pendiente", wip:"Por registrar", done:"Terminado", na:"No aplica"};
   let empresa = null, empresaNombre = "", empresas = [];
-  let vista = ["#metadata","#auxiliares","#facturas","#cuentas","#bancos","#impuestos","#balanza","#dashboard","#expediente","#notas","#activos","#conta","#directorio","#documentos","#resumen","#accesos","#presupuesto","#estados","#ventas","#nominas","#calendario","#prestaciones","#leyes","#finanzas","#noticias"].includes(location.hash) ? location.hash.slice(1) : "tablero";
+  let vista = ["#control","#biblioteca","#fiscal","#metadata","#auxiliares","#facturas","#cuentas","#bancos","#impuestos","#balanza","#dashboard","#expediente","#notas","#activos","#conta","#directorio","#documentos","#resumen","#accesos","#presupuesto","#estados","#ventas","#nominas","#calendario","#prestaciones","#leyes","#finanzas","#noticias"].includes(location.hash) ? location.hash.slice(1) : "tablero";
   let polizas = {}, unsubPol = null, proveedores = {}, unsubProv = null, nominas = [], declaraciones = [], impConfig = {}, iMes = null, unsubNom = null, unsubDecl = null, unsubCfg = null, assets = null;
   let cuentasB = [], cuentaSel = null, concs = [], bMes = null, selB = null, selA = null, selBs = new Set(), selAs = new Set(), unsubBk = null, unsubConc = null, bkLoaded = false;
   let abonos = [], complementos = [], unsubAb = null, unsubComp = null, ctSel = "emitida", filSel = "pend", rMes = null, abiertos = new Set(), abLoaded = false;
@@ -1394,6 +1407,9 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     if(vista==="balanza"){ renderBalanza(); return; }
     if(vista==="auxiliares"){ renderAuxiliares(); return; }
     if(vista==="metadata"){ renderMetadata(); return; }
+    if(vista==="fiscal"){ renderFiscal(); return; }
+    if(vista==="biblioteca"){ renderBiblioteca(); return; }
+    if(vista==="control"){ renderControl(); return; }
     if(vista==="dashboard"){ renderDashboard(); return; }
     if(vista==="expediente"){ renderExpediente(); return; }
     if(vista==="notas"){ renderNotas(); return; }
@@ -1558,6 +1574,10 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     subscribeBalanzas();
     try{ subscribeAux(); }catch(_){}
     try{ subscribeMeta(); }catch(_){}
+    try{ subscribeFiscal(); }catch(_){}
+    try{ subscribeBiblioteca(); }catch(_){}
+    try{ subscribeControl(); }catch(_){}
+    try{ subscribeCG(); }catch(_){}
     subscribeExpedientes();
     subscribePolizasCQ();
     subscribeObs();
@@ -1874,15 +1894,15 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     }, () => { facLoaded = true; if(vista==="facturas") $("fsum").textContent = "No se pudieron cargar las facturas. Recarga la página."; });
   }
 
-  function rerenderDatos(){ if(vista==="facturas") renderFacturas(); else if(vista==="cuentas") renderCuentas(); else if(vista==="bancos") renderBancos(); else if(vista==="impuestos") renderImpuestos(); else if(vista==="balanza") renderBalanza(); else if(vista==="auxiliares") renderAuxiliares(); else if(vista==="metadata") renderMetadata(); else if(vista==="dashboard") renderDashboard(); else if(vista==="expediente") renderExpediente(); else if(vista==="notas") renderNotas(); else if(vista==="activos") renderActivos(); else if(vista==="conta") renderConta(); else if(vista==="directorio") renderDirectorio(); else if(vista==="documentos") renderDocumentos(); else if(vista==="resumen") renderResumenAnual(); else if(vista==="accesos") renderAccesos(); else if(vista==="presupuesto") renderPresupuesto(); else if(vista==="estados") renderEstados(); else if(vista==="ventas") renderVentasPlat(); else if(vista==="nominas") renderNominas(); else if(vista==="calendario") renderCalendario(); else if(vista==="prestaciones") renderPrestaciones(); else if(vista==="leyes") renderLeyes(); else if(vista==="finanzas") renderFinanzas(); else if(vista==="noticias") renderNoticias(); else if(vista==="tablero" && typeof programarAutoRevision==="function") programarAutoRevision(); }
+  function rerenderDatos(){ if(vista==="facturas") renderFacturas(); else if(vista==="cuentas") renderCuentas(); else if(vista==="bancos") renderBancos(); else if(vista==="impuestos") renderImpuestos(); else if(vista==="balanza") renderBalanza(); else if(vista==="auxiliares") renderAuxiliares(); else if(vista==="metadata") renderMetadata(); else if(vista==="fiscal") renderFiscal(); else if(vista==="biblioteca") renderBiblioteca(); else if(vista==="control") renderControl(); else if(vista==="dashboard") renderDashboard(); else if(vista==="expediente") renderExpediente(); else if(vista==="notas") renderNotas(); else if(vista==="activos") renderActivos(); else if(vista==="conta") renderConta(); else if(vista==="directorio") renderDirectorio(); else if(vista==="documentos") renderDocumentos(); else if(vista==="resumen") renderResumenAnual(); else if(vista==="accesos") renderAccesos(); else if(vista==="presupuesto") renderPresupuesto(); else if(vista==="estados") renderEstados(); else if(vista==="ventas") renderVentasPlat(); else if(vista==="nominas") renderNominas(); else if(vista==="calendario") renderCalendario(); else if(vista==="prestaciones") renderPrestaciones(); else if(vista==="leyes") renderLeyes(); else if(vista==="finanzas") renderFinanzas(); else if(vista==="noticias") renderNoticias(); else if(vista==="tablero" && typeof programarAutoRevision==="function") programarAutoRevision(); }
   function setVista(v){
     vista = v;
     document.querySelectorAll(".view").forEach(b => b.setAttribute("aria-selected", b.dataset.view===v));
-    $("vTablero").hidden = v!=="tablero"; $("vAuxiliares").hidden = v!=="auxiliares"; $("vMetadata").hidden = v!=="metadata"; $("vFacturas").hidden = v!=="facturas"; $("vCuentas").hidden = v!=="cuentas"; $("vBancos").hidden = v!=="bancos"; $("vImpuestos").hidden = v!=="impuestos"; $("vBalanza").hidden = v!=="balanza"; $("vDashboard").hidden = v!=="dashboard"; $("vExpediente").hidden = v!=="expediente"; $("vNotas").hidden = v!=="notas"; $("vActivos").hidden = v!=="activos"; $("vConta").hidden = v!=="conta"; $("vDirectorio").hidden = v!=="directorio"; $("vDocumentos").hidden = v!=="documentos"; $("vResumen").hidden = v!=="resumen"; $("vAccesos").hidden = v!=="accesos"; $("vPresupuesto").hidden = v!=="presupuesto"; $("vEstados").hidden = v!=="estados"; $("vVentas").hidden = v!=="ventas"; $("vNominas").hidden = v!=="nominas"; $("vCalendario").hidden = v!=="calendario"; $("vPrestaciones").hidden = v!=="prestaciones"; $("vLeyes").hidden = v!=="leyes"; $("vFinanzas").hidden = v!=="finanzas"; $("vNoticias").hidden = v!=="noticias";
-    $("viewTitle").textContent = {auxiliares:"Auxiliares", metadata:"Metadata y cruces", facturas:"Facturas y cuentas", cuentas:"Cuentas", bancos:"Bancos", impuestos:"Impuestos", balanza:"Balanza", dashboard:"Dashboard", expediente:"Expediente", notas:"Notas", activos:"Activo fijo", conta:"Contabilidad", directorio:"Directorio", documentos:"Documentos", resumen:"Resumen", accesos:"Accesos", presupuesto:"Presupuesto", estados:"Estados financieros", ventas:"Ventas en plataformas", nominas:"Nóminas", calendario:"Calendario", prestaciones:"Nómina: calculadora y prestaciones", leyes:"Leyes", finanzas:"Finanzas", noticias:"Noticias fiscales"}[v] || "Cierre";
+    $("vTablero").hidden = v!=="tablero"; $("vAuxiliares").hidden = v!=="auxiliares"; $("vMetadata").hidden = v!=="metadata"; $("vFiscal").hidden = v!=="fiscal"; $("vBiblioteca").hidden = v!=="biblioteca"; $("vControl").hidden = v!=="control"; $("vFacturas").hidden = v!=="facturas"; $("vCuentas").hidden = v!=="cuentas"; $("vBancos").hidden = v!=="bancos"; $("vImpuestos").hidden = v!=="impuestos"; $("vBalanza").hidden = v!=="balanza"; $("vDashboard").hidden = v!=="dashboard"; $("vExpediente").hidden = v!=="expediente"; $("vNotas").hidden = v!=="notas"; $("vActivos").hidden = v!=="activos"; $("vConta").hidden = v!=="conta"; $("vDirectorio").hidden = v!=="directorio"; $("vDocumentos").hidden = v!=="documentos"; $("vResumen").hidden = v!=="resumen"; $("vAccesos").hidden = v!=="accesos"; $("vPresupuesto").hidden = v!=="presupuesto"; $("vEstados").hidden = v!=="estados"; $("vVentas").hidden = v!=="ventas"; $("vNominas").hidden = v!=="nominas"; $("vCalendario").hidden = v!=="calendario"; $("vPrestaciones").hidden = v!=="prestaciones"; $("vLeyes").hidden = v!=="leyes"; $("vFinanzas").hidden = v!=="finanzas"; $("vNoticias").hidden = v!=="noticias";
+    $("viewTitle").textContent = {auxiliares:"Auxiliares", metadata:"Metadata y cruces", fiscal:"Conciliación fiscal", biblioteca:"Mi biblioteca", control:"Control de CFDI", facturas:"Facturas y cuentas", cuentas:"Cuentas", bancos:"Bancos", impuestos:"Impuestos", balanza:"Balanza", dashboard:"Dashboard", expediente:"Expediente", notas:"Notas", activos:"Activo fijo", conta:"Contabilidad", directorio:"Directorio", documentos:"Documentos", resumen:"Resumen", accesos:"Accesos", presupuesto:"Presupuesto", estados:"Estados financieros", ventas:"Ventas en plataformas", nominas:"Nóminas", calendario:"Calendario", prestaciones:"Nómina: calculadora y prestaciones", leyes:"Leyes", finanzas:"Finanzas", noticias:"Noticias fiscales"}[v] || "Cierre";
     $("editBtn").hidden = v!=="tablero" || !canWrite; $("addBtn").hidden = v!=="tablero" || !canWrite;
-    $("importBtn").hidden = v==="tablero" || v==="auxiliares" || v==="metadata" || v==="dashboard" || v==="expediente" || v==="notas" || v==="activos" || v==="directorio" || v==="documentos" || v==="resumen" || v==="accesos" || v==="presupuesto" || v==="estados" || v==="ventas" || v==="nominas" || v==="calendario" || v==="prestaciones" || v==="leyes" || v==="finanzas" || v==="noticias" || !canWrite;
-    const sinPdf = ["metadata","auxiliares","expediente","notas","conta","directorio","documentos","accesos","presupuesto","ventas","calendario","prestaciones","leyes","finanzas","noticias"].includes(v), sinXls = ["metadata","auxiliares","expediente","notas","documentos","accesos","calendario","prestaciones","leyes","finanzas","noticias"].includes(v);
+    $("importBtn").hidden = v==="tablero" || v==="auxiliares" || v==="metadata" || v==="fiscal" || v==="biblioteca" || v==="control" || v==="dashboard" || v==="expediente" || v==="notas" || v==="activos" || v==="directorio" || v==="documentos" || v==="resumen" || v==="accesos" || v==="presupuesto" || v==="estados" || v==="ventas" || v==="nominas" || v==="calendario" || v==="prestaciones" || v==="leyes" || v==="finanzas" || v==="noticias" || !canWrite;
+    const sinPdf = ["control","biblioteca","fiscal","metadata","auxiliares","expediente","notas","conta","directorio","documentos","accesos","presupuesto","ventas","calendario","prestaciones","leyes","finanzas","noticias"].includes(v), sinXls = ["control","biblioteca","fiscal","metadata","auxiliares","expediente","notas","documentos","accesos","calendario","prestaciones","leyes","finanzas","noticias"].includes(v);
     $("pdfBtn").style.display = $("verPdfBtn").style.display = sinPdf ? "none" : "";
     $("xlsxBtn").style.display = $("verXlsBtn").style.display = sinXls ? "none" : "";
     $("importBtn").textContent = v==="bancos" ? "Subir estado de cuenta o auxiliar" : v==="impuestos" ? "Subir acuses, líneas o nóminas" : v==="balanza" ? "Subir balanza o pólizas de CONTPAQi" : v==="conta" ? "Subir catálogo o pólizas (.txt o Excel)" : "Subir reporte de AdminXML";
@@ -2304,7 +2324,8 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
             conceptos: String(row["Conceptos"]||"").replace(/\s+/g," ").trim().slice(0,160),
             subtotal: r2(+row["SubTotal"]||0), ivaBase: r2((+row["IVA 16 Base"]||0) + (+row["IVA 8 Base"]||0)) || (((+row["IVA 16 Importe"]||0) + (+row["IVA 8 Importe"]||0) || +row["Total Trasladados"]||0) ? r2((+row["SubTotal"]||0) - (+row["Descuento"]||0)) : 0), iva: r2((+row["IVA 16 Importe"]||0) + (+row["IVA 8 Importe"]||0)) || r2(+row["Total Trasladados"]||0), iva0Base: r2(+row["IVA Cero Base"]||0), ivaExBase: r2(+row["IVA Exento Base"]||0),
             isrRet: r2(+row["ISR Retenido"]||0), ivaRet: r2(+row["IVA Retenido"]||0), impLoc: r2(+row["ImpLoc Total Retenidos"]||0),
-            regimen: String(row[tipo==="emitida"?"RegimenFiscalReceptor":"RegimenFiscal"]||"").slice(0,3), uso: String(row["UsoCFDI"]||"").slice(0,3), formaPago: String(row["FormaDePago"]||"").slice(0,2)});
+            regimen: String(row[tipo==="emitida"?"RegimenFiscalReceptor":"RegimenFiscal"]||"").slice(0,3), uso: String(row["UsoCFDI"]||"").slice(0,3), formaPago: String(row["FormaDePago"]||"").slice(0,2),
+            relacionados: String(row["CfdiRelacionados"]||row["CFDI Relacionados"]||"").toUpperCase().match(/[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}/g) || [], rfcReceptor: String(row["RFC Receptor"]||"").trim().toUpperCase()});
         }
         if(egresosRep) setTimeout(()=>toast(`${file.name}: ${egresosRep} ${egresosRep===1?"nota de crédito guardada":"notas de crédito guardadas"}. Las ves en Metadata y cruces.`), 3800);
       }
@@ -2329,7 +2350,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
         // No se pierde lo que ya estaba: si el archivo nuevo trae vacíos el IVA, las retenciones, el método o el folio, se conservan
         if(e){ for(const k of ["iva","ivaBase","ivaRet","isrRet","iva0Base","ivaExBase"]) if(!(+d[k]) && +e[k]) d[k] = e[k]; if(!/^(PPD|PUE)$/.test(d.metodo||"") && /^(PPD|PUE)$/.test(e.metodo||"")) d.metodo = e.metodo; for(const k of ["folio","regimen","nombre"]) if(!d[k] && e[k]) d[k] = e[k]; }
         if(!e){ await conReintento(()=>ref.set({...d, prov: d.metodo==="PUE" ? "na" : "", ctrl: ""})); nuevas++; }
-        else if(["estadoSAT","total","fecha","metodo","nombre","folio","subtotal","iva","isrRet","ivaRet","impLoc","regimen","iva0Base","ivaExBase"].some(k => typeof d[k]==="number" ? Math.abs((+e[k]||0) - d[k]) > 0.001 : String(e[k]??"") !== String(d[k]??""))){ if(vigente(e) && /cancel/i.test(d.estadoSAT||"")){ canceladas.push({clase: e.tipo==="emitida" ? "Factura emitida" : "Factura recibida", x:{...e}}); d.canceladaDetectada = hoyISO; } await conReintento(()=>ref.update(d)); cambios++; }
+        else if(["estadoSAT","total","fecha","metodo","nombre","folio","subtotal","iva","isrRet","ivaRet","impLoc","regimen","iva0Base","ivaExBase","relacionados","uso","formaPago"].some(k => typeof d[k]==="number" ? Math.abs((+e[k]||0) - d[k]) > 0.001 : String(e[k]??"") !== String(d[k]??""))){ if(vigente(e) && /cancel/i.test(d.estadoSAT||"")){ canceladas.push({clase: e.tipo==="emitida" ? "Factura emitida" : "Factura recibida", x:{...e}}); d.canceladaDetectada = hoyISO; } await conReintento(()=>ref.update(d)); cambios++; }
       }
       const bancoN = bancoFiles.length ? await guardarBancos(bancoFiles) : 0;
       let nomN = 0;
@@ -6105,7 +6126,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
 
   // ---------- Notas y pendientes ----------
   let notas = [], unsubNotas = null, nTipo = "pendiente", nFil = "abiertas";
-  const N_TIPO = {pendiente:"Pendiente", pregunta:"Pregunta para mi jefe", nota:"Nota"};
+  const N_TIPO = {pendiente:"Pendiente", registrar:"Por registrar en CONTPAQi", pregunta:"Pregunta para mi jefe", nota:"Nota"};
   function subscribeNotas(){
     if(unsubNotas) unsubNotas(); notas = [];
     if(!db || !empresa) return;
@@ -6117,14 +6138,32 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   let nPrioFil = "";
   function notaPrioEfectiva(n){ // si la fecha límite está cerca, sube la urgencia
     let p = n.prio || "n"; if(n.limite && !n.hecha){ const d = diasEntre(hoyISO, n.limite); if(d <= 2){ if(p==="i") p = "ui"; else if(p==="n") p = "u"; } } return p; }
+  // Pendientes que detecta la app sola (no se guardan: se calculan cada vez y desaparecen cuando se resuelven)
+  var nMesFil = 0;
+  document.addEventListener("click", e => { const b = e.target.closest("[data-nmesfil]"); if(b){ nMesFil = +b.dataset.nmesfil; renderNotas(); } });
+  function pendientesAuto(){
+    const L = [], add = (txt, ir, irmeta, meses) => L.push({txt, ir, irmeta, meses: meses || []});
+    try{ const nc = notasCredito.filter(n=>+n.anio===year && !/cancel/i.test(n.estadoSAT||"") && +n.iva), ya = new Set(Object.values(ajustesImp).flatMap(a=>(a.extras||[]).map(x=>x.ncUuid)).filter(Boolean)), pend = nc.filter(n=>!ya.has(n.uuid));
+      if(pend.length) add(`${pend.length} ${pend.length===1?"nota de crédito":"notas de crédito"} por restar del IVA (${[...new Set(pend.map(n=>ABR[n.mes-1]))].join(", ")}).`, "impuestos", null, [...new Set(pend.map(n=>+n.mes))]); }catch(_){}
+    try{ const resp = fisCfg.aport || {}, c = candidatosAport().filter(x=>!resp[x.key] && x.mk.startsWith(String(year))); if(c.length) add(`${c.length} ${c.length===1?"póliza":"pólizas"} por confirmar si son aportación de capital.`, "fiscal", null, [...new Set(c.map(x=>+x.mk.slice(5,7)))]); }catch(_){}
+    try{ for(let m=1; m<=12; m++){ const e = estadoMesMeta(year, m); if(e && e.dif){ const C = cruceMeta(year, m); const partes = [C.faltan.length && `${C.faltan.length} faltan en la app`, C.canceladas.length && `${C.canceladas.length} cancelados en el SAT y vigentes en la app`, C.montos.length && `${C.montos.length} con monto distinto`, C.sobran.length && `${C.sobran.length} en la app y no en el SAT`].filter(Boolean);
+      add(`${MESES[m-1]}: comprobantes del SAT por revisar (${partes.join(", ")}).`, "metadata", "resumen", [m]); } } }catch(_){}
+    try{ const J = ajusteInflacion(year, Math.max(...Object.keys(balanzas).filter(k=>k.startsWith(String(year))).map(k=>+k.slice(5)), 1)); if(J.faltaInpc.length) add(`Falta capturar el INPC de ${J.faltaInpc.join(" y ")} (ajuste por inflación).`, "impuestos"); }catch(_){}
+    const LL = nMesFil ? L.filter(x=>!x.meses.length || x.meses.includes(nMesFil)) : L;
+    if(!LL.length) return "";
+    return `<div class="bpanel" style="margin-bottom:16px;border-left:4px solid #8A5A12"><h3>Lo que detectó la app<small>Se quitan solos cuando los resuelves. Toca "Ver" para ir a corregirlo.</small></h3><table class="decl"><tbody>${LL.map(x=>`<tr><td>⚠️ ${esc(x.txt)}</td><td style="text-align:right;white-space:nowrap"><button class="linkbtn" data-irvista="${x.ir}" ${x.irmeta?`data-irmeta="${x.irmeta}"`:""}>Ver</button></td></tr>`).join("")}</tbody></table></div>`;
+  }
   function renderNotas(){
     $("yearLabel").textContent = year;
     const sel = $("notaMes"); if(!sel.options.length) sel.innerHTML = `<option value="">Sin mes</option>` + MESES.map((n,i)=>`<option value="${i+1}">${n}</option>`).join("");
     const sp = $("notaPrio"); if(!sp.options.length){ sp.innerHTML = Object.entries(N_PRIO).map(([k,p])=>`<option value="${k}">${p.o===1?"🔴":p.o===2?"🟠":p.o===3?"🔵":"⚪"} ${p.t}</option>`).join(""); sp.value = "n"; }
     $("notaPrioFil").innerHTML = `<button class="chip" data-nprio="" aria-pressed="${!nPrioFil}">Todas las prioridades</button>${Object.entries(N_PRIO).map(([k,p])=>`<button class="chip" data-nprio="${k}" aria-pressed="${nPrioFil===k}" style="border-left:5px solid ${p.c}">${p.t}</button>`).join("")}`;
+    const chipsMes = `<div class="months" style="margin-bottom:12px">${[0, ...Array.from({length:12},(_,i)=>i+1)].map(m=>{ const n = notas.filter(x=>!x.hecha && (m ? +x.mes===m && (!x.anio || +x.anio===year) : true)).length;
+      return `<button class="mchip ${n ? "pend" : ""}" data-nmesfil="${m}" aria-current="${nMesFil===m}"><b>${m ? ABR[m-1] : "Todo"}</b><small>${n ? `${n} abiertos` : "—"}</small></button>`; }).join("")}</div>`;
+    try{ $("nauto").innerHTML = chipsMes + pendientesAuto(); }catch(err){ console.error(err); $("nauto").innerHTML = chipsMes; }
     const ab = notas.filter(n=>!n.hecha).length;
     $("statusLine").innerHTML = ab ? `Tienes <strong>${ab} ${ab===1?"pendiente abierto":"pendientes abiertos"}</strong>.` : "No tienes pendientes abiertos.";
-    const lista = notas.filter(n=> (nFil==="todas" ? true : nFil==="hechas" ? n.hecha : !n.hecha) && (!nPrioFil || notaPrioEfectiva(n)===nPrioFil))
+    const lista = notas.filter(n=> (nFil==="todas" ? true : nFil==="hechas" ? n.hecha : !n.hecha) && (!nPrioFil || notaPrioEfectiva(n)===nPrioFil) && (!nMesFil || (+n.mes===nMesFil && (!n.anio || +n.anio===year))))
       .sort((a,b)=>(a.hecha-b.hecha) || (N_PRIO[notaPrioEfectiva(a)].o - N_PRIO[notaPrioEfectiva(b)].o) || String(a.limite||"9999").localeCompare(String(b.limite||"9999")) || String(b.creada).localeCompare(String(a.creada)));
     if(!lista.length){ $("nbody").innerHTML = `<div class="empty">${nFil==="hechas" ? "Aún no hay notas resueltas." : "No hay notas aquí. Escribe la primera arriba."}</div>`; return; }
     const cuentaP = k => notas.filter(n=>!n.hecha && notaPrioEfectiva(n)===k).length;
@@ -6296,6 +6335,13 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
         <td class="num">${canWrite?`<input type="number" step="0.0001" min="0" value="${x.factor}" data-affactor="${esc(a.id)}" style="width:90px;text-align:right;padding:4px 6px" aria-label="Factor de actualización">`:x.factor}</td><td class="num"><strong>${f(x.actualizada)}</strong></td><td class="num">${f(x.pendiente)}</td></tr>`; }).join("")}
       <tr><td><strong>Total</strong></td><td></td><td></td><td></td><td class="num"><strong>${f(fis.reduce((s,r)=>s+r.x.hist,0))}</strong></td><td></td><td class="num"><strong>${f(fis.reduce((s,r)=>s+r.x.actualizada,0))}</strong></td><td></td></tr></tbody></table></div>` : `<div class="empty" style="padding:16px">No hay deducción de inversiones en ${year}.</div>`;
     html += `</div>`;
+    // Contable contra fiscal: la diferencia va a la conciliación contable-fiscal
+    try{ const filasCF = reales.filter(a=>ymNum(a.fecha) <= year*12+11).map(a=>{ const dC = r2(depDe(a, year*12+11).acum - depDe(a, year*12-1).acum), x = fiscalDe(a, year), cat = CAT_AF[a.cat]||{}, exceso = cat.tope && +a.moi > cat.tope ? r2(+a.moi - cat.tope) : 0;
+        return {a, dC, dF: x.actualizada, dif: r2(dC - x.actualizada), exceso, ivaNo: exceso ? r2((+a.moi||0)*0.16*exceso/(+a.moi)) : 0}; }).filter(r=>r.dC || r.dF);
+      if(filasCF.length){ const S = k => r2(filasCF.reduce((s,r)=>s+r[k],0));
+        html += `<div class="bpanel" style="margin-top:16px"><h3>Contable contra fiscal ${year}<small>Depreciación en libros contra deducción fiscal actualizada. La depreciación contable se suma y la deducción fiscal se resta en la conciliación contable-fiscal (LISR art. 27, 28, 31 a 36).</small></h3><div class="sheet" style="border:none;border-radius:0"><table class="decl"><thead><tr><th>Activo</th><th class="num">Depreciación contable del año</th><th class="num">Deducción fiscal actualizada</th><th class="num">Diferencia</th><th>No deducible</th></tr></thead><tbody>
+          ${filasCF.map(r=>`<tr><td>${esc(r.a.desc)}</td><td class="num">${f(r.dC)}</td><td class="num">${f(r.dF)}</td><td class="num">${f(r.dif)}</td><td class="fsub">${r.exceso ? `Exceso sobre el tope ${f(r.exceso)} · IVA no acreditable aprox. ${f(r.ivaNo)}` : "—"}</td></tr>`).join("")}
+          <tr><td><strong>Total</strong></td><td class="num"><strong>${f(S("dC"))}</strong></td><td class="num"><strong>${f(S("dF"))}</strong></td><td class="num"><strong>${f(S("dif"))}</strong></td><td></td></tr></tbody></table></div></div>`; } }catch(err){ console.error(err); }
     $("abody").innerHTML = html;
   }
   $("amonths").addEventListener("click", e => { const b = e.target.closest("[data-ames]"); if(b){ aMes = +b.dataset.ames; renderActivos(); } });
@@ -7258,7 +7304,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   // ---------- Pendientes de presentar o pagar, con actualización y recargos ----------
   // INPC (base 2a quincena julio 2018 = 100) publicado por INEGI; los meses que falten se pueden capturar
   const INPC_BASE = {"2025-01":138.343,"2025-02":138.726,"2025-03":139.161,"2025-04":139.620,"2025-05":140.012,"2025-06":140.405,"2025-07":140.780,"2025-08":140.867,"2025-09":141.197,"2025-10":141.708,"2025-11":142.645,"2025-12":143.042,
-    "2026-01":143.588,"2026-02":144.307,"2026-03":145.544,"2026-05":145.527,"2026-08":145.462};
+    "2026-01":143.588,"2026-02":144.307,"2026-03":145.544,"2026-05":145.527,"2026-08":145.462,"2026-10":147.026};
   const TASA_MORA = {2025:1.47, 2026:2.07};
   let recCfg = {}, unsubRC = null, pendFecha = null;
   function subscribeRecargos(){
@@ -9148,6 +9194,544 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   $("efbody").addEventListener("click", async e => { const b = e.target.closest("[data-efpres]"); if(!b) return; b.disabled = true; try{ await presentacionDuenos(b.dataset.efpres); }catch(err){ console.error(err); toast("No se pudo armar la presentación. Inténtalo de nuevo."); } finally{ b.disabled = false; } });
   $("efbody").addEventListener("input", e => { if(e.target.id==="efBuscar"){ const v = e.target.value, pos = e.target.selectionStart; renderEstados(); const i = $("efBuscar"); if(i){ i.focus(); i.setSelectionRange(pos,pos); } } });
   $("efbody").addEventListener("change", e => { if(e.target.id==="efSoloMay"){ window.__efSoloMay = e.target.checked; renderEstados(); } });
+  // ---------- Costo o gasto (desde enero 2027): cada factura recibida con su clasificación; la app aprende por proveedor ----------
+  let cgCfg = {porRfc: {}, porFactura: {}, desde: "2027-01"}, unsubCG = null, cgMes = null;
+  const CG = {costo: "Costo de ventas (501)", general: "Gasto general (601)", venta: "Gasto de venta", financiero: "Gasto financiero", inversion: "Inversión (activo fijo)", nodeducible: "No deducible"};
+  // Lo que ya acordamos para HOM: mercancía a consignación = costo; plataformas, envíos y empaques = gasto de venta; banco = financiero
+  const CG_DEF = {FSA080308V24: "costo", IDG890419SX0: "costo", DCM991109KR2: "venta", TMT2011241B9: "venta", MAG2105031W3: "venta", BNM840515VB1: "financiero"};
+  function subscribeCG(){ if(unsubCG) unsubCG(); cgCfg = {porRfc: {}, porFactura: {}, desde: "2027-01"}; if(!db || !empresa) return;
+    unsubCG = db.doc(`empresas/${empresa}/config/costoGasto`).onSnapshot(s => { cgCfg = {porRfc: {}, porFactura: {}, desde: "2027-01", ...((s && s.exists && s.data()) || {})}; if(vista==="control") renderControl(); }, () => {}); }
+  function catCG(f){
+    if(cgCfg.porFactura[f.uuid]) return [cgCfg.porFactura[f.uuid], "Elegida para esta factura"];
+    const rfc = String(f.rfc||"").toUpperCase(); if(cgCfg.porRfc[rfc]) return [cgCfg.porRfc[rfc], "Aprendida por proveedor"];
+    if(f.noDed) return ["nodeducible", "Marcada no deducible"]; if(/^I0/.test(f.uso||"")) return ["inversion", "Uso de CFDI de inversión"];
+    if(CG_DEF[rfc]) return [CG_DEF[rfc], "Regla acordada"]; if(/gasolin|combustible|guia|envio|empaque|paqueter/.test(normTxt(f.conceptos||""))) return ["venta", "Sugerida por el concepto"];
+    return ["", "Sin clasificar"];
+  }
+  function htmlCostoGasto(){
+    const f = money.format, mesesF = [...new Set(facturas.filter(x=>x.tipo==="recibida" && vigente(x) && +x.anio===year).map(x=>+x.mes))].sort((a,b)=>a-b);
+    if(!cgMes || !mesesF.includes(cgMes)) cgMes = mesesF[mesesF.length-1] || 1;
+    const mk = mesKey(year, cgMes), activo = mk >= cgCfg.desde, rec = facturas.filter(x=>x.tipo==="recibida" && vigente(x) && +x.anio===year && +x.mes===cgMes).sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre)));
+    const base = x => r2((+x.subtotal||0) - (+x.descuento||0)), tot = {}; rec.forEach(x=>{ const c = catCG(x)[0] || "sin"; tot[c] = r2((tot[c]||0) + base(x)); });
+    let h = `<div class="pairbar" style="margin-bottom:12px;flex-wrap:wrap;gap:8px"><select id="cgMes" style="width:auto">${MESES.map((n,i)=>`<option value="${i+1}" ${cgMes===i+1?"selected":""}>${n} ${year}</option>`).join("")}</select>
+      <span class="fsub" style="max-width:none">${activo ? "Activo: estas clasificaciones son las que se registran en CONTPAQi." : `Empieza en ${MESES[+cgCfg.desde.slice(5)-1].toLowerCase()} ${cgCfg.desde.slice(0,4)}. Antes es solo referencia: no cambia nada de lo ya registrado.`} Clasificas un proveedor una vez y sus siguientes facturas llegan clasificadas.</span></div>
+      <div class="kpis" style="margin-bottom:12px">${["costo","general","venta","financiero","inversion","nodeducible","sin"].filter(k=>tot[k]).map(k=>`<div class="kpi"><span>${k==="sin" ? "Sin clasificar" : CG[k]}</span><b ${k==="sin"?'style="color:#8A5A12"':""}>${f(tot[k])}</b></div>`).join("") || '<div class="fsub">Sin facturas recibidas este mes.</div>'}</div>`;
+    try{ const E = estadosDe(year, cgMes); if(E && activo){ const R = E.R("mes"), dif = r2((tot.costo||0) - R.costo);
+      h += `<div class="fsub" style="max-width:none;margin-bottom:10px;color:${Math.abs(dif)<=1?"var(--good,#2E6B4F)":"var(--bad,#A3283F)"}">${Math.abs(dif)<=1 ? `✓ Costo facturado ${f(tot.costo||0)} = costo de ventas en la balanza.` : `⚠️ Costo facturado ${f(tot.costo||0)} y la balanza tiene ${f(R.costo)} en costo de ventas: revisa si alguna factura de costo quedó en gastos.`}</div>`; } }catch(_){}
+    h += rec.length ? `<div class="sheet"><table class="ft" style="min-width:820px"><thead><tr><th>Proveedor</th><th>Concepto</th><th class="num">Sin IVA</th><th>Clasificación</th></tr></thead><tbody>
+      ${rec.map(x=>{ const [c, por] = catCG(x); return `<tr><td>${esc(x.nombre)}<div class="fsub">${esc(x.rfc||"")} · ${esc(fechaAux(String(x.fecha).slice(0,10)))}</div></td><td class="fsub" style="max-width:320px;white-space:normal">${esc(String(x.conceptos||"").slice(0,110))}</td><td class="num">${f(base(x))}</td>
+        <td><select data-cgfac="${esc(x.uuid)}" data-rfc="${esc(String(x.rfc||"").toUpperCase())}" data-nom="${esc(x.nombre)}" style="width:auto" ${canWrite?"":"disabled"}><option value="">Sin clasificar</option>${Object.entries(CG).map(([k,n])=>`<option value="${k}" ${c===k?"selected":""}>${n}</option>`).join("")}</select><div class="fsub">${esc(por)}</div></td></tr>`; }).join("")}</tbody></table></div>` : "";
+    $("statusLine").innerHTML = `${MESES[cgMes-1]} ${year}: ${rec.length} facturas recibidas · ${tot.sin ? `<strong>${f(tot.sin)}</strong> sin clasificar` : "todas clasificadas"}${activo ? "" : " · solo referencia (empieza en 2027)"}.`;
+    return h;
+  }
+  document.addEventListener("change", async e => {
+    if(vista!=="control") return;
+    if(e.target.id==="cgMes"){ cgMes = +e.target.value; renderControl(); return; }
+    const s = e.target.closest("[data-cgfac]"); if(!s) return; const v = s.value, rfc = s.dataset.rfc, uuid = s.dataset.cgfac;
+    const todas = rfc && await confirmar(`¿Clasificar todas las facturas de ${s.dataset.nom} como "${CG[v] || "sin clasificar"}"? Si dices que no, solo cambia esta factura.`);
+    const c = JSON.parse(JSON.stringify(cgCfg)); if(todas){ if(v) c.porRfc[rfc] = v; else delete c.porRfc[rfc]; delete c.porFactura[uuid]; } else { if(v) c.porFactura[uuid] = v; else delete c.porFactura[uuid]; }
+    cgCfg = c; try{ await db.doc(`empresas/${empresa}/config/costoGasto`).set(c); }catch(err){ handleWriteError(err); } renderControl();
+  });
+  // ---------- Control de CFDI: requisitos del Anexo 20, anticipos y relación de invoices ----------
+  let ctlTab = "req", ctlMes = 0, ctlFil = "pend", invPago = {}, unsubInvPago = null;
+  function subscribeControl(){
+    if(unsubInvPago) unsubInvPago(); invPago = {};
+    if(!db || !empresa) return;
+    unsubInvPago = db.doc(`empresas/${empresa}/config/invoicesPago`).onSnapshot(s => { invPago = (s && s.exists && s.data()) || {}; if(vista==="control") renderControl(); }, () => {});
+  }
+  // Revisión de requisitos con los datos del reporte de AdminXML (CFF 29 y 29-A, Anexo 20, LISR 27)
+  function revisarRequisitos(f){
+    const p = [], rfcE = String(empActual().rfc||"").toUpperCase(), total = +f.total||0, forma = String(f.formaPago||"").slice(0,2), uso = String(f.uso||"").slice(0,3), met = String(f.metodo||"");
+    if(f.tipo!=="recibida") return p;
+    if(/^S01|^CP01/.test(uso)) p.push(["uso", `Uso de CFDI ${uso} (sin efectos fiscales): no sirve para deducir. Pide que lo cambien a G03 o el que corresponda.`]);
+    if(uso && !/^(G0[1-3]|I0[1-8]|S01|CP01|CN01|D\d\d)$/.test(uso)) p.push(["uso", `Uso de CFDI ${uso} poco común para un gasto: revisa que sea el correcto.`]);
+    if(met==="PPD" && forma && forma!=="99") p.push(["metodo", `Es PPD pero la forma de pago es ${forma}: en PPD la forma debe ser 99 (por definir).`]);
+    if(met==="PUE" && forma==="99") p.push(["metodo", "Es PUE con forma de pago 99 (por definir): si ya se pagó, la forma debe ser la real (03 transferencia, 04 tarjeta…)."]);
+    if(forma==="01" && total > 2000) p.push(["efectivo", `Pagada en efectivo por ${money.format(total)}: arriba de $2,000 no es deducible (LISR art. 27, fr. III).`]);
+    if(forma==="01" && /gasolin|combustible|magna|premium|diesel/.test(normTxt(f.conceptos||""))) p.push(["efectivo", "Combustible pagado en efectivo: no es deducible aunque sea poco (LISR art. 27, fr. III)."]);
+    if(!f.rfc || !/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/.test(String(f.rfc).toUpperCase())) p.push(["rfc", "El RFC del emisor no tiene un formato válido."]);
+    if(f.rfcReceptor && rfcE && String(f.rfcReceptor).toUpperCase()!==rfcE) p.push(["rfc", `Está a nombre de otro RFC (${f.rfcReceptor}).`]);
+    if(+f.iva > 0 && +f.subtotal > 0 && Math.abs(+f.iva - (+f.ivaBase || +f.subtotal) * 0.16) > 1 && Math.abs(+f.iva - (+f.ivaBase || +f.subtotal) * 0.08) > 1) p.push(["iva", "El IVA no corresponde al 16% ni al 8% de la base: revisa el desglose."]);
+    return p;
+  }
+  const CTL_ST = {pend: "Por revisar", pedida: "Corrección pedida", corregida: "Corregida", nodeducible: "No se pudo corregir: no deducible", ok: "Revisada, está bien"};
+  async function marcarReq(f, estado, nota){
+    const d = {anexo20: {estado, fecha: hoyISO, nota: nota || ""}};
+    if(estado==="nodeducible"){ d.noDed = true; d.noDedMotivo = nota || "No cumple requisitos del CFDI"; }
+    if((estado==="corregida" || estado==="ok") && f.noDed && f.noDedMotivo) { d.noDed = false; d.noDedMotivo = null; }
+    try{ await db.doc(`empresas/${empresa}/facturas/${f.id}`).update(d); toast(estado==="nodeducible" ? "Marcada como no deducible. Ya no cuenta para IVA acreditable." : "Listo."); }catch(err){ handleWriteError(err); }
+  }
+  // Anticipos: F-01 (factura del anticipo), F-02 (factura de la venta relacionada con tipo 07) y F-03 (nota de crédito que netea)
+  function anticipos(){
+    const esAnt = f => /anticipo/.test(normTxt(f.conceptos||"")) || /84111506/.test(String(f.conceptos||""));
+    const ems = facturas.filter(f=>vigente(f)), f01 = ems.filter(esAnt), u = x => String(x||"").toUpperCase();
+    return f01.map(a=>{ const f02 = ems.find(f=>f.uuid!==a.uuid && (f.relacionados||[]).map(u).includes(u(a.uuid)));
+      const f03 = notasCredito.find(n=>!/cancel/i.test(n.estadoSAT||"") && ((n.relacionados||[]).map(u).includes(u(a.uuid)) || (f02 && (n.relacionados||[]).map(u).includes(u(f02.uuid)))));
+      const est = f02 && f03 ? "aplicado" : f02 ? "falta nota de crédito" : "por aplicar";
+      return {a, f02, f03, est}; });
+  }
+  function renderControl(){
+    $("yearLabel").textContent = year; const f = money.format;
+    let h = `<div class="seg" style="margin-bottom:12px"><button data-ctltab="req" aria-pressed="${ctlTab==="req"}">Requisitos del CFDI</button><button data-ctltab="ant" aria-pressed="${ctlTab==="ant"}">Anticipos</button><button data-ctltab="inv" aria-pressed="${ctlTab==="inv"}">Invoices y quién pagó</button><button data-ctltab="cg" aria-pressed="${ctlTab==="cg"}">Costo o gasto</button></div>`;
+    if(ctlTab==="cg"){ h += htmlCostoGasto(); }
+    else if(ctlTab==="req"){
+      const rec = facturas.filter(x=>x.tipo==="recibida" && vigente(x) && +x.anio===year && (!ctlMes || +x.mes===ctlMes)), con = rec.map(x=>({x, p: revisarRequisitos(x), st: (x.anexo20||{}).estado || "pend"})).filter(r=>r.p.length || r.st!=="pend");
+      const lista = con.filter(r=>ctlFil==="todas" ? true : ctlFil==="pend" ? (r.st==="pend" || r.st==="pedida") : r.st===ctlFil);
+      h += `<div class="pairbar" style="margin-bottom:12px;flex-wrap:wrap;gap:8px"><select id="ctlMes" style="width:auto"><option value="0">Todo ${year}</option>${MESES.map((n,i)=>`<option value="${i+1}" ${ctlMes===i+1?"selected":""}>${n}</option>`).join("")}</select>
+        <div class="seg">${[["pend","Pendientes"],["nodeducible","No deducibles"],["corregida","Corregidas"],["todas","Todas"]].map(([k,n])=>`<button data-ctlfil="${k}" aria-pressed="${ctlFil===k}">${n} <small>${k==="todas"?con.length:k==="pend"?con.filter(r=>r.st==="pend"||r.st==="pedida").length:con.filter(r=>r.st===k).length}</small></button>`).join("")}</div></div>
+        <p class="fsub" style="max-width:none;margin-bottom:10px">Revisa las facturas recibidas con los datos de tu reporte de AdminXML: uso de CFDI, método y forma de pago, efectivo arriba de $2,000, combustible en efectivo, RFC e IVA. Si algo falla, pide la corrección al proveedor; si no se puede corregir, márcala como no deducible (deja de contar para IVA acreditable).</p>`;
+      h += lista.length ? `<div class="sheet"><table class="ft" style="min-width:900px"><thead><tr><th>Fecha</th><th>Proveedor</th><th class="num">Total</th><th>Qué falla</th><th>Estatus</th><th></th></tr></thead><tbody>
+        ${lista.map(({x, p, st})=>`<tr><td>${esc(fechaAux(String(x.fecha).slice(0,10)))}</td><td>${esc(x.nombre)}<div class="fsub">${esc(x.rfc||"")} · ${esc(x.uso||"")} · ${esc(x.metodo||"")} ${esc(x.formaPago||"")}</div></td><td class="num">${f(+x.total||0)}</td>
+          <td>${p.map(q=>`<div style="font-size:13px">• ${esc(q[1])}</div>`).join("") || '<span class="fsub">—</span>'}${(x.anexo20||{}).nota ? `<div class="fsub">Nota: ${esc(x.anexo20.nota)}</div>` : ""}</td>
+          <td><span class="st ${st==="nodeducible"?"vencido":st==="corregida"||st==="ok"?"done":st==="pedida"?"parcial":"pendiente"}">${CTL_ST[st]}</span>${(x.anexo20||{}).fecha ? `<div class="fsub">${esc(fechaAux(x.anexo20.fecha))}</div>` : ""}</td>
+          <td style="white-space:nowrap">${canWrite ? `<div class="acts" style="flex-direction:column;align-items:flex-end;gap:4px"><button class="linkbtn" data-ctlpedir="${esc(x.id)}">Pedir corrección</button><button class="linkbtn" data-ctlst="${esc(x.id)}" data-v="corregida">Ya la corrigieron</button><button class="linkbtn" data-ctlst="${esc(x.id)}" data-v="ok">Está bien así</button><button class="linkbtn" data-ctlst="${esc(x.id)}" data-v="nodeducible" style="color:var(--bad,#A3283F)">No se pudo corregir</button></div>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">✓ ${ctlFil==="pend" ? "No hay facturas recibidas pendientes de revisar" : "No hay facturas con este filtro"} ${ctlMes ? `en ${MESES[ctlMes-1].toLowerCase()}` : `en ${year}`}.</div>`;
+      $("statusLine").innerHTML = `${con.filter(r=>r.st==="pend"||r.st==="pedida").length} facturas recibidas por revisar en ${ctlMes ? MESES[ctlMes-1].toLowerCase()+" " : ""}${year} · ${con.filter(r=>r.st==="nodeducible").length} no deducibles.`;
+    } else if(ctlTab==="ant"){
+      const A = anticipos().filter(r=>+r.a.anio===year);
+      h += `<p class="fsub" style="max-width:none;margin-bottom:10px">Un anticipo se factura en 3 pasos: <strong>F-01</strong> la factura del anticipo; <strong>F-02</strong> la factura de la venta por el total, relacionada con el anticipo (tipo de relación 07); <strong>F-03</strong> la nota de crédito por el anticipo, para que no se duplique el ingreso ni el IVA. La app los encuentra por el concepto "anticipo" y por el UUID relacionado.</p>`;
+      h += A.length ? `<div class="sheet"><table class="ft" style="min-width:860px"><thead><tr><th>F-01 Anticipo</th><th>Cliente o proveedor</th><th class="num">Monto</th><th>F-02 Venta</th><th>F-03 Nota de crédito</th><th>Estatus</th></tr></thead><tbody>
+        ${A.map(r=>`<tr><td>${esc(fechaAux(String(r.a.fecha).slice(0,10)))} · ${r.a.tipo==="emitida"?"Emitido":"Recibido"}<div class="fsub uuid">${esc(String(r.a.uuid).slice(0,8))}…</div></td><td>${esc(r.a.nombre)}</td><td class="num">${f(+r.a.total||0)}</td>
+          <td>${r.f02 ? `${esc(fechaAux(String(r.f02.fecha).slice(0,10)))} · ${f(+r.f02.total||0)}` : '<span class="fsub">Falta</span>'}</td><td>${r.f03 ? `${esc(fechaAux(String(r.f03.fecha).slice(0,10)))} · ${f(+r.f03.total||0)}` : '<span class="fsub">Falta</span>'}</td>
+          <td><span class="st ${r.est==="aplicado"?"done":r.est==="por aplicar"?"pendiente":"parcial"}">${r.est==="aplicado"?"Aplicado":r.est==="por aplicar"?"Por aplicar":"Falta nota de crédito"}</span></td></tr>`).join("")}</tbody></table></div>
+        <p class="fsub" style="max-width:none;margin-top:6px">Un anticipo cobrado y no aplicado es ingreso fiscal del mes en que se cobra (también entra en la conciliación contable-fiscal) y causa IVA cuando se cobra.</p>` : `<div class="empty">No hay anticipos en ${year}. Si facturas uno, aquí aparece con sus tres pasos. Para que la app ligue la venta y la nota de crédito, vuelve a subir tus reportes de AdminXML (traen los UUID relacionados).</div>`;
+      $("statusLine").innerHTML = A.length ? `${A.length} anticipos · ${A.filter(r=>r.est!=="aplicado").length} por aplicar.` : `Sin anticipos en ${year}.`;
+    } else {
+      const lic = licencias.filter(l=>l.activa!==false), mes = ctlMes || (year===now.getFullYear() ? now.getMonth()+1 : 12), mk = mesKey(year, mes), e = expedientes[mk] || {};
+      const tarjetas = cuentasB.filter(c=>c.tipo==="tarjeta" || /tarjeta/i.test(c.nombre||""));
+      h += `<div class="pairbar" style="margin-bottom:12px;flex-wrap:wrap;gap:8px"><select id="ctlMes" style="width:auto">${MESES.map((n,i)=>`<option value="${i+1}" ${mes===i+1?"selected":""}>${n} ${year}</option>`).join("")}</select><span class="fsub" style="max-width:none">Cada invoice del mes con cómo se pagó: con qué tarjeta y de quién, desde la cuenta de la empresa, o reembolsado a alguien y cuándo.</span></div>`;
+      h += lic.length ? `<div class="sheet"><table class="ft" style="min-width:900px"><thead><tr><th>Licencia o plataforma</th><th>Invoice</th><th>¿Cómo se pagó?</th><th>Detalle</th></tr></thead><tbody>
+        ${lic.map(l=>{ const k = `${mk}|${l.id}`, r = invPago[k] || {}, tiene = ((e.invoices||{})[l.id]||[]).length, na = (e.noAplica||{})[l.id];
+          return `<tr><td><strong>${esc(l.nombre)}</strong></td><td>${na ? '<span class="fsub">No aplica este mes</span>' : tiene ? `✓ ${tiene} ${tiene===1?"archivo":"archivos"}` : '<span style="color:var(--bad,#A3283F)">Falta</span>'}</td>
+            <td><select data-invforma="${esc(k)}" style="width:auto" ${canWrite?"":"disabled"}><option value="">—</option>${[["tarjeta","Tarjeta"],["cuenta","Cuenta de la empresa"],["reembolso","Lo pagó alguien y se le reembolsa"]].map(([v,n])=>`<option value="${v}" ${r.forma===v?"selected":""}>${n}</option>`).join("")}</select></td>
+            <td>${r.forma==="tarjeta" ? `<select data-invcampo="${esc(k)}" data-c="tarjeta" style="width:auto"><option value="">¿Cuál tarjeta?</option>${tarjetas.map(t=>`<option ${r.tarjeta===t.nombre?"selected":""}>${esc(t.nombre)}</option>`).join("")}<option ${r.tarjeta==="Otra"?"selected":""}>Otra</option></select> <input data-invcampo="${esc(k)}" data-c="titular" placeholder="¿De quién es? (ej. Ceci)" value="${esc(r.titular||"")}" style="max-width:150px">`
+              : r.forma==="reembolso" ? `<input data-invcampo="${esc(k)}" data-c="quien" placeholder="¿A quién?" value="${esc(r.quien||"")}" style="max-width:140px"> <input type="date" data-invcampo="${esc(k)}" data-c="fecha" value="${esc(r.fecha||"")}" style="max-width:150px" title="Fecha del reembolso"> <input type="number" step="0.01" data-invcampo="${esc(k)}" data-c="monto" placeholder="Monto" value="${r.monto||""}" style="max-width:110px">`
+              : r.forma==="cuenta" ? `<input data-invcampo="${esc(k)}" data-c="cuenta" placeholder="¿Qué cuenta?" value="${esc(r.cuenta||"")}" style="max-width:180px">` : '<span class="fsub">—</span>'}</td></tr>`; }).join("")}</tbody></table></div>` : `<div class="empty">Registra tus licencias y plataformas en Inicio → Expediente del mes para llevar aquí sus invoices.</div>`;
+      const sinInv = lic.filter(l=>!((e.invoices||{})[l.id]||[]).length && !(e.noAplica||{})[l.id]).length, sinForma = lic.filter(l=>!(invPago[`${mk}|${l.id}`]||{}).forma).length;
+      $("statusLine").innerHTML = `${MESES[mes-1]} ${year}: ${lic.length} licencias · ${sinInv ? `<strong>${sinInv}</strong> sin invoice` : "todas con invoice"} · ${sinForma ? `<strong>${sinForma}</strong> sin forma de pago` : "todas con forma de pago"}.`;
+    }
+    $("ctlbody").innerHTML = h;
+  }
+  document.addEventListener("click", async e => {
+    if(vista!=="control") return;
+    const t = e.target.closest("[data-ctltab]"); if(t){ ctlTab = t.dataset.ctltab; renderControl(); return; }
+    const fl = e.target.closest("[data-ctlfil]"); if(fl){ ctlFil = fl.dataset.ctlfil; renderControl(); return; }
+    const s = e.target.closest("[data-ctlst]"); if(s){ const x = facturas.find(z=>z.id===s.dataset.ctlst); if(!x) return; let nota = "";
+      if(s.dataset.v==="nodeducible"){ nota = prompt("¿Por qué no se pudo corregir? (queda como nota y motivo de no deducible)", "El proveedor no corrigió el CFDI"); if(nota===null) return; }
+      await marcarReq(x, s.dataset.v, nota); return; }
+    const p = e.target.closest("[data-ctlpedir]"); if(p){ const x = facturas.find(z=>z.id===p.dataset.ctlpedir); if(!x) return; const fallas = revisarRequisitos(x).map(q=>`- ${q[1]}`).join("\n");
+      const msg = `Hola, buen día. Les escribimos de ${empresaNombre} (RFC ${empActual().rfc||""}) por su factura ${x.folio ? `folio ${x.folio} ` : ""}del ${String(x.fecha).slice(0,10)} por ${money.format(+x.total||0)} (UUID ${x.uuid}).\n\nPara poder deducirla necesitamos que la cancelen y la vuelvan a emitir con lo siguiente:\n${fallas}\n\nMuchas gracias.`;
+      try{ await navigator.clipboard.writeText(msg); toast("Copié el mensaje para el proveedor. Pégalo en un correo o WhatsApp."); }catch(_){ prompt("Copia este mensaje para el proveedor:", msg); }
+      await marcarReq(x, "pedida", "Corrección pedida al proveedor"); return; }
+  });
+  document.addEventListener("change", async e => {
+    if(vista!=="control") return;
+    if(e.target.id==="ctlMes"){ ctlMes = +e.target.value; renderControl(); return; }
+    const fm = e.target.closest("[data-invforma]"); const ca = e.target.closest("[data-invcampo]");
+    if(fm || ca){ const k = (fm || ca).dataset[fm ? "invforma" : "invcampo"], cur = {...(invPago[k]||{})}; if(fm) cur.forma = fm.value; else cur[ca.dataset.c] = ca.type==="number" ? (+ca.value||0) : ca.value;
+      invPago = {...invPago, [k]: cur}; try{ await db.doc(`empresas/${empresa}/config/invoicesPago`).set(invPago); }catch(err){ handleWriteError(err); } if(fm) renderControl(); }
+  });
+  // ---------- Mi biblioteca: fichas de estudio, fórmulas por nivel y "¿Qué es esto?" ----------
+  // Cada ficha: [id, estante, tema, frente (pregunta), reverso: {que, para, integra, calculo, fundamento, ejemplo}]
+  const BIB_ESTANTES = [["contable","Contable"],["fiscal","Fiscal"],["financiera","Financiera"],["auditoria","Auditoría"],["formulas","Fórmulas"],["leyes","Leyes y normas"]];
+  const BIB_FICHAS = [
+    ["pb-sustancia","contable","Postulados básicos","Sustancia económica",{que:"Las operaciones se registran según lo que realmente son económicamente, no solo según su forma legal.",para:"Que los estados financieros muestren la realidad del negocio.",fundamento:"NIF A-2",ejemplo:"Un \"préstamo\" de un socio que en realidad se capitalizó se presenta como capital, aunque el papel diga préstamo."}],
+    ["pb-entidad","contable","Postulados básicos","Entidad económica",{que:"La empresa es distinta de sus dueños y de otras empresas: se registra solo lo que es de ella.",para:"No mezclar gastos personales de los socios ni de otras empresas del grupo.",fundamento:"NIF A-2",ejemplo:"Los gastos de HOM pagados por ELABS no son gasto de ELABS: son una cuenta por cobrar a HOM."}],
+    ["pb-marcha","contable","Postulados básicos","Negocio en marcha",{que:"Se supone que la empresa seguirá operando en el futuro previsible.",para:"Valuar activos y pasivos sin pensar en liquidarlos.",fundamento:"NIF A-2",ejemplo:"Si el capital es negativo y no hay fondeo, el auditor puede revelar duda sobre el negocio en marcha."}],
+    ["pb-devengacion","contable","Postulados básicos","Devengación contable",{que:"Las operaciones se reconocen cuando ocurren, no cuando se cobran o se pagan.",para:"Que el resultado de cada mes sea el que le corresponde.",fundamento:"NIF A-2",ejemplo:"La renta de octubre se registra en octubre aunque se pague en noviembre."}],
+    ["pb-asociacion","contable","Postulados básicos","Asociación de costos y gastos con ingresos",{que:"Los costos y gastos se reconocen en el mismo periodo que los ingresos que ayudaron a generar.",para:"Medir bien la utilidad de cada periodo.",fundamento:"NIF A-2",ejemplo:"La mercancía de HOM vendida en mayo es costo de mayo, aunque el proveedor la facture en junio."}],
+    ["pb-valuacion","contable","Postulados básicos","Valuación",{que:"Las operaciones se cuantifican en dinero con el valor más representativo según la NIF aplicable (costo histórico o valor actual).",para:"Que las cifras sean comparables y confiables.",fundamento:"NIF A-2 y A-6"}],
+    ["pb-dualidad","contable","Postulados básicos","Dualidad económica",{que:"Todo lo que tiene la empresa (activos) tiene una fuente: lo que debe (pasivos) o lo que es de los dueños (capital).",para:"Es la base de la partida doble: Activo = Pasivo + Capital.",fundamento:"NIF A-2",ejemplo:"ELABS a octubre: $131,342 = $525,743 − $394,400."}],
+    ["pb-consistencia","contable","Postulados básicos","Consistencia",{que:"Se usan los mismos criterios contables de un periodo a otro.",para:"Poder comparar meses y años. Si se cambia un criterio, se revela.",fundamento:"NIF A-2 y B-1",ejemplo:"Si desde 2027 se separa costo de gasto, se explica en las notas para comparar con 2026."}],
+    ["cc-cualidades","contable","Marco conceptual","Características de la información financiera",{que:"Debe ser útil: confiable, relevante, comprensible y comparable.",para:"Que quien la lea (dirección, bancos, SAT) pueda tomar decisiones.",fundamento:"NIF A-4"}],
+    ["cc-b3","contable","Estados financieros","Estado de resultado integral",{que:"Muestra ingresos, costos y gastos del periodo y la utilidad o pérdida.",integra:"Ventas − costo de ventas = utilidad bruta − gastos generales (o de venta y administración) − resultado financiero = utilidad antes de impuestos − ISR = utilidad neta.",fundamento:"NIF B-3"}],
+    ["cc-b6","contable","Estados financieros","Estado de situación financiera (balance)",{que:"Muestra a una fecha lo que tiene la empresa, lo que debe y su capital.",integra:"Activo circulante y no circulante; pasivo a corto y largo plazo; capital contribuido y ganado.",fundamento:"NIF B-6"}],
+    ["cc-b2","contable","Estados financieros","Estado de flujos de efectivo",{que:"Explica de dónde vino y a dónde se fue el dinero: operación, inversión y financiamiento.",para:"Ver si la operación genera efectivo o si vive del fondeo de los socios.",fundamento:"NIF B-2"}],
+    ["cc-c11","contable","Capital","Capital suscrito no exhibido",{que:"Capital que los socios se comprometieron a aportar en el acta y todavía no pagan.",para:"No inflar el capital ni los activos: se presenta restando del capital contable, no como cuenta por cobrar.",fundamento:"NIF C-11",ejemplo:"En ELABS, Camilo ($124,930) y Alberto ($475,000) a octubre 2026."}],
+    ["cc-c6","contable","Activo fijo","Propiedades, planta y equipo",{que:"Bienes que se usan para operar más de un año (equipo de cómputo, mobiliario, vehículos).",calculo:"Se registran a su costo (sin IVA acreditable) y se deprecian durante su vida útil.",fundamento:"NIF C-6"}],
+    ["cc-b10","contable","Inflación","Efectos de la inflación en la contabilidad",{que:"Solo se reexpresan los estados financieros cuando la inflación acumulada de 3 años llega a 26% o más (entorno inflacionario).",para:"En México hoy el entorno es no inflacionario: no se reexpresa. El ajuste por inflación fiscal es otra cosa.",fundamento:"NIF B-10"}],
+    ["cc-c9","contable","Pasivos","Provisiones",{que:"Pasivos de monto o fecha incierta que ya son obligación presente (por ejemplo, mercancía vendida sin factura del proveedor).",para:"Que el gasto quede en el mes que corresponde.",fundamento:"NIF C-9"}],
+    ["fi-cufin","fiscal","Dividendos y capital","CUFIN",{que:"Cuenta de utilidad fiscal neta: utilidades que ya pagaron ISR en la empresa.",para:"Los dividendos que salen de la CUFIN no vuelven a pagar ISR en la empresa.",integra:"Suma la UFIN de cada año y los dividendos recibidos de otras personas morales mexicanas; resta los dividendos pagados.",calculo:"Saldo anterior actualizado con INPC + UFIN del año − dividendos pagados.",fundamento:"LISR art. 77",ejemplo:"Si una empresa tiene CUFIN de $500,000 y paga dividendos de $600,000, los $100,000 de excedente pagan ISR."}],
+    ["fi-ufin","fiscal","Dividendos y capital","UFIN (utilidad fiscal neta)",{que:"Lo que queda del resultado fiscal del año después del ISR y de los no deducibles.",calculo:"Resultado fiscal − ISR pagado − partidas no deducibles (salvo excepciones del art. 28).",fundamento:"LISR art. 77",ejemplo:"Con pérdida y $358,592 de no deducibles, la UFIN sale negativa y disminuye la CUFIN."}],
+    ["fi-cuca","fiscal","Dividendos y capital","CUCA",{que:"Cuenta de capital de aportación: lo que los socios han pagado a la empresa, actualizado por inflación.",para:"Al reembolsar capital, lo que está dentro de la CUCA no paga impuesto.",integra:"Suma aportaciones pagadas y primas por suscripción; resta reembolsos.",calculo:"Saldo anterior actualizado con INPC + aportaciones − reembolsos.",fundamento:"LISR art. 78",ejemplo:"Cuenta cuando el socio paga, no cuando se firma el acta."}],
+    ["fi-dividendo","fiscal","Dividendos y capital","Dividendos fuera de CUFIN",{que:"Si se pagan dividendos mayores a la CUFIN, la empresa paga ISR sobre el excedente.",calculo:"Excedente × 1.4286 × 30%.",fundamento:"LISR art. 10 y 77",ejemplo:"$100,000 × 1.4286 × 30% = $42,858 de ISR."}],
+    ["fi-ajuste","fiscal","Inflación","Ajuste anual por inflación",{que:"Reconoce el efecto de la inflación sobre lo que la empresa debe y le deben en dinero.",integra:"Créditos (lo que le deben en dinero) y deudas (lo que debe en dinero), con sus excepciones.",calculo:"(Promedio anual de deudas − promedio anual de créditos) × factor de ajuste. Deudas mayores = acumulable; créditos mayores = deducible.",fundamento:"LISR art. 44, 45 y 46",ejemplo:"$500,000 × 4% = $20,000 acumulables. Afecta igual con utilidad o con pérdida."}],
+    ["fi-creditos","fiscal","Inflación","Qué no es crédito para el ajuste",{que:"No cuentan, entre otros: préstamos a socios personas físicas, cuentas a cargo de empleados y funcionarios, el efectivo en caja y el capital suscrito no pagado.",fundamento:"LISR art. 45"}],
+    ["fi-coef","fiscal","Pagos provisionales","Coeficiente de utilidad",{que:"Porcentaje con que se estima la utilidad del año para los pagos provisionales.",calculo:"Utilidad fiscal del último ejercicio (sumando la PTU deducida) ÷ ingresos nominales de ese ejercicio.",fundamento:"LISR art. 14"}],
+    ["fi-provisional","fiscal","Pagos provisionales","Pago provisional de ISR (personas morales)",{que:"Anticipo mensual del ISR del año.",calculo:"Ingresos nominales acumulados × coeficiente de utilidad − pérdidas fiscales pendientes = utilidad estimada × 30% − pagos provisionales anteriores.",fundamento:"LISR art. 14"}],
+    ["fi-perdidas","fiscal","Resultado fiscal","Pérdidas fiscales",{que:"Cuando las deducciones son mayores a los ingresos acumulables.",para:"Se restan de las utilidades fiscales de los siguientes 10 años, actualizadas.",fundamento:"LISR art. 57"}],
+    ["fi-conciliacion","fiscal","Resultado fiscal","Conciliación contable-fiscal",{que:"Explica por qué el resultado contable y el fiscal no son iguales.",integra:"Más ingresos fiscales no contables (anticipos, ajuste acumulable); más gastos contables no deducibles (no deducibles, depreciación contable); menos deducciones fiscales no contables (deducción de inversiones, ajuste deducible); menos ingresos contables no fiscales.",ejemplo:"10,000 + anticipos 100 + depreciación 1,000 − actualización 300 − deducción de inversiones 1,010 = 9,790."}],
+    ["fi-requisitos","fiscal","Deducciones","Requisitos de las deducciones",{que:"Para deducir un gasto: estrictamente indispensable, con CFDI, pagado con medio bancario si pasa de $2,000 (la gasolina siempre), registrado en contabilidad, entre otros.",fundamento:"LISR art. 27"}],
+    ["fi-nodeducibles","fiscal","Deducciones","Gastos no deducibles",{que:"Gastos que la ley no permite restar, aunque sean reales.",ejemplo:"Multas y recargos, gastos sin CFDI, la parte de automóviles que excede $175,000, el ISR propio.",fundamento:"LISR art. 28"}],
+    ["fi-autos","fiscal","Deducciones","Tope de automóviles",{que:"La inversión en automóviles se deduce hasta $175,000 ($250,000 si son eléctricos o híbridos).",calculo:"El IVA acreditable también es proporcional: IVA × (175,000 ÷ costo del auto).",fundamento:"LISR art. 36; LIVA art. 5"}],
+    ["fi-deprecfiscal","fiscal","Deducciones","Deducción de inversiones",{que:"El activo fijo se deduce por porcentajes anuales máximos, desde el mes siguiente a que se empieza a usar.",ejemplo:"Equipo de cómputo 30% anual; mobiliario y equipo de oficina 10%.",fundamento:"LISR art. 31 a 35"}],
+    ["fi-iva","fiscal","IVA","IVA del mes",{que:"El IVA se paga sobre lo efectivamente cobrado y se acredita lo efectivamente pagado (flujo de efectivo).",calculo:"IVA trasladado cobrado − IVA retenido por clientes − IVA acreditable pagado + IVA que retuviste = a cargo (o a favor).",fundamento:"LIVA art. 1-B y 5"}],
+    ["fi-nc","fiscal","IVA","Notas de crédito",{que:"Comprobante de egreso que corrige una factura (descuento, devolución, anticipo aplicado).",para:"Emitidas disminuyen el IVA trasladado; recibidas disminuyen el IVA acreditable, en el mes en que se aplican.",fundamento:"LIVA art. 7"}],
+    ["fi-ppd","fiscal","CFDI","PUE y PPD",{que:"PUE: pago en una sola exhibición, pagado al emitir o en el mismo mes. PPD: en parcialidades o diferido; cada cobro lleva complemento de pago.",para:"El IVA de una PPD se causa con el complemento, no con la factura.",fundamento:"Anexo 20 y RMF"}],
+    ["fi-anexo20","fiscal","CFDI","Requisitos del CFDI (Anexo 20)",{que:"El CFDI debe tener RFC, nombre y régimen correctos, código postal, uso de CFDI, método y forma de pago y claves de producto, entre otros.",para:"Si un requisito falla, se pide corrección al proveedor; si no se corrige, no es deducible.",fundamento:"CFF art. 29 y 29-A; Anexo 20"}],
+    ["fi-anticipos","fiscal","CFDI","Anticipos",{que:"Dinero recibido antes de entregar el bien o servicio.",integra:"1) Factura del anticipo; 2) factura de la venta relacionada (tipo 07) por el total; 3) nota de crédito por el anticipo para netear.",fundamento:"Guía de llenado del CFDI (Anexo 20)"}],
+    ["fi-metadata","fiscal","CFDI","Metadata del SAT",{que:"Lista oficial del SAT de todos los comprobantes de la empresa: UUID, emisor, receptor, fecha, monto, tipo y si está vigente o cancelado.",para:"Cruzarla con los XML, las pólizas y la balanza para tener certeza de que no falta ni sobra nada.",ejemplo:"Las nóminas se cuentan por fecha de pago, no por fecha de emisión."}],
+    ["fi-isn","fiscal","Nómina","Impuesto sobre nómina (Guanajuato)",{que:"Impuesto estatal sobre lo pagado por trabajo personal subordinado.",calculo:"Remuneraciones gravadas del mes × tasa del estado.",fundamento:"Ley de Hacienda del Estado de Guanajuato"}],
+    ["fi-actualizacion","fiscal","Recargos","Actualización y recargos",{que:"Si un impuesto se paga tarde, se actualiza por inflación y se pagan recargos por cada mes de atraso.",calculo:"Actualización = impuesto × (INPC del mes anterior al pago ÷ INPC del mes anterior al vencimiento − 1). Recargos = impuesto actualizado × tasa mensual × meses.",fundamento:"CFF art. 17-A y 21"}],
+    ["fi-art76","fiscal","Obligaciones","Aviso de préstamos y aportaciones",{que:"Las personas morales deben informar al SAT los préstamos, aportaciones para futuros aumentos de capital o aumentos de capital en efectivo mayores a $600,000.",fundamento:"LISR art. 76, fr. XVI"}],
+    ["fn-liquidez","financiera","Razones","Liquidez",{que:"Cuántos pesos tiene la empresa a corto plazo por cada peso que debe a corto plazo.",calculo:"Activo circulante ÷ pasivo a corto plazo.",para:"Menos de 1 = no alcanza a cubrir lo que debe pronto."}],
+    ["fn-endeuda","financiera","Razones","Endeudamiento",{que:"Qué parte de lo que tiene la empresa está financiada con deuda.",calculo:"Pasivo total ÷ activo total."}],
+    ["fn-margen","financiera","Razones","Margen",{que:"Cuánto queda de cada peso vendido.",calculo:"Margen bruto = utilidad bruta ÷ ventas. Margen neto = utilidad neta ÷ ventas."}],
+    ["fn-equilibrio","financiera","Planeación","Punto de equilibrio",{que:"Las ventas necesarias para no ganar ni perder.",calculo:"Gastos fijos ÷ (1 − costos variables ÷ ventas)."}],
+    ["fn-dias","financiera","Planeación","Días que alcanza el efectivo",{que:"Cuántos días puede operar la empresa con el dinero que tiene hoy.",calculo:"Efectivo ÷ (gasto mensual promedio ÷ 30)."}],
+    ["fn-ciclo","financiera","Razones","Días de cobro y de pago",{que:"Cuánto tarda en cobrar a clientes y en pagar a proveedores.",calculo:"Días de cobro = clientes ÷ ventas × días del periodo. Días de pago = proveedores ÷ compras × días."}],
+    ["au-evidencia","auditoria","Normas de auditoría","Evidencia suficiente y adecuada",{que:"El auditor necesita evidencia en cantidad (suficiente) y calidad (adecuada) para opinar.",ejemplo:"Estados de cuenta, CFDI, contratos, confirmaciones de saldos, actas.",fundamento:"NIA 500"}],
+    ["au-materialidad","auditoria","Normas de auditoría","Materialidad",{que:"Monto a partir del cual un error u omisión podría cambiar las decisiones de quien lee los estados financieros.",fundamento:"NIA 320"}],
+    ["au-riesgo","auditoria","Normas de auditoría","Riesgo de auditoría",{que:"Riesgo de dar una opinión equivocada.",integra:"Riesgo inherente × riesgo de control × riesgo de detección.",fundamento:"NIA 200 y 315"}],
+    ["au-aseveraciones","auditoria","Normas de auditoría","Aseveraciones",{que:"Lo que la administración afirma en los estados financieros: existencia, integridad, exactitud, corte, clasificación, valuación, derechos y obligaciones, presentación.",fundamento:"NIA 315",ejemplo:"La metadata del SAT prueba integridad: que no falte ninguna factura."}],
+    ["au-papeles","auditoria","Normas de auditoría","Papeles de trabajo",{que:"Documentan lo que se revisó, cómo, la evidencia y la conclusión.",para:"Que otro auditor pueda entender y repetir el trabajo.",fundamento:"NIA 230"}],
+    ["au-opinion","auditoria","Normas de auditoría","Tipos de opinión",{que:"Limpia (sin salvedades), con salvedades, adversa o abstención.",fundamento:"NIA 700 y 705"}],
+  ];
+  // Fórmulas por nivel: [id, nivel, nombre, fórmula, entradas [[clave, etiqueta, valor genérico]], cálculo(v) → [texto, valor], antes [ids], datos reales (opcional)]
+  const BIB_FORMULAS = [
+    ["f-resultado",1,"Resultado del periodo","Ingresos − gastos",[["ing","Ingresos",100000],["gas","Gastos",80000]],v=>v.ing-v.gas,[],"resultado"],
+    ["f-iva-factura",1,"IVA de una factura","Base × 16%",[["base","Base (sin IVA)",10000]],v=>v.base*0.16,[]],
+    ["f-margen",1,"Utilidad bruta y margen","(Ventas − costo) ÷ ventas",[["ven","Ventas",100000],["cos","Costo de ventas",60000]],v=>v.ven?(v.ven-v.cos)/v.ven:0,["f-resultado"],"margen","%"],
+    ["f-isn",1,"ISN Guanajuato","Nómina gravada × tasa",[["nom","Nómina gravada",100000],["tasa","Tasa (%)",3]],v=>v.nom*v.tasa/100,[]],
+    ["f-resico",1,"Retención RESICO","Base × 1.25%",[["base","Base (sin IVA)",10000]],v=>v.base*0.0125,[]],
+    ["f-honorarios",1,"Retenciones de honorarios","ISR 10% de la base; IVA 2/3 del IVA",[["base","Base (sin IVA)",10000]],v=>v.base*0.10 + v.base*0.16*2/3,[],null,"$","ISR + IVA retenidos"],
+    ["f-dias",1,"Días que alcanza el efectivo","Efectivo ÷ (gasto mensual ÷ 30)",[["ef","Efectivo",60000],["gm","Gasto mensual",90000]],v=>v.gm?v.ef/(v.gm/30):0,[],"dias","días"],
+    ["f-iva-mes",2,"IVA del mes","Trasladado cobrado − retenido por clientes − acreditable pagado + IVA que retuviste",[["tras","IVA trasladado cobrado",16000],["retc","IVA retenido por clientes",0],["acr","IVA acreditable pagado",12000],["ret","IVA que retuviste",0]],v=>v.tras-v.retc-v.acr+v.ret,["f-iva-factura"],"iva"],
+    ["f-liquidez",2,"Liquidez","Activo circulante ÷ pasivo a corto plazo",[["ac","Activo circulante",300000],["pc","Pasivo a corto plazo",200000]],v=>v.pc?v.ac/v.pc:0,[],"liquidez","veces"],
+    ["f-endeuda",2,"Endeudamiento","Pasivo total ÷ activo total",[["p","Pasivo total",400000],["a","Activo total",1000000]],v=>v.a?v.p/v.a:0,[],"endeuda","%"],
+    ["f-ciclo",2,"Días de cobro","Clientes ÷ ventas × días",[["cli","Saldo de clientes",50000],["ven","Ventas del periodo",150000],["d","Días del periodo",30]],v=>v.ven?v.cli/v.ven*v.d:0,[],null,"días"],
+    ["f-proyeccion",2,"Proyección al cierre del año","Resultado acumulado ÷ meses × 12",[["res","Resultado acumulado",-500000],["m","Meses transcurridos",10]],v=>v.m?v.res/v.m*12:0,["f-resultado"],"proyeccion"],
+    ["f-equilibrio",2,"Punto de equilibrio","Gastos fijos ÷ (1 − costos variables ÷ ventas)",[["gf","Gastos fijos",80000],["cv","Costos variables",40000],["ven","Ventas",100000]],v=>v.ven && (1-v.cv/v.ven) ? v.gf/(1-v.cv/v.ven) : 0,["f-margen"]],
+    ["f-deprec",2,"Depreciación fiscal","MOI × tasa anual ÷ 12 × meses de uso",[["moi","MOI (sin IVA)",30000],["tasa","Tasa anual (%)",30],["m","Meses de uso en el año",6]],v=>v.moi*v.tasa/100/12*v.m,[]],
+    ["f-autos",2,"Tope de automóviles e IVA proporcional","Deducible = mínimo(costo, 175,000); IVA acreditable = IVA × 175,000 ÷ costo",[["costo","Costo sin IVA",300000],["iva","IVA de la factura",48000]],v=>v.costo>175000 ? v.iva*175000/v.costo : v.iva,["f-deprec"],null,"$","IVA acreditable"],
+    ["f-factor",3,"Factor de actualización","INPC reciente ÷ INPC antiguo",[["i1","INPC reciente",147.026],["i0","INPC antiguo",143.042]],v=>v.i0?v.i1/v.i0:0,[],null,"factor"],
+    ["f-recargos",3,"Recargos","Impuesto actualizado × tasa mensual × meses de atraso",[["imp","Impuesto actualizado",10000],["tasa","Tasa mensual (%)",2.07],["m","Meses de atraso",3]],v=>v.imp*v.tasa/100*v.m,["f-factor"]],
+    ["f-proporcion",3,"Proporción de IVA acreditable","Actos gravados ÷ actos totales",[["g","Actos gravados",900000],["t","Actos totales",1000000]],v=>v.t?v.g/v.t:0,["f-iva-mes"],null,"%"],
+    ["f-coef",3,"Coeficiente de utilidad","Utilidad fiscal ÷ ingresos nominales (del último ejercicio)",[["uf","Utilidad fiscal",200000],["in","Ingresos nominales",2000000]],v=>v.in?v.uf/v.in:0,[],null,"coef"],
+    ["f-provisional",3,"ISR pago provisional","(Ingresos acumulados × coeficiente − pérdidas) × 30% − pagos anteriores",[["ing","Ingresos acumulados",1000000],["c","Coeficiente",0.1],["per","Pérdidas por amortizar",0],["ant","Pagos provisionales anteriores",20000]],v=>Math.max(0,(v.ing*v.c - v.per)*0.30 - v.ant),["f-coef"]],
+    ["f-perdidas",3,"Amortización de pérdidas fiscales","Pérdida × factor de actualización, contra la utilidad fiscal",[["p","Pérdida fiscal histórica",100000],["f","Factor de actualización",1.04],["u","Utilidad fiscal del año",150000]],v=>Math.min(v.u, v.p*v.f),["f-factor"],null,"$","Pérdida que se resta"],
+    ["f-ajuste",4,"Ajuste anual por inflación","(Promedio de deudas − promedio de créditos) × (INPC dic ÷ INPC dic anterior − 1)",[["d","Promedio de deudas",500000],["c","Promedio de créditos",100000],["f","Factor de ajuste",0.04]],v=>(v.d-v.c)*v.f,["f-factor"],"ajuste"],
+    ["f-ptu",4,"PTU","Renta gravable × 10%",[["rg","Renta gravable",300000]],v=>v.rg*0.10,["f-conciliacion"]],
+    ["f-conciliacion",4,"Conciliación contable-fiscal","Resultado contable + ingresos fiscales no contables + gastos no deducibles − deducciones fiscales no contables − ingresos contables no fiscales",[["rc","Resultado contable",10000],["mas","Partidas que se suman",1100],["menos","Partidas que se restan",1310]],v=>v.rc+v.mas-v.menos,["f-ajuste","f-deprec"],"conciliacion"],
+    ["f-ufin",4,"UFIN y CUFIN","UFIN = resultado fiscal − ISR − no deducibles; CUFIN = saldo anterior + UFIN − dividendos",[["rf","Resultado fiscal",300000],["isr","ISR pagado",90000],["nd","No deducibles",20000],["ini","CUFIN anterior",0]],v=>v.ini + v.rf - v.isr - v.nd,["f-conciliacion"],"cufin","$","CUFIN"],
+    ["f-cuca",4,"CUCA","Saldo anterior actualizado + aportaciones pagadas − reembolsos",[["ini","CUCA anterior actualizada",0],["ap","Aportaciones pagadas",1553070],["re","Reembolsos",0]],v=>v.ini+v.ap-v.re,["f-factor"],"cuca"],
+    ["f-dividendo",4,"Dividendos fuera de CUFIN","(Dividendo − CUFIN) × 1.4286 × 30%",[["div","Dividendo",600000],["cufin","CUFIN",500000]],v=>Math.max(0,v.div-v.cufin)*1.4286*0.30,["f-ufin"]],
+  ];
+  // Datos reales de la empresa abierta para el ejemplo "con tus números"
+  function bibReal(clave){
+    const ms = Object.keys(balanzas).filter(k=>k.startsWith(String(year))).map(k=>+k.slice(5)).sort((a,b)=>a-b), m = ms[ms.length-1]; if(!m) return null;
+    const E = estadosDe(year, m); if(!E) return null; const RA = E.R("acum"), B = E.B, per = `enero a ${MESES[m-1].toLowerCase()} ${year}`;
+    const ef = r2(E.bal.filter(x=>grupoDe(x.c)>=101 && grupoDe(x.c)<=103).reduce((s,x)=>s+x.saldo,0));
+    try{ switch(clave){
+      case "resultado": return {v:{ing: r2(RA.ingOp+RA.otrosIng), gas: r2(RA.costo+RA.gastos+RA.fin)}, per};
+      case "margen": return {v:{ven: RA.ingOp, cos: RA.costo}, per};
+      case "dias": return {v:{ef, gm: r2((RA.costo+RA.gastos+RA.fin)/m)}, per: `al cierre de ${MESES[m-1].toLowerCase()}`};
+      case "liquidez": return {v:{ac: B.actC, pc: B.pasCP}, per: `al cierre de ${MESES[m-1].toLowerCase()}`};
+      case "endeuda": return {v:{p: B.pasivo, a: B.activo}, per: `al cierre de ${MESES[m-1].toLowerCase()}`};
+      case "proyeccion": return {v:{res: RA.antes, m}, per};
+      case "iva": { const k = calcMes(year, m); return {v:{tras: k.tras, retc: k.ivaRetCli, acr: k.acr, ret: k.ret.iva}, per: `${MESES[m-1].toLowerCase()} ${year}`}; }
+      case "ajuste": { const J = ajusteInflacion(year, m); return {v:{d: J.promD, c: J.promC, f: J.factor||0}, per}; }
+      case "conciliacion": { const C = conciliacionFiscal(year, m); return {v:{rc: C.contable, mas: r2(C.suma.reduce((s,x)=>s+x[1],0)), menos: r2(C.resta.reduce((s,x)=>s+x[1],0))}, per}; }
+      case "cufin": { const C = conciliacionFiscal(year, m); return {v:{rf: C.base, isr: C.isr, nd: C.noDed, ini: +C.A.cufinIni||0}, per}; }
+      case "cuca": { const U = cucaDe(year, m); return {v:{ini: 0, ap: U.act, re: 0}, per: `al cierre de ${MESES[m-1].toLowerCase()} (actualizada)`}; }
+    } }catch(_){ return null; } return null;
+  }
+  let bibCfg = {estado: {}, propias: []}, unsubBib = null, bibEst = "fiscal", bibFil = "todas", bibAbierta = new Set(), bibNivel = 0, bibVals = {};
+  function subscribeBiblioteca(){
+    if(unsubBib) unsubBib(); bibCfg = {estado: {}, propias: []};
+    if(!db || !empresa) return;
+    // El avance de estudio es tuyo, no de la empresa: se guarda en una sola configuración compartida entre empresas
+    unsubBib = db.doc(`empresas/${empresa}/config/biblioteca`).onSnapshot(s => { bibCfg = {estado: {}, propias: [], ...((s && s.exists && s.data()) || {})}; if(vista==="biblioteca") renderBiblioteca(); }, () => {});
+  }
+  async function guardarBib(fn){ const c = JSON.parse(JSON.stringify(bibCfg)); fn(c); bibCfg = c; try{ await db.doc(`empresas/${empresa}/config/biblioteca`).set(c); }catch(err){ handleWriteError(err); } renderBiblioteca(); }
+  const todasFichas = () => [...BIB_FICHAS, ...(bibCfg.propias||[]).map(p=>[p.id, p.estante, p.tema||"Mis fichas", p.frente, {que: p.reverso}])];
+  function fichaHtml(fc, abierta){
+    const [id, , tema, frente, r] = fc, st = (bibCfg.estado||{})[id];
+    const partes = [["Qué es", r.que], ["Para qué sirve", r.para], ["Qué lo integra", r.integra], ["Cómo se calcula", r.calculo], ["Fundamento", r.fundamento], ["Ejemplo", r.ejemplo]].filter(x=>x[1]);
+    return `<div class="bpanel" style="padding:14px 16px;margin:0;${st==="se"?"opacity:.75":""}"><div class="fsub" style="max-width:none">${esc(tema)}${st ? ` · ${st==="se" ? "✓ Ya me la sé" : "↻ Repasar"}` : ""}</div>
+      <button type="button" data-bibflip="${esc(id)}" style="all:unset;cursor:pointer;display:block;font-weight:700;font-size:16px;margin:4px 0">${esc(frente)}</button>
+      ${abierta ? `<div style="font-size:14px;line-height:1.45">${partes.map(([l, t])=>`<p style="margin:6px 0"><strong>${l}:</strong> ${esc(t)}</p>`).join("")}</div>
+        <div class="chips" style="margin-top:8px"><button class="chip" data-bibst="${esc(id)}" data-v="se" aria-pressed="${st==="se"}">Ya me la sé</button><button class="chip" data-bibst="${esc(id)}" data-v="rep" aria-pressed="${st==="rep"}">Repasar</button></div>` : `<div class="fsub">Toca para ver la respuesta</div>`}</div>`;
+  }
+  function formulaHtml(f){
+    const [id, nivel, nombre, formula, ins, calc, antes, real, unidad, etiqueta] = f, vals = bibVals[id] || Object.fromEntries(ins.map(x=>[x[0], x[2]])), out = calc(vals);
+    const fmtOut = unidad==="%" ? `${(out*100).toFixed(2)}%` : unidad==="días" ? `${Math.round(out)} días` : unidad==="veces" ? `${out.toFixed(2)} veces` : unidad==="factor" ? out.toFixed(4) : unidad==="coef" ? out.toFixed(4) : money.format(out);
+    const R = real ? bibReal(real) : null, outR = R ? calc(R.v) : null;
+    const fmtR = R ? (unidad==="%" ? `${(outR*100).toFixed(2)}%` : unidad==="días" ? `${Math.round(outR)} días` : unidad==="veces" ? `${outR.toFixed(2)} veces` : unidad==="factor" || unidad==="coef" ? outR.toFixed(4) : money.format(outR)) : "";
+    const nomF = x => (BIB_FORMULAS.find(z=>z[0]===x)||[])[2] || x;
+    return `<div class="bpanel" style="padding:14px 16px;margin:0"><div class="fsub" style="max-width:none">Nivel ${nivel}${antes.length ? ` · Antes conviene saber: ${antes.map(nomF).join(", ")}` : ""}</div>
+      <div style="font-weight:700;font-size:16px;margin:4px 0">${esc(nombre)}</div><div style="font-family:ui-monospace,monospace;font-size:13px;background:var(--group);padding:8px 10px;border-radius:8px">${esc(formula)}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${ins.map(([k, l])=>`<label style="margin:0;font-size:12px;display:grid;gap:2px">${esc(l)}<input type="number" step="any" data-bibin="${esc(id)}" data-k="${esc(k)}" value="${vals[k]}" style="max-width:150px"></label>`).join("")}</div>
+      <p style="margin:10px 0 0"><strong>${esc(etiqueta || "Resultado")}:</strong> ${fmtOut} <span class="fsub">(ejemplo; cambia los datos para probar)</span></p>
+      ${R ? `<p style="margin:6px 0 0;padding:8px 10px;border-left:3px solid var(--vino,#7A1F3D);background:var(--group);border-radius:6px"><strong>Con tus números (${esc(empresaNombre)}, ${esc(R.per)}):</strong> ${fmtR}<br><span class="fsub" style="display:block;white-space:normal;max-width:none">${ins.map(([k, l])=>`${esc(l)}: ${typeof R.v[k]==="number" && Math.abs(R.v[k]) > 2 ? money.format(R.v[k]) : R.v[k]}`).join(" · ")}</span></p>` : ""}</div>`;
+  }
+  function renderBiblioteca(){
+    $("yearLabel").textContent = year;
+    const F = todasFichas(), est = bibCfg.estado || {}, nSe = Object.values(est).filter(v=>v==="se").length, nRep = Object.values(est).filter(v=>v==="rep").length;
+    let h = `<div class="seg" style="margin-bottom:12px;flex-wrap:wrap">${BIB_ESTANTES.map(([k, n])=>`<button data-bibest="${k}" aria-pressed="${bibEst===k}">${n}${k!=="formulas" && k!=="leyes" ? ` <small>${F.filter(f=>f[1]===k).length}</small>` : k==="formulas" ? ` <small>${BIB_FORMULAS.length}</small>` : ""}</button>`).join("")}</div>`;
+    if(bibEst==="leyes"){
+      h += `<div class="bpanel"><h3>Leyes y normas<small>Tus leyes, reglamentos y noticias fiscales siguen en su lugar.</small></h3><div class="pairbar" style="padding:12px 14px;gap:8px"><button class="btn sm" data-irvista="leyes">Abrir Leyes</button><button class="btn sm" data-irvista="noticias">Abrir Noticias fiscales</button></div></div>`;
+    } else if(bibEst==="formulas"){
+      h += `<div class="seg" style="margin-bottom:12px"><button data-bibniv="0" aria-pressed="${!bibNivel}">Todas</button>${[1,2,3,4].map(n=>`<button data-bibniv="${n}" aria-pressed="${bibNivel===n}">Nivel ${n} · ${["Básicas","Intermedias","Avanzadas","Complejas"][n-1]}</button>`).join("")}</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px">${BIB_FORMULAS.filter(f=>!bibNivel || f[1]===bibNivel).map(formulaHtml).join("")}</div>`;
+    } else {
+      const temas = [...new Set(F.filter(f=>f[1]===bibEst).map(f=>f[2]))];
+      const lista = F.filter(f=>f[1]===bibEst && (bibFil==="todas" || (bibFil==="se" ? est[f[0]]==="se" : bibFil==="rep" ? est[f[0]]==="rep" : bibFil==="nuevas" ? !est[f[0]] : f[2]===bibFil)));
+      h += `<div class="pairbar" style="margin-bottom:12px;flex-wrap:wrap;gap:8px"><select id="bibFil" style="width:auto"><option value="todas">Todas</option><option value="nuevas" ${bibFil==="nuevas"?"selected":""}>Sin estudiar</option><option value="rep" ${bibFil==="rep"?"selected":""}>Para repasar</option><option value="se" ${bibFil==="se"?"selected":""}>Ya me las sé</option>${temas.map(t=>`<option value="${esc(t)}" ${bibFil===t?"selected":""}>Tema: ${esc(t)}</option>`).join("")}</select>
+        <button class="btn sm" id="bibImp">Imprimir fichas</button>${canWrite ? `<button class="btn sm" id="bibNueva">Nueva ficha</button>` : ""}<span class="fsub" style="max-width:none">${lista.length} fichas · ${nSe} ya te sabes · ${nRep} para repasar</span></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">${lista.map(f=>fichaHtml(f, bibAbierta.has(f[0]))).join("") || '<div class="empty">No hay fichas con ese filtro.</div>'}</div>`;
+    }
+    $("bibbody").innerHTML = h;
+    $("statusLine").innerHTML = `Mi biblioteca: <strong>${F.length}</strong> fichas y <strong>${BIB_FORMULAS.length}</strong> fórmulas · ${nSe} ya te sabes · ${nRep} para repasar.`;
+  }
+  // Impresión: carta con fichas de 12.5 × 7.5 cm (frente y vuelta, o para doblar) o rollo térmico de 50 mm
+  async function imprimirFichas(lista, modo){
+    await loadLibs("pdf"); const {jsPDF} = window.jspdf, cm = 28.3465, W = 12.5*cm, Hh = 7.5*cm;
+    const texto = fc => { const r = fc[4]; return [["Qué es", r.que], ["Para qué", r.para], ["Integra", r.integra], ["Cálculo", r.calculo], ["Fundamento", r.fundamento], ["Ejemplo", r.ejemplo]].filter(x=>x[1]).map(([l, t])=>`${l}: ${t}`).join("\n").replace(/\u2212/g,"-"); };
+    const frente = (doc, x, y, w, h, fc) => { doc.setDrawColor(180); doc.setLineDash([3,3]); doc.rect(x, y, w, h); doc.setLineDash([]); doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(122,31,61); doc.text(fc[2].toUpperCase(), x+12, y+18);
+      doc.setFont("helvetica","bold"); doc.setFontSize(w < 200 ? 12 : 16); doc.setTextColor(20,33,61); doc.text(doc.splitTextToSize(String(fc[3]).replace(/\u2212/g,"-"), w-24), x+12, y+h/2); };
+    const vuelta = (doc, x, y, w, h, fc) => { doc.setDrawColor(180); doc.setLineDash([3,3]); doc.rect(x, y, w, h); doc.setLineDash([]); doc.setFont("helvetica","normal"); let fs = w < 200 ? 7 : 8.5; doc.setFontSize(fs); doc.setTextColor(28,35,51);
+      let ls = doc.splitTextToSize(texto(fc), w-20); while(ls.length*fs*1.15 > h-20 && fs > 5.5){ fs -= 0.5; doc.setFontSize(fs); ls = doc.splitTextToSize(texto(fc), w-20); } doc.text(ls, x+10, y+14); };
+    let doc;
+    if(modo==="termica"){ const w = 50/10*cm, h = 75/10*cm; doc = new jsPDF({unit:"pt", format:[w, h]}); lista.forEach((fc, i)=>{ if(i) doc.addPage([w, h]); frente(doc, 4, 4, w-8, h-8, fc); doc.addPage([w, h]); vuelta(doc, 4, 4, w-8, h-8, fc); }); }
+    else if(modo==="doblar"){ doc = new jsPDF({unit:"pt", format:"letter", orientation:"landscape"}); const PW = doc.internal.pageSize.getWidth(), x0 = (PW - 2*W)/2;
+      lista.forEach((fc, i)=>{ if(i && i%2===0) doc.addPage("letter","landscape"); const y = 40 + (i%2)*(Hh + 40); frente(doc, x0, y, W, Hh, fc); vuelta(doc, x0+W, y, W, Hh, fc); doc.setFontSize(7); doc.setTextColor(150); doc.text("doblar aquí", x0+W, y-4, {align:"center"}); }); }
+    else { doc = new jsPDF({unit:"pt", format:"letter", orientation:"landscape"}); const PW = doc.internal.pageSize.getWidth(), x0 = (PW - 2*W)/2, y0 = 40;
+      for(let i=0; i<lista.length; i+=4){ const g = lista.slice(i, i+4); if(i) doc.addPage("letter","landscape");
+        g.forEach((fc, j)=>frente(doc, x0 + (j%2)*W, y0 + Math.floor(j/2)*Hh, W, Hh, fc));
+        doc.addPage("letter","landscape"); g.forEach((fc, j)=>vuelta(doc, x0 + (1 - j%2)*W, y0 + Math.floor(j/2)*Hh, W, Hh, fc)); } }
+    await guardarArchivo(`Fichas ${BIB_ESTANTES.find(e=>e[0]===bibEst)[1]}.pdf`, doc.output("blob"));
+    if(modo==="ambos") toast("Imprime por ambos lados volteando por el borde corto. Si las respuestas salen desfasadas, cambia a voltear por el borde largo.");
+  }
+  // "¿Qué es esto?": fichas relacionadas con la pantalla abierta
+  const VISTA_FICHAS = {fiscal:["fi-conciliacion","fi-ajuste","fi-creditos","fi-cufin","fi-ufin","fi-cuca","fi-art76","fi-perdidas"], metadata:["fi-metadata","fi-ppd","fi-nc","fi-anexo20","au-aseveraciones"], auxiliares:["fi-nodeducibles","fi-requisitos"],
+    impuestos:["fi-iva","fi-nc","fi-provisional","fi-coef","fi-isn","fi-actualizacion"], estados:["cc-b3","cc-b6","cc-b2","cc-c11","pb-dualidad"], activos:["cc-c6","fi-deprecfiscal","fi-autos"], balanza:["pb-dualidad","pb-devengacion"], facturas:["fi-ppd","fi-anexo20","fi-anticipos","fi-nc"], control:["fi-anexo20","fi-requisitos","fi-nodeducibles","fi-anticipos","fi-nc"], dashboard:["fn-liquidez","fn-endeuda","fn-margen","fn-dias"], finanzas:["fn-liquidez","fn-endeuda","fn-margen","fn-ciclo","fn-equilibrio"], nominas:["fi-isn"]};
+  function abrirQueEs(){
+    const ids = VISTA_FICHAS[vista] || [], F = todasFichas().filter(f=>ids.includes(f[0]));
+    let dlg = document.getElementById("queEsDlg"); if(!dlg){ dlg = document.createElement("dialog"); dlg.id = "queEsDlg"; dlg.style.cssText = "max-width:720px;width:92vw;border:none;border-radius:14px;padding:0"; document.body.appendChild(dlg); }
+    dlg.innerHTML = `<div style="padding:16px 18px;max-height:80vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><strong style="font-size:18px">¿Qué es esto?</strong><button class="btn sm" id="queEsCerrar">Cerrar</button></div>
+      ${F.length ? `<div style="display:grid;gap:10px">${F.map(f=>fichaHtml(f, true)).join("")}</div>` : `<div class="empty">Esta pantalla todavía no tiene fichas. Búscalas en Consulta → Mi biblioteca.</div>`}
+      <div class="pairbar" style="margin-top:12px"><button class="btn sm" data-irvista="biblioteca">Ir a Mi biblioteca</button></div></div>`;
+    dlg.showModal();
+  }
+  document.addEventListener("click", async e => {
+    if(e.target.id==="queEsBtn"){ abrirQueEs(); return; }
+    if(e.target.id==="queEsCerrar" || (e.target.closest("#queEsDlg") && e.target.closest("[data-irvista]"))){ const d = document.getElementById("queEsDlg"); if(d) d.close(); if(e.target.id==="queEsCerrar") return; }
+    const st = e.target.closest("[data-bibst]"); if(st){ const id = st.dataset.bibst, v = st.dataset.v; await guardarBib(c=>{ c.estado = {...(c.estado||{})}; if(c.estado[id]===v) delete c.estado[id]; else c.estado[id] = v; }); if(document.getElementById("queEsDlg")?.open) abrirQueEs(); return; }
+    if(vista!=="biblioteca") return;
+    const es = e.target.closest("[data-bibest]"); if(es){ bibEst = es.dataset.bibest; bibFil = "todas"; renderBiblioteca(); return; }
+    const fl = e.target.closest("[data-bibflip]"); if(fl){ const id = fl.dataset.bibflip; bibAbierta.has(id) ? bibAbierta.delete(id) : bibAbierta.add(id); renderBiblioteca(); return; }
+    const nv = e.target.closest("[data-bibniv]"); if(nv){ bibNivel = +nv.dataset.bibniv; renderBiblioteca(); return; }
+    if(e.target.id==="bibImp"){ const F = todasFichas(), est = bibCfg.estado || {};
+      const lista = F.filter(f=>f[1]===bibEst && (bibFil==="todas" || (bibFil==="se" ? est[f[0]]==="se" : bibFil==="rep" ? est[f[0]]==="rep" : bibFil==="nuevas" ? !est[f[0]] : f[2]===bibFil)));
+      if(!lista.length){ toast("No hay fichas con ese filtro."); return; }
+      const modo = await elegirModoFichas(); if(modo) await imprimirFichas(lista, modo); return; }
+    if(e.target.id==="bibNueva"){ const frente = (prompt("Pregunta o concepto (frente de la ficha)") || "").trim(); if(!frente) return; const reverso = (prompt("Respuesta (reverso de la ficha)") || "").trim(); if(!reverso) return; const tema = (prompt("Tema (opcional)") || "Mis fichas").trim();
+      await guardarBib(c=>{ c.propias = [...(c.propias||[]), {id: "p"+Date.now(), estante: bibEst, tema, frente, reverso}]; }); return; }
+  });
+  function elegirModoFichas(){ return new Promise(res=>{ let dlg = document.getElementById("modoFichasDlg"); if(!dlg){ dlg = document.createElement("dialog"); dlg.id = "modoFichasDlg"; dlg.style.cssText = "border:none;border-radius:14px;max-width:420px"; document.body.appendChild(dlg); }
+    dlg.innerHTML = `<strong style="font-size:16px">¿Cómo las imprimes?</strong><div style="display:grid;gap:8px;margin-top:12px"><button class="btn" data-modo="ambos">Hoja carta, frente y vuelta (4 fichas de 12.5 × 7.5 cm por hoja)</button><button class="btn" data-modo="doblar">Hoja carta, para doblar (2 fichas por hoja, sin imprimir por ambos lados)</button><button class="btn" data-modo="termica">Impresora térmica, rollo de 50 mm</button><button class="btn sm" data-modo="">Cancelar</button></div>`;
+    dlg.onclick = e => { const b = e.target.closest("[data-modo]"); if(b){ dlg.close(); res(b.dataset.modo || null); } }; dlg.showModal(); }); }
+  document.addEventListener("input", e => { const i = e.target.closest("[data-bibin]"); if(!i) return; const id = i.dataset.bibin, f = BIB_FORMULAS.find(z=>z[0]===id); bibVals[id] = {...(bibVals[id] || Object.fromEntries(f[4].map(x=>[x[0], x[2]]))), [i.dataset.k]: +i.value || 0};
+    const pos = i.selectionStart, k = i.dataset.k; renderBiblioteca(); const n = document.querySelector(`[data-bibin="${id}"][data-k="${k}"]`); if(n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(_){} } });
+  document.addEventListener("change", e => { if(e.target.id==="bibFil" && vista==="biblioteca"){ bibFil = e.target.value; renderBiblioteca(); } });
+  // ---------- Conciliación contable-fiscal, ajuste anual por inflación, CUFIN y CUCA ----------
+  let fisCfg = {clasif: {}, aport: {}, porAnio: {}}, unsubFis = null, fisTab = "conc", fisMes = null;
+  function subscribeFiscal(){
+    if(unsubFis) unsubFis(); fisCfg = {clasif: {}, aport: {}, porAnio: {}};
+    if(!db || !empresa) return;
+    unsubFis = db.doc(`empresas/${empresa}/config/fiscal`).onSnapshot(s => { fisCfg = {clasif: {}, aport: {}, porAnio: {}, ...((s && s.exists && s.data()) || {})}; if(vista==="fiscal") renderFiscal(); }, () => {});
+  }
+  async function guardarFis(fn){ const c = JSON.parse(JSON.stringify(fisCfg)); fn(c); fisCfg = c; try{ await db.doc(`empresas/${empresa}/config/fiscal`).set(c); }catch(err){ handleWriteError(err); } renderFiscal(); }
+  const inpcExacto = mk => { const v = (recCfg.inpc||{})[mk] ?? INPC_BASE[mk]; return v ? +v : null; };
+  const anioFis = y => ({perdidas: 0, cufinIni: 0, cucaIni: 0, isrPagado: 0, manual: [], ...((fisCfg.porAnio||{})[y] || {})});
+  // Socios: subcuentas de deudores o acreedores que dicen socio/accionista, o los nombres que ya conoce la presentación
+  function nombresSocios(){
+    const b = Object.values(balanzas).sort((a,b)=>(b.anio*12+b.mes)-(a.anio*12+a.mes))[0]; if(!b) return [];
+    const ctas = b.cuentas, padre = c => ctas.find(x=>x.cuenta===`${c.cuenta.slice(0,6)}-000`) || {nombre:""};
+    const esEmpresa = n => /\b(s ?a|sapi|s de r ?l|sc|grupo|comercial|servicios|app)\b/.test(normTxt(n));
+    return [...new Set(ctas.filter(c=>!esMayor(c) && !esNivel2(c) && /socio|accionist/.test(normTxt(padre(c).nombre)) && !esEmpresa(c.nombre)).map(c=>c.nombre.trim()))];
+  }
+  // Subcuentas de deudores de socios: ahí está el capital suscrito que todavía no pagan (se registró al firmar el acta)
+  function cuentasSocios(){
+    const b = Object.values(balanzas).sort((a,b)=>(b.anio*12+b.mes)-(a.anio*12+a.mes))[0]; if(!b) return {};
+    const ctas = b.cuentas, padre = c => ctas.find(x=>x.cuenta===`${c.cuenta.slice(0,6)}-000`) || {nombre:""}, esEmpresa = n => /\b(s ?a|sapi|s de r ?l|sc|grupo|comercial|servicios|app)\b/.test(normTxt(n));
+    return Object.fromEntries(ctas.filter(c=>+c.cuenta.slice(0,3)>=104 && +c.cuenta.slice(0,3)<=109 && !esMayor(c) && !esNivel2(c) && /socio|accionist/.test(normTxt(padre(c).nombre)) && !esEmpresa(c.nombre)).map(c=>[c.cuenta, c.nombre.trim()]));
+  }
+  // Pólizas de CONTPAQi que pueden ser aportación: pagos de socios a su cuenta de deudores (capital suscrito), abonos a capital (300),
+  // o con el nombre de un socio, "aportación" o "fondeo"
+  function candidatosAport(){
+    const socios = nombresSocios(), claves = socios.map(n=>normTxt(n).split(" ").filter(w=>w.length>2)).filter(w=>w.length), ctaSoc = cuentasSocios();
+    const tieneSocio = t => claves.some(ws=>ws.filter(w=>t.includes(w)).length >= 2) || /aportaci|fondeo|capital social|futuros aumentos/.test(t);
+    const out = [];
+    for(const [mk, x] of Object.entries(polCQ)) for(const p of (x.polizas||[])){
+      const movs = p.movs||[], cap = movs.filter(m=>/^3/.test(String(m.c||"")) && (+m.ab||0) > 0 && !/^30[5-9]/.test(String(m.c||""))), txt = normTxt(`${p.concepto||""} ${movs.map(m=>`${m.n||""} ${m.r||""}`).join(" ")}`);
+      const pagoSoc = movs.filter(m=>ctaSoc[m.c] && (+m.ab||0) > 0), suscripcion = cap.length && movs.some(m=>ctaSoc[m.c] && (+m.ca||0) > 0);
+      if(!cap.length && !pagoSoc.length && !tieneSocio(txt)) continue;
+      const monto = pagoSoc.length ? r2(pagoSoc.reduce((s,m)=>s+(+m.ab||0),0)) : cap.length ? r2(cap.reduce((s,m)=>s+(+m.ab||0),0)) : r2(Math.max(0, ...movs.filter(m=>/^2/.test(String(m.c||""))).map(m=>+m.ab||0), 0)) || r2(Math.max(...movs.map(m=>(+m.ca||0)||(+m.ab||0)), 0));
+      const quien = (pagoSoc[0] && ctaSoc[pagoSoc[0].c]) || socios.find(n=>{ const ws = normTxt(n).split(" ").filter(w=>w.length>2); return ws.filter(w=>txt.includes(w)).length >= 2; }) || "";
+      const como = pagoSoc.length ? "Pago del socio a su capital suscrito (abono a deudores)" : suscripcion ? "Suscripción en el acta (todavía no es pago)" : cap.length ? "Abono a capital" : "Menciona a un socio o un fondeo";
+      out.push({key: `${mk}|${p.tipo} ${p.num}`, mk, fecha: p.fecha || `${mk}-01`, poliza: `${p.tipo} ${p.num}`, concepto: p.concepto || "", monto, quien, aCapital: cap.length > 0, como, sugerido: pagoSoc.length ? "si" : suscripcion ? "no" : "", cuentas: [...new Set(movs.filter(m=>(+m.ab||0)>0).map(m=>m.c))].slice(0,3).join(", ")});
+    }
+    return out.sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha)));
+  }
+  function cucaDe(y, m){
+    const ini = +anioFis(y).cucaIni || 0, mkFin = mesKey(y, m), iF = inpcExacto(mkFin), faltan = new Set();
+    const ap = candidatosAport().filter(c=>(fisCfg.aport||{})[c.key]==="si" && c.mk <= mkFin);
+    let hist = ini, act = ini;
+    for(const a of ap){ hist += a.monto; const i0 = inpcExacto(a.mk); if(i0 && iF){ act += a.monto * Math.max(1, iF / i0); } else { act += a.monto; if(!i0) faltan.add(a.mk); if(!iF) faltan.add(mkFin); } }
+    return {hist: r2(hist), act: r2(act), ap, faltan: [...faltan]};
+  }
+  // Clasificación de cuentas para el ajuste anual por inflación (art. 45 y 46): c = crédito, d = deuda, n = no se considera
+  function clasifDefault(c, nombrePadre){
+    const g = +c.cuenta.slice(0,3), n = normTxt(c.nombre), p = normTxt(nombrePadre||"");
+    if(g >= 104 && g <= 109){ if(/socio|accionist/.test(p) && !/\b(s ?a|sapi|s de r ?l|grupo|comercial|app)\b/.test(n)) return ["n", "Capital suscrito que el socio no ha pagado: no es crédito"];
+      if(/emplead|funcionar|personal/.test(n + " " + p)) return ["n", "A cargo de empleados o funcionarios (art. 45)"]; return ["c", "Cuenta por cobrar"]; }
+    if(g === 102 || g === 103) return ["c", "Depósitos en bancos o inversiones"];
+    if(g === 101) return ["n", "Efectivo en caja"];
+    if(g >= 110 && g < 150) return ["n", "Impuestos a favor o acreditables y pagos anticipados: revisar"];
+    if(g >= 200 && g < 250){ if(/no cobrado|no pagado|pendiente de cobro/.test(n + " " + p)) return ["n", "IVA que todavía no se cobra: no es exigible"];
+      if(/iva|isr|imss|infonav|sar|impuest|retenc|nomina|contribuc|cuota|ptu/.test(n + " " + p)) return ["d", "Contribuciones por pagar: revisar si ya eran exigibles"];
+      if(/anticipo/.test(n + " " + p)) return ["n", "Anticipos de clientes"]; return ["d", "Deuda en dinero"]; }
+    if(g >= 250 && g < 300) return ["d", "Deuda a largo plazo"];
+    return ["n", ""];
+  }
+  function cuentasAjuste(y, m){
+    const b = balanzas[mesKey(y, m)]; if(!b) return [];
+    const ctas = b.cuentas, hojaDe = c => !esMayor(c) && !(esNivel2(c) && ctas.some(x=>!esMayor(x) && !esNivel2(x) && x.cuenta.slice(0,6)===c.cuenta.slice(0,6)));
+    const detallar = g => (g >= 104 && g <= 109) || (g >= 200 && g < 300);
+    const lista = [];
+    for(const c of ctas){ const g = +c.cuenta.slice(0,3); if(g >= 300) continue;
+      if(detallar(g) ? hojaDe(c) : esMayor(c)){ const padre = ctas.find(x=>x.cuenta===`${c.cuenta.slice(0,6)}-000`) || {nombre:""}; const [def, motivo] = clasifDefault(c, padre.nombre); lista.push({cuenta: c.cuenta, nombre: c.nombre, padre: padre.nombre, def, motivo}); } }
+    return lista;
+  }
+  function ajusteInflacion(y, m){
+    const meses = Array.from({length:m},(_,i)=>i+1).filter(mm=>balanzas[mesKey(y, mm)]), L = cuentasAjuste(y, m), cl = c => (fisCfg.clasif||{})[c.cuenta] || c.def;
+    const saldo = (mm, cuenta) => { const x = (balanzas[mesKey(y, mm)].cuentas||[]).find(z=>z.cuenta===cuenta); if(!x) return 0; const g = +cuenta.slice(0,3); return g < 200 ? r2(+x.sf||0) : r2(-(+x.sf||0)); };
+    const filas = L.map(c=>{ const s = meses.map(mm=>saldo(mm, c.cuenta)), prom = meses.length ? r2(s.reduce((a,b)=>a+b,0)/meses.length) : 0; return {...c, tipo: cl(c), prom}; }).filter(f=>Math.abs(f.prom) > 0.5);
+    const promC = r2(filas.filter(f=>f.tipo==="c").reduce((s,f)=>s+f.prom,0)), promD = r2(filas.filter(f=>f.tipo==="d").reduce((s,f)=>s+f.prom,0));
+    const i1 = inpcExacto(mesKey(y, m)), i0 = inpcExacto(mesKey(y-1, 12)), factor = i1 && i0 ? +(i1/i0 - 1).toFixed(4) : null;
+    const ajuste = factor==null ? null : r2((promD - promC) * factor);
+    return {meses, filas, promC, promD, factor, i1, i0, ajuste, faltaInpc: [!i0 && mesKey(y-1,12), !i1 && mesKey(y,m)].filter(Boolean), completo: meses.length===m};
+  }
+  // Deducción fiscal de inversiones hasta el mes (misma regla que Activo fijo, con su factor de actualización)
+  function dedInversiones(y, m){
+    let tot = 0;
+    for(const a of activos.filter(x=>!x.descartado)){ const cat = CAT_AF[a.cat]||{}, moiDed = cat.tope ? Math.min(+a.moi||0, cat.tope) : (+a.moi||0), tasa = (+a.tasaF||0)/100;
+      const inicio = ymNum(a.uso || a.fecha) + (a.mismoMes ? 0 : 1), iniAnio = y*12, corte = Math.min(y*12 + m - 1, a.baja ? ymNum(a.baja.fecha) - 1 : Infinity);
+      const previos = Math.max(0, Math.min(iniAnio - 1, a.baja ? ymNum(a.baja.fecha) - 1 : iniAnio - 1) - inicio + 1), dedPrev = Math.min(moiDed, moiDed*tasa*previos/12);
+      const meses = Math.max(0, corte - Math.max(inicio, iniAnio) + 1), hist = Math.max(0, Math.min(moiDed - dedPrev, moiDed*tasa*meses/12));
+      tot += hist * (+((a.factores||{})[y]) || 1); }
+    return r2(tot);
+  }
+  function conciliacionFiscal(y, m){
+    const E = estadosDe(y, m); if(!E) return null;
+    const RA = E.R("acum"), ctas = E.ctas, hoja = c => !esMayor(c) && !(esNivel2(c) && ctas.some(x=>!esMayor(x) && !esNivel2(x) && x.cuenta.slice(0,6)===c.cuenta.slice(0,6)));
+    const gastoAcum = re => r2(ctas.filter(c=>+c.cuenta.slice(0,3) >= 500 && +c.cuenta.slice(0,3) < 800 && hoja(c) && re.test(normTxt(c.nombre))).reduce((s,c)=>s+(+c.sf||0),0));
+    const noDed = gastoAcum(/no deduc|sin requisitos|multa|recargo/), depCont = gastoAcum(/deprec|amortiz/);
+    const AJ = ajusteInflacion(y, m), dedInv = dedInversiones(y, m), A = anioFis(y), man = A.manual || [];
+    const suma = [["Ajuste anual por inflación acumulable", AJ.ajuste > 0 ? AJ.ajuste : 0, "aj"], ["Gastos no deducibles (contabilidad)", noDed, "nd"], ["Depreciación contable", depCont, "dc"], ...man.filter(x=>x.signo==="+").map(x=>[x.concepto, +x.monto||0, "man", x.id])];
+    const resta = [["Deducción fiscal de inversiones (actualizada)", dedInv, "di"], ["Ajuste anual por inflación deducible", AJ.ajuste < 0 ? -AJ.ajuste : 0, "aj"], ...man.filter(x=>x.signo==="-").map(x=>[x.concepto, +x.monto||0, "man", x.id])];
+    const resFiscal = r2(RA.antes + suma.reduce((s,x)=>s+x[1],0) - resta.reduce((s,x)=>s+x[1],0));
+    const perdidas = +A.perdidas || 0, base = r2(Math.max(0, resFiscal - perdidas)), isr = r2(base * 0.30);
+    const ufin = r2(base - isr - noDed), cufin = r2((+A.cufinIni||0) + ufin);
+    return {E, RA, noDed, depCont, AJ, dedInv, suma, resta, resFiscal, perdidas, base, isr, ufin, cufin, A, contable: RA.antes, perdidaFiscal: resFiscal < 0 ? -resFiscal : 0};
+  }
+  function precierre(y, m){
+    const C = conciliacionFiscal(y, m), k = 12 / m, proyContable = r2(C.contable * k), proyFiscal = r2(C.resFiscal * k), perdidas = +C.A.perdidas || 0;
+    const base = r2(Math.max(0, proyFiscal - perdidas)), isrAnual = r2(base * 0.30);
+    const pagosProv = r2(declaraciones.filter(d=>String(d.id).startsWith(`${y}-`) && /-isr-pm$/.test(d.id) && d.presentada).reduce((s,d)=>s+(+d.aPagar||0)-(+d.recargos||0)-(+d.actualizacion||0),0));
+    return {m, contable: C.contable, proyContable, fiscal: C.resFiscal, proyFiscal, perdidas, base, isrAnual, pagosProv, aPagar: r2(isrAnual - pagosProv), perdidaNueva: proyFiscal < 0 ? r2(-proyFiscal) : 0, C};
+  }
+  async function precierrePdf(y, m){
+    const P = precierre(y, m); await loadLibs("pdf"); const {jsPDF} = window.jspdf, doc = new jsPDF({unit:"pt", format:[960,540], orientation:"landscape"}), X = 56, AN = 848;
+    const $m = v => (v < -0.5 ? "-" : "") + "$" + Math.round(Math.abs(v)).toLocaleString("es-MX"), corto = String(empresaNombre||"").trim().split(/\s+/).length > 3 ? String(empresaNombre).trim().split(/\s+/)[0] : empresaNombre;
+    doc.setFillColor(247,246,242); doc.rect(0,0,960,540,"F"); doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(122,31,61); doc.text(`PRECIERRE ${y} · CON DATOS A ${MESES[m-1].toUpperCase()}`, X, 62, {charSpace:1});
+    doc.setFontSize(26); doc.setTextColor(20,33,61); doc.text("¿Cómo vamos este año?", X, 96);
+    const cards = [["Resultado contable a la fecha", P.contable], ["Si sigue igual, al cierre", P.proyContable], ["Resultado fiscal estimado al cierre", P.proyFiscal], [P.aPagar>=0 ? "ISR estimado por pagar en la anual" : "Saldo a favor estimado", Math.abs(P.aPagar)]], w = (AN - 3*24)/4;
+    cards.forEach(([l, v], i)=>{ const x = X + i*(w+24), dark = i===3; doc.setFillColor(...(dark ? [20,33,61] : [251,251,248])); doc.setDrawColor(211,215,222); doc.roundedRect(x, 140, w, 150, 12, 12, dark ? "F" : "FD");
+      doc.setFont("helvetica","normal"); doc.setFontSize(12); doc.setTextColor(...(dark ? [201,210,224] : [74,85,104])); doc.text(doc.splitTextToSize(l, w-32), x+16, 170);
+      doc.setFont("helvetica","bold"); doc.setFontSize(26); doc.setTextColor(...(dark ? [244,242,236] : v < 0 ? [163,40,63] : [20,33,61])); doc.text($m(v), x+16, 250); });
+    doc.setFont("helvetica","normal"); doc.setFontSize(13); doc.setTextColor(28,35,51);
+    const lineas = [`La proyección multiplica lo acumulado de ${m} ${m===1?"mes":"meses"} por 12: es una estimación, no la declaración anual.`, `El resultado fiscal incluye no deducibles (${$m(P.C.noDed)}), depreciación y ajuste anual por inflación.`, P.perdidaNueva ? `Si sigue igual, quedaría una pérdida fiscal de ${$m(P.perdidaNueva)} para restar en los siguientes 10 años.` : `Pagos provisionales de ISR ya hechos: ${$m(P.pagosProv)}.`];
+    lineas.forEach((t, i)=>doc.text(doc.splitTextToSize(t, AN), X, 340 + i*30));
+    doc.setFontSize(10); doc.setTextColor(107,114,128); doc.text(`${corto} · Precierre ${y}`, X, 510); doc.text("Fuente: balanzas de CONTPAQi, activo fijo e impuestos", 960-X, 510, {align:"right"});
+    await guardarArchivo(`Precierre ${corto} ${y} (a ${ABR[m-1]}).pdf`, doc.output("blob"));
+  }
+  function renderFiscal(){
+    $("yearLabel").textContent = year; const f = money.format;
+    const meses = Array.from({length:12},(_,i)=>i+1).filter(m=>balanzas[mesKey(year, m)]);
+    if(!fisMes || !meses.includes(fisMes)) fisMes = meses[meses.length-1] || null;
+    let h = `<div class="months">${Array.from({length:12},(_,i)=>`<button class="mchip ${meses.includes(i+1)?"ok":""}" data-fismes="${i+1}" aria-current="${fisMes===i+1}" ${meses.includes(i+1)?"":"disabled"}><b>${ABR[i]}</b><small>${meses.includes(i+1)?"Balanza":"—"}</small></button>`).join("")}</div>
+      <div class="seg" style="margin:12px 0"><button data-fistab="conc" aria-pressed="${fisTab==="conc"}">Conciliación contable-fiscal</button><button data-fistab="aj" aria-pressed="${fisTab==="aj"}">Ajuste anual por inflación</button><button data-fistab="cuca" aria-pressed="${fisTab==="cuca"}">Aportaciones, CUCA y CUFIN</button><button data-fistab="pre" aria-pressed="${fisTab==="pre"}">Precierre del año</button></div>`;
+    if(!fisMes){ $("statusLine").textContent = "Sube tus balanzas para la conciliación fiscal."; $("fisbody").innerHTML = h + `<div class="empty">La conciliación se arma con tus balanzas de CONTPAQi, tu activo fijo y tus pólizas.</div>`; return; }
+    const per = `enero a ${MESES[fisMes-1].toLowerCase()} ${year}`, est = fisMes < 12 ? " (estimado a la fecha)" : "";
+    if(fisTab==="pre"){
+      const P = precierre(year, fisMes), card = (l, v, sub, color) => `<div class="kpi"><span>${l}</span><b style="${color?`color:${color}`:""}">${f(v)}</b>${sub?`<small class="fsub" style="display:block">${sub}</small>`:""}</div>`;
+      h += `<div class="kpis" style="margin-bottom:12px">${card("Resultado contable a la fecha", P.contable, per, P.contable<0?"var(--bad,#A3283F)":"")}${card("Si sigue igual, al cierre", P.proyContable, `${P.m} meses × 12`, P.proyContable<0?"var(--bad,#A3283F)":"")}${card("Resultado fiscal estimado al cierre", P.proyFiscal, "Con no deducibles, depreciación y ajuste por inflación")}${card("ISR anual estimado", P.isrAnual, `Menos pagos provisionales ${f(P.pagosProv)}`)}</div>
+        <div class="bpanel"><h3>¿Cómo vamos este año?<small>Estimación con lo que hay a ${MESES[fisMes-1].toLowerCase()}. No es la declaración anual: sirve para anticipar y decidir.</small></h3><table class="decl"><tbody>
+          <tr><td>Resultado contable de ${per}</td><td class="num">${f(P.contable)}</td></tr><tr><td>Proyección contable al cierre</td><td class="num">${f(P.proyContable)}</td></tr>
+          <tr><td>Resultado fiscal a la fecha (conciliación)</td><td class="num">${f(P.fiscal)}</td></tr><tr><td>Proyección fiscal al cierre</td><td class="num">${f(P.proyFiscal)}</td></tr>
+          <tr><td>Menos pérdidas fiscales de años anteriores</td><td class="num">${f(P.perdidas)}</td></tr><tr><td><strong>Base estimada del ISR</strong></td><td class="num"><strong>${f(P.base)}</strong></td></tr>
+          <tr><td>ISR del año al 30%</td><td class="num">${f(P.isrAnual)}</td></tr><tr><td>Pagos provisionales de ISR ya hechos</td><td class="num">${f(P.pagosProv)}</td></tr>
+          <tr style="background:var(--group)"><td><strong>${P.aPagar>=0?"ISR por pagar en la anual (estimado)":"Saldo a favor estimado"}</strong></td><td class="num"><strong>${f(Math.abs(P.aPagar))}</strong></td></tr>
+          <tr><td>Pérdida fiscal estimada que quedaría para años siguientes</td><td class="num">${f(P.perdidaNueva)}</td></tr></tbody></table>
+          <div class="pairbar" style="padding:10px 14px"><button class="btn sm primary" id="fisPrePdf">PDF para la dirección</button></div></div>`;
+      $("statusLine").innerHTML = `Precierre ${year}: ${P.proyContable<0?"pérdida":"utilidad"} contable estimada al cierre <strong>${f(P.proyContable)}</strong> · ${P.aPagar>0 ? `ISR estimado por pagar <strong>${f(P.aPagar)}</strong>` : "sin ISR anual estimado"}.`;
+    } else if(fisTab==="conc"){
+      const C = conciliacionFiscal(year, fisMes), A = C.A, fila = (l, v, cls="", extra="") => `<tr${cls?` style="${cls}"`:""}><td>${l}</td><td class="num">${f(v)}</td><td style="width:40px">${extra}</td></tr>`;
+      h += `<div class="bpanel"><h3>Conciliación contable-fiscal · ${esc(per)}${est}<small>Parte del resultado contable y llega al resultado fiscal (LISR art. 9, 28, 31 a 34 y 44).</small></h3><table class="decl"><tbody>
+        ${fila(`<strong>${C.contable>=0?"Utilidad":"Pérdida"} contable</strong>`, C.contable, "background:var(--group)")}
+        <tr><td colspan="3"><strong>Más:</strong> ingresos fiscales no contables y gastos contables no deducibles</td></tr>
+        ${C.suma.map(x=>fila(`&nbsp;&nbsp;${esc(x[0])}`, x[1], "", x[2]==="man" && canWrite ? `<button class="linkbtn" data-fisdel="${esc(x[3])}">Quitar</button>` : "")).join("")}
+        <tr><td colspan="3"><strong>Menos:</strong> deducciones fiscales no contables e ingresos contables no acumulables</td></tr>
+        ${C.resta.map(x=>fila(`&nbsp;&nbsp;${esc(x[0])}`, x[1], "", x[2]==="man" && canWrite ? `<button class="linkbtn" data-fisdel="${esc(x[3])}">Quitar</button>` : "")).join("")}
+        ${fila(`<strong>${C.resFiscal>=0?"Utilidad":"Pérdida"} fiscal</strong>`, C.resFiscal, "background:var(--group)")}
+        ${fila("Menos: pérdidas fiscales de años anteriores (actualizadas)", C.perdidas)}
+        ${fila("<strong>Resultado fiscal (base del ISR)</strong>", C.base, "background:var(--group)")}
+        ${fila("ISR estimado al 30%", C.isr)}</tbody></table>
+        ${canWrite ? `<div class="pairbar" style="padding:10px 14px;flex-wrap:wrap;gap:8px"><input id="fisConc" placeholder="Otra partida (por ejemplo: anticipos de clientes)" style="max-width:300px"><input id="fisMonto" type="number" step="0.01" placeholder="Monto" style="max-width:120px"><select id="fisSigno" style="width:auto"><option value="+">Se suma</option><option value="-">Se resta</option></select><button class="btn sm" id="fisAdd">Agregar</button>
+          <label style="margin:0;font-size:13px">Pérdidas fiscales anteriores <input id="fisPerd" type="number" step="0.01" value="${+A.perdidas||""}" style="max-width:120px"></label></div>` : ""}</div>
+        ${C.AJ.faltaInpc.length ? `<div class="fsub" style="max-width:none;color:var(--bad,#A3283F)">⚠️ Falta el INPC de ${C.AJ.faltaInpc.join(" y ")}: el ajuste por inflación no está incluido. Captúralo en Impuestos → Recargos.</div>` : ""}
+        <p class="fsub" style="max-width:none;margin-top:6px">No deducibles y depreciación contable salen de tus subcuentas de gastos (las que dicen "no deducible", "sin requisitos", "multa", "recargo", "depreciación"). La deducción fiscal sale de Activo fijo. Antes de diciembre es una estimación a la fecha.</p>`;
+      $("statusLine").innerHTML = `${esc(per.charAt(0).toUpperCase()+per.slice(1))}: ${C.contable>=0?"utilidad":"pérdida"} contable <strong>${f(C.contable)}</strong> → ${C.resFiscal>=0?"utilidad":"pérdida"} fiscal <strong>${f(C.resFiscal)}</strong>.`;
+    } else if(fisTab==="aj"){
+      const J = ajusteInflacion(year, fisMes), tipoTxt = {c:"Crédito", d:"Deuda", n:"No se considera"};
+      h += `<div class="kpis" style="margin-bottom:12px"><div class="kpi"><span>Promedio de deudas</span><b>${f(J.promD)}</b></div><div class="kpi"><span>Promedio de créditos</span><b>${f(J.promC)}</b></div><div class="kpi"><span>Factor de inflación</span><b>${J.factor==null ? "Falta INPC" : J.factor.toFixed(4)}</b></div><div class="kpi"><span>Ajuste ${J.ajuste==null ? "" : J.ajuste >= 0 ? "acumulable" : "deducible"}</span><b>${J.ajuste==null ? "—" : f(Math.abs(J.ajuste))}</b></div></div>
+        <div class="bpanel"><h3>Cuentas del ajuste · promedio de ${J.meses.length} ${J.meses.length===1?"mes":"meses"} (${J.meses.map(m=>ABR[m-1]).join(", ")})<small>Saldo al cierre de cada mes, sumado y dividido entre los meses. Cambia la clasificación si alguna no va.${J.completo ? "" : " Faltan balanzas de algunos meses: el promedio usa solo los que hay."}</small></h3>
+        <div class="sheet"><table class="ft" style="min-width:760px"><thead><tr><th>Cuenta</th><th>Nombre</th><th class="num">Saldo promedio</th><th>Se considera</th><th>Por qué</th></tr></thead><tbody>
+        ${J.filas.map(x=>`<tr><td class="uuid">${esc(x.cuenta)}</td><td>${esc(x.nombre)}</td><td class="num">${f(x.prom)}</td><td><select data-fisclas="${esc(x.cuenta)}" style="width:auto" ${canWrite?"":"disabled"}>${["c","d","n"].map(t=>`<option value="${t}" ${x.tipo===t?"selected":""}>${tipoTxt[t]}</option>`).join("")}</select></td><td class="fsub">${esc((fisCfg.clasif||{})[x.cuenta] ? "Elegido por ti" : x.motivo)}</td></tr>`).join("")}</tbody></table></div></div>
+        <p class="fsub" style="max-width:none;margin-top:6px">Factor = INPC de ${MESES[fisMes-1].toLowerCase()} ${year} (${J.i1 ?? "falta"}) entre INPC de diciembre ${year-1} (${J.i0 ?? "falta"}), menos 1. Deudas mayores que créditos: ajuste acumulable (ingreso fiscal). Créditos mayores: deducible.</p>`;
+      $("statusLine").innerHTML = J.ajuste==null ? "Falta el INPC para calcular el ajuste." : `Ajuste anual por inflación ${J.ajuste>=0?"acumulable":"deducible"} a ${MESES[fisMes-1].toLowerCase()}: <strong>${f(Math.abs(J.ajuste))}</strong>.`;
+    } else {
+      const cands = candidatosAport(), U = cucaDe(year, fisMes), C = conciliacionFiscal(year, fisMes), A = anioFis(year), resp = fisCfg.aport || {};
+      const porConf = cands.filter(c=>!resp[c.key]);
+      h += `<div class="kpis" style="margin-bottom:12px"><div class="kpi"><span>CUCA actualizada</span><b>${f(U.act)}</b></div><div class="kpi"><span>Aportado (histórico)</span><b>${f(U.hist)}</b></div><div class="kpi"><span>CUFIN estimada al cierre</span><b>${f(C.cufin)}</b></div><div class="kpi"><span>UFIN del año (estimada)</span><b>${f(C.ufin)}</b></div></div>`;
+      h += `<div class="bpanel"><h3>Pólizas con socios, aportaciones o fondeos (${cands.length})<small>Confirma cada una. Para la CUCA cuenta el capital cuando el socio lo paga, no cuando se firma el acta: los pagos a su cuenta de deudores son aportación; la póliza de la suscripción no se cuenta. Los préstamos de socios cuentan como deuda en el ajuste por inflación.</small></h3>
+        ${!cands.length ? `<div class="empty">No encontré pólizas con abonos a capital ni con nombres de socios. Sube tus pólizas de CONTPAQi desde la constitución de la empresa.</div>` : `<div class="sheet"><table class="ft" style="min-width:820px"><thead><tr><th>Fecha</th><th>Póliza</th><th>Concepto</th><th>Socio</th><th class="num">Monto</th><th>¿Es aportación de capital?</th></tr></thead><tbody>
+        ${cands.map(c=>`<tr style="${!resp[c.key]?"background:var(--wip-bg,#F5ECD9)":""}"><td>${esc(String(c.fecha).slice(0,10))}</td><td>${esc(c.poliza)}<div class="fsub">${esc(c.como)} · ${esc(c.cuentas)}</div>${!resp[c.key] && c.sugerido ? `<div class="fsub">Sugerido: ${c.sugerido==="si" ? "aportación" : "no contarla (es la suscripción)"}</div>` : ""}</td><td>${esc(c.concepto)}</td><td>${esc(c.quien)}</td><td class="num">${f(c.monto)}</td>
+          <td><div class="chips">${[["si","Sí, aportación"],["prestamo","Préstamo del socio"],["no","Otra cosa"]].map(([v,l])=>`<button class="chip" data-fisap="${esc(c.key)}" data-v="${v}" aria-pressed="${resp[c.key]===v}" ${canWrite?"":"disabled"}>${l}</button>`).join("")}</div></td></tr>`).join("")}</tbody></table></div>`}</div>
+        ${U.faltan.length ? `<div class="fsub" style="max-width:none;color:var(--bad,#A3283F)">⚠️ Falta el INPC de ${U.faltan.join(", ")}: esas aportaciones van sin actualizar.</div>` : ""}
+        ${canWrite ? `<div class="pairbar" style="margin-top:10px;flex-wrap:wrap;gap:8px"><label style="margin:0;font-size:13px">CUCA al inicio de ${year} (lo que no está en pólizas) <input id="fisCucaIni" type="number" step="0.01" value="${+A.cucaIni||""}" style="max-width:130px"></label><label style="margin:0;font-size:13px">CUFIN al inicio de ${year} <input id="fisCufinIni" type="number" step="0.01" value="${+A.cufinIni||""}" style="max-width:130px"></label></div>` : ""}
+        <p class="fsub" style="max-width:none;margin-top:6px">CUCA (art. 78): aportaciones y primas, menos reembolsos, actualizadas con el INPC. CUFIN (art. 77): suma la UFIN de cada año (resultado fiscal − ISR − no deducibles) y resta dividendos pagados. Una UFIN negativa disminuye la CUFIN. Las aportaciones o préstamos en efectivo mayores a $600,000 se informan al SAT (art. 76, fr. XVI).</p>`;
+      $("statusLine").innerHTML = porConf.length ? `<strong>${porConf.length}</strong> ${porConf.length===1?"póliza":"pólizas"} por confirmar si son aportación.` : `CUCA actualizada <strong>${f(U.act)}</strong> · CUFIN estimada <strong>${f(C.cufin)}</strong>.`;
+    }
+    $("fisbody").innerHTML = h;
+  }
+  document.addEventListener("click", async e => {
+    if(vista!=="fiscal") return;
+    const m = e.target.closest("[data-fismes]"); if(m && !m.disabled){ fisMes = +m.dataset.fismes; renderFiscal(); return; }
+    const t = e.target.closest("[data-fistab]"); if(t){ fisTab = t.dataset.fistab; renderFiscal(); return; }
+    if(e.target.id==="fisPrePdf"){ e.target.disabled = true; try{ await precierrePdf(year, fisMes); }catch(err){ console.error(err); toast("No se pudo armar el PDF."); } finally{ e.target.disabled = false; } return; }
+    const a = e.target.closest("[data-fisap]"); if(a){ await guardarFis(c=>{ c.aport = {...(c.aport||{}), [a.dataset.fisap]: a.dataset.v}; }); return; }
+    const d = e.target.closest("[data-fisdel]"); if(d){ await guardarFis(c=>{ const A = c.porAnio[year] ||= {}; A.manual = (A.manual||[]).filter(x=>x.id!==d.dataset.fisdel); }); return; }
+    if(e.target.id==="fisAdd"){ const conc = $("fisConc").value.trim(), monto = r2(+$("fisMonto").value||0); if(!conc || !monto){ toast("Escribe la partida y su monto."); return; }
+      await guardarFis(c=>{ c.porAnio = c.porAnio || {}; const A = c.porAnio[year] ||= {}; A.manual = [...(A.manual||[]), {id: "m"+Date.now(), concepto: conc, monto, signo: $("fisSigno").value}]; }); }
+  });
+  document.addEventListener("change", async e => {
+    if(vista!=="fiscal") return;
+    const s = e.target.closest("[data-fisclas]"); if(s){ await guardarFis(c=>{ c.clasif = {...(c.clasif||{}), [s.dataset.fisclas]: s.value}; }); return; }
+    const campos = {fisPerd: "perdidas", fisCucaIni: "cucaIni", fisCufinIni: "cufinIni"}; if(campos[e.target.id]){ const v = r2(+e.target.value||0); await guardarFis(c=>{ c.porAnio = c.porAnio || {}; const A = c.porAnio[year] ||= {}; A[campos[e.target.id]] = v; }); }
+  });
   // ---------- Metadata del SAT: lo que el SAT tiene contra lo que tiene la app, y contra la contabilidad ----------
   let metaMeses = {}, unsubMeta = null, metaMes = null, metaVer = "resumen", notasCredito = [], unsubNC = null;
   function subscribeMeta(){
@@ -9308,7 +9892,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   document.addEventListener("change", async e => { if(e.target.id==="metaFile"){ const fs = [...e.target.files]; e.target.value = ""; if(fs.length) await subirMetadata(fs); } });
   document.addEventListener("click", async e => {
     const m = e.target.closest("[data-metames]"); if(m && !m.disabled){ metaMes = +m.dataset.metames; if(metaVer==="anio") metaVer = "resumen"; renderMetadata(); return; }
-    const ir = e.target.closest("[data-irvista]"); if(ir){ if(ir.dataset.irmeta){ metaVer = ir.dataset.irmeta; renderMetadata(); return; } const b = document.querySelector(`.view[data-view="${ir.dataset.irvista}"]`); if(b) b.click(); return; }
+    const ir = e.target.closest("[data-irvista]"); if(ir){ if(ir.dataset.irmeta) metaVer = ir.dataset.irmeta; if(vista===ir.dataset.irvista){ if(vista==="metadata") renderMetadata(); return; } const b = document.querySelector(`.view[data-view="${ir.dataset.irvista}"]`); if(b) b.click(); return; }
     const v = e.target.closest("[data-metaver]"); if(v){ metaVer = v.dataset.metaver; renderMetadata(); return; }
     const c = e.target.closest("[data-metacan]"); if(c){ c.disabled = true; try{ await db.doc(`empresas/${empresa}/facturas/${c.dataset.metacan}`).update({estadoSAT: "Cancelado", fechaCancelacion: c.dataset.metafc || null}); toast("Marcada como cancelada."); }catch(err){ handleWriteError(err); c.disabled = false; } return; }
     if(e.target.closest("#metaFaltXls")){ const C = cruceMeta(year, metaMes); await loadLibs("excel"); const wb = new ExcelJS.Workbook(), w = wb.addWorksheet("Faltan en la app");
@@ -9566,7 +10150,12 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     }catch(_){ imp = null; } }
     const gastoMensual = m ? r2((RA.costo + RA.gastos + RA.fin) / m) : 0, dias = gastoMensual > 0 ? Math.round(efectivo / (gastoMensual/30)) : null;
     const impPend = imp && imp.filas.length ? imp.pendiente : impBal, porPagarPronto = r2(pagar.reduce((s,x)=>s+x.v,0) + impPend);
-    return {impPend, E, y, m, modo, per, perCorto, ingresos, gastos, resultado, resPrev, listaGr, R, RA, B, tiene, debe, duenos, aportado, socios, aSocios, debenSocios, debemosSocios, cobrar, pagar, impBal, porMes, imp, efectivo, gastoMensual, dias, porPagarPronto,
+    // Lo que deben los socios es capital suscrito que no han pagado (se registró en deudores al firmar el acta):
+    // no es un activo, se resta del capital (NIF C-11)
+    const tieneN = [["Le deben (clientes y otros)", r2(leDeben - debenSocios)], ...tiene.filter(x=>!/^Le deben/.test(x[0]))].filter(x=>Math.abs(x[1])>0.5).sort((a,b)=>b[1]-a[1]);
+    const duenosN = [["Capital suscrito (acta)", aportado], ...(debenSocios > 0.5 ? [["Pendiente de pagar por los socios", -debenSocios]] : []), ["Resultados de años anteriores", anteriores], [`Resultado de ${y}`, B.resultadoEj]].filter(x=>Math.abs(x[1])>0.5);
+    const activoNeto = r2(B.activo - debenSocios), capitalNeto = r2(B.capital - debenSocios), pagado = r2(aportado - debenSocios);
+    return {activoNeto, capitalNeto, pagado, tieneN, duenosN, impPend, E, y, m, modo, per, perCorto, ingresos, gastos, resultado, resPrev, listaGr, R, RA, B, tiene, debe, duenos, aportado, socios, aSocios, debenSocios, debemosSocios, cobrar, pagar, impBal, porMes, imp, efectivo, gastoMensual, dias, porPagarPronto,
       clientes: sumM(c=>g3(c)===105), proyeccion: m<12 ? r2(RA.antes / m * 12) : RA.antes};
   }
   async function presentacionDuenos(modo){
@@ -9583,7 +10172,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     let primera = true, num = 0;
     const lamina = (bg, eyebrow, titulo, oscuro) => { if(!primera) doc.addPage([960,540], "landscape"); primera = false; num++;
       fill(bg); doc.rect(0, 0, W, H, "F"); if(eyebrow){ font(11, true); color(oscuro ? [217,167,184] : C.vino); txt(eyebrow.toUpperCase(), X, 62, {charSpace: 1}); }
-      if(titulo){ font(28, true); color(oscuro ? C.cream : C.navy); txt(doc.splitTextToSize(titulo, AN), X, 96); } };
+      if(titulo){ font(28, true); if(doc.getTextWidth(titulo) > AN) font(21, true); color(oscuro ? C.cream : C.navy); txt(doc.splitTextToSize(titulo, AN)[0], X, 96); } };
     const pie = (izq, der, oscuro) => { font(10); color(oscuro ? [154,166,187] : [107,114,128]); txt(izq, X, H-30); txt(der, W-X, H-30, {align:"right"}); };
     const caja = (x, yy, w, h, bg, borde, r=10) => { fill(bg); if(borde){ stroke(borde); doc.setLineWidth(1); doc.roundedRect(x, yy, w, h, r, r, "FD"); } else doc.roundedRect(x, yy, w, h, r, r, "F"); };
     const barraH = (x, yy, w, frac, col) => { caja(x, yy, w, 9, C.track, null, 4.5); if(frac > 0) caja(x, yy, Math.max(9, w*Math.min(1, frac)), 9, col, null, 4.5); };
@@ -9629,24 +10218,26 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     const bcard = (x, label, total, lineas, tipo) => { const dark = tipo==="own"; caja(x, bcY, bcW, bcH, dark ? C.navy : C.white, dark ? C.navy : (tipo==="owe" ? C.vino : C.line), 12);
       font(13, true); color(dark ? C.pale : C.soft); txt(label, x+18, bcY+30); font(28, true); color(dark ? C.cream : tipo==="owe" ? C.vino : C.navy); txt($m(total), x+18, bcY+66);
       let ly = bcY+92; lineas.slice(0,5).forEach(([n, v])=>{ stroke(dark ? [58,74,107] : C.line); doc.line(x+18, ly, x+bcW-18, ly); font(10.5); color(dark ? C.pale : C.ink); const ls = doc.splitTextToSize(tc(n), bcW-110).slice(0,2); txt(ls, x+18, ly+17); txt($m(v), x+bcW-18, ly+17, {align:"right"}); ly += ls.length > 1 ? 40 : 30; }); };
-    bcard(X, "Lo que tiene", D.B.activo, D.tiene); font(36); color(C.vino); txt("=", X+bcW+25, bcY+bcH/2, {align:"center"});
+    bcard(X, "Lo que tiene", D.activoNeto, D.tieneN); font(36); color(C.vino); txt("=", X+bcW+25, bcY+bcH/2, {align:"center"});
     bcard(X+bcW+50, "Lo que debe", D.B.pasivo, D.debe, "owe"); font(36); color(C.vino); txt("+", X+2*bcW+75, bcY+bcH/2, {align:"center"});
-    bcard(X+2*bcW+100, "Capital de los accionistas", D.B.capital, D.duenos, "own");
-    pie(D.aportado > 0 ? `${pieDe} · De cada peso que aportaron los accionistas, hoy quedan ${Math.max(0, Math.round(D.B.capital / D.aportado * 100))} centavos` : pieDe, Math.abs(D.B.dif) > 1 ? `Ojo: el balance no cuadra por ${$m(D.B.dif)}` : "Fuente: balanza CONTPAQi");
+    bcard(X+2*bcW+100, "Capital de los accionistas", D.capitalNeto, D.duenosN, "own");
+    pie(D.pagado > 0 ? (D.capitalNeto > 0 ? `${pieDe} · De cada peso que han pagado los accionistas, hoy quedan ${Math.round(D.capitalNeto / D.pagado * 100)} centavos` : `${pieDe} · Las pérdidas ya superan todo lo que han pagado los accionistas`) : pieDe, Math.abs(D.B.dif) > 1 ? `Ojo: el balance no cuadra por ${$m(D.B.dif)}` : "Fuente: balanza CONTPAQi");
 
     // 5. Socios
     if(D.aportado > 0 || D.socios.length){
-      lamina(C.paper, `Los socios y la empresa · al cierre de ${MESES[m-1].toLowerCase()}`, "Lo que pusieron, lo que queda y lo que se deben entre sí");
-      const perdido = r2(D.B.capital - D.aportado), base = Math.max(D.aportado, D.debenSocios, 1), lw = 560; let sy = 150;
+      lamina(C.paper, `Los socios y la empresa · al cierre de ${MESES[m-1].toLowerCase()}`, "Lo que se comprometieron a aportar, lo que han pagado y lo que queda");
+      const perdido = r2(D.capitalNeto - D.pagado), base = Math.max(D.aportado, 1), lw = 560; let sy = 150;
       const filaS = (n, v, frac, col, colV) => { font(13); color(C.ink); txt(doc.splitTextToSize(n, lw-120)[0], X, sy); font(13, true); color(colV || C.navy); txt($m(v), X+lw, sy, {align:"right"}); barraH(X, sy+8, lw, frac, col); sy += 40; };
-      if(D.aportado > 0){ filaS("Lo que han aportado los socios", D.aportado, 1, C.navy); filaS(perdido < 0 ? "Lo que se ha perdido" : "Lo que se ha ganado", perdido, Math.abs(perdido)/base, perdido<0 ? C.vino : C.good, perdido<0 ? C.bad : C.good); filaS("Lo que queda de su inversión", D.B.capital, Math.max(0, D.B.capital)/base, C.navy); sy += 6; }
-      D.socios.slice(0,3).forEach(s=>filaS(`${tc(s.n)} le debe a la empresa`, s.v, s.v/base, C.bar));
-      D.aSocios.slice(0,2).forEach(s=>filaS(`La empresa le debe a ${tc(s.n)}`, s.v, s.v/base, C.vino, C.vino));
-      const neto = r2(D.debenSocios - D.debemosSocios), sx = X + lw + 40, sw = AN - lw - 40;
+      if(D.aportado > 0){ filaS("Capital comprometido en el acta", D.aportado, 1, C.navy);
+        if(D.debenSocios > 0.5){ filaS("Ya pagado por los socios", D.pagado, Math.max(0, D.pagado)/base, C.navy); D.socios.slice(0,3).forEach(s=>filaS(`${tc(s.n)}: falta por pagar`, s.v, s.v/base, C.bar)); }
+        filaS(perdido < 0 ? "Lo que se ha perdido" : "Lo que se ha ganado", perdido, Math.abs(perdido)/base, perdido<0 ? C.vino : C.good, perdido<0 ? C.bad : C.good);
+        filaS("Lo que queda (capital de los accionistas)", D.capitalNeto, Math.max(0, D.capitalNeto)/base, C.navy, D.capitalNeto < 0 ? C.bad : null); sy += 6; }
+      D.aSocios.slice(0,2).forEach(s=>filaS(`La empresa le debe a ${tc(s.n)} (pagó gastos)`, s.v, s.v/base, C.vino, C.vino));
+      const sx = X + lw + 40, sw = AN - lw - 40;
       caja(sx, 140, sw, 260, C.navy, null, 12); font(13); color(C.pale);
-      if(D.socios.length){ txt(doc.splitTextToSize(neto >= 0 ? "Neto, los socios le deben a la empresa" : "Neto, la empresa les debe a los socios", sw-40), sx+20, 172); font(32, true); color(C.cream); txt($m(Math.abs(neto)), sx+20, 222);
-        font(12); color(C.pale); txt(doc.splitTextToSize(D.B.capital > 0 ? `Es ${(Math.abs(neto)/D.B.capital).toFixed(1)} veces lo que hoy queda de su inversión (${$m(D.B.capital)}).` : "", sw-40), sx+20, 256); }
-      else { txt("Lo que queda de su inversión", sx+20, 172); font(32, true); color(C.cream); txt($m(D.B.capital), sx+20, 222); }
+      if(D.debenSocios > 0.5){ txt("Falta que los socios paguen", sx+20, 172); font(32, true); color(C.cream); txt($m(D.debenSocios), sx+20, 222);
+        font(12); color(C.pale); txt(doc.splitTextToSize("Es capital del acta que no se ha pagado. Mientras no se pague, no cuenta como capital ni como dinero de la empresa.", sw-40), sx+20, 256); }
+      else { txt("Capital de los accionistas", sx+20, 172); font(32, true); color(C.cream); txt($m(D.capitalNeto), sx+20, 222); }
       pie(pieDe, "Fuente: balanza (deudores, acreedores y capital)");
     }
 
@@ -9728,7 +10319,8 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     if(D.resultado < -0.5) P.push(["bad", `${signoRes} de ${$m(Math.abs(D.resultado))}`, D.ingresos ? `Los gastos fueron ${(D.gastos/D.ingresos).toFixed(1)} veces los ingresos.` : "No hubo ingresos en el periodo."]);
     if(D.dias!=null && D.dias < 30) P.push(["bad", `El efectivo alcanza para ${D.dias} ${D.dias===1?"día":"días"}`, `Hay ${$m(D.efectivo)} en bancos y el gasto promedio es de ${$m(D.gastoMensual)} al mes.`]);
     const pendI = D.impPend; if(pendI > 0.5) P.push(["warn", `Impuestos por pagar: ${$m(pendI)}`, "Entre más tiempo pase, más recargos y actualización."]);
-    if(D.debenSocios - D.debemosSocios > 0.5) P.push(["warn", `Los socios deben ${$m(r2(D.debenSocios - D.debemosSocios))}`, "Conviene definir si se cobra, se capitaliza o se documenta como préstamo."]);
+    if(D.debenSocios > 0.5) P.push(["warn", `Falta que los socios paguen ${$m(D.debenSocios)} de capital`, "Está comprometido en el acta. Conviene acordar fechas de pago."]);
+    if(D.capitalNeto < -0.5) P.push(["bad", "Capital de los accionistas negativo", `Las pérdidas superan lo pagado por ${$m(Math.abs(D.capitalNeto))}.`]);
     const gTop = gs[0]; if(gTop && totG && gTop.v/totG > 0.5) P.push(["warn", `${gTop.n}: ${pct(gTop.v, totG)} del gasto`, "Es el rubro que más mueve el resultado."]);
     if(Math.abs(D.B.dif) > 1) P.push(["bad", "El balance no cuadra", `Diferencia de ${$m(D.B.dif)}: revisar que la balanza esté completa.`]);
     if(D.resultado > 0.5) P.push(["good", `${signoRes} de ${$m(D.resultado)}`, "El periodo cerró con números positivos."]);
@@ -11459,15 +12051,15 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   // ---------- Navegación lateral y tema claro / oscuro ----------
   (function armarNavegacion(){
     const I = {
-      metadata:'<path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>', auxiliares:'<path d="M5 4h14v16H5zM8 8h8M8 12h5M8 16h3M15 14v4M17.5 12v6"/>', tablero:'<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>', facturas:'<path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/>', cuentas:'<path d="M4 7h16v12H4zM4 11h16M8 15h3"/>',
+      control:'<path d="M7 3h8l4 4v14H7zM15 3v4h4M9.5 13l2 2 4-4"/>', biblioteca:'<path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3.5-1 3 15.5-3.5 1z"/>', fiscal:'<path d="M4 5h16M4 12h16M4 19h16M8 3v4M16 10v4M11 17v4"/>', metadata:'<path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>', auxiliares:'<path d="M5 4h14v16H5zM8 8h8M8 12h5M8 16h3M15 14v4M17.5 12v6"/>', tablero:'<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>', facturas:'<path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/>', cuentas:'<path d="M4 7h16v12H4zM4 11h16M8 15h3"/>',
       bancos:'<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>', impuestos:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>', balanza:'<path d="M12 4v16M5 8h14M5 8l-2 6h4zM19 8l-2 6h4zM8 20h8"/>',
       dashboard:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', expediente:'<path d="M3 7h6l2 2h10v10H3z"/>', notas:'<path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h3"/>', activos:'<path d="M3 6h18v11H3zM8 21h8M12 17v4"/>',
       conta:'<path d="M5 3h14v18H5zM9 7h6M9 11h6M9 15h2M14 15h1"/>', directorio:'<path d="M16 19v-1a4 4 0 0 0-8 0v1M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 19v-1a3 3 0 0 0-2-2.8M17 5.2a3 3 0 0 1 0 5.6"/>',
       documentos:'<path d="M6 3h9l4 4v14H6zM14 3v5h5"/>', resumen:'<path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/>', accesos:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
       noticias:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h6M8 13h6M8 17h4"/>', finanzas:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>', leyes:'<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2zM4 17a2 2 0 0 1 2-2h12M9 7h6"/>', prestaciones:'<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/><circle cx="16" cy="16" r="2"/>', calendario:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>', nominas:'<path d="M16 19v-1a4 4 0 0 0-8 0v1M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 21h16"/>', ventas:'<path d="M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0"/>', presupuesto:'<path d="M12 3v18M17 7H9.5a2.5 2.5 0 0 0 0 5h5a2.5 2.5 0 0 1 0 5H6"/>', estados:'<path d="M4 4h16v16H4zM4 9h16M9 9v11"/>'
     };
-    const GRUPOS = [["Inicio", ["tablero","calendario","notas","expediente"]], ["Facturas y SAT", ["facturas","metadata","ventas"]], ["Bancos y nómina", ["bancos","nominas","prestaciones"]],
-      ["Contabilidad", ["conta","balanza","auxiliares","activos","estados"]], ["Impuestos", ["impuestos"]], ["Dirección", ["dashboard","finanzas","resumen","presupuesto"]], ["Consulta", ["leyes","noticias","documentos","directorio","accesos"]]];
+    const GRUPOS = [["Inicio", ["tablero","calendario","notas","expediente"]], ["Facturas y SAT", ["facturas","control","metadata","ventas"]], ["Bancos y nómina", ["bancos","nominas","prestaciones"]],
+      ["Contabilidad", ["conta","balanza","auxiliares","activos","estados"]], ["Impuestos", ["impuestos","fiscal"]], ["Dirección", ["dashboard","finanzas","resumen","presupuesto"]], ["Consulta", ["biblioteca","leyes","noticias","documentos","directorio","accesos"]]];
     const NOMBRE = {tablero:"Cierre del mes", facturas:"Facturas y cuentas", conta:"Pólizas y catálogo", prestaciones:"Calculadora y prestaciones", dashboard:"Tablero directivo", finanzas:"Indicadores", resumen:"Resumen anual", expediente:"Expediente del mes", impuestos:"Declaraciones y pagos"};
     const vistas = document.querySelector(".views"); if(!vistas) return;
     const nav = document.createElement("aside"); nav.id = "sideNav"; nav.setAttribute("aria-label", "Secciones");
@@ -11477,7 +12069,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     GRUPOS.forEach(([g, ks], gi)=>{
       const bs = ks.map(k=>vistas.querySelector(`[data-view="${k}"]`)).filter(Boolean); if(!bs.length) return;
       const t = document.createElement("button"); t.type = "button"; t.className = "grupo"; t.dataset.grupo = gi; t.setAttribute("aria-expanded", "false");
-      t.innerHTML = `<span>${g}</span><small>${bs.length > 1 ? bs.length : ""}</small>`; nav.appendChild(t);
+      const nVis = bs.filter(b=>b.dataset.view!=="noticias").length; t.innerHTML = `<span>${g}</span><small>${nVis > 1 ? nVis : ""}</small>`; nav.appendChild(t);
       bs.forEach(b=>{ usados.add(b); grupoDeVista[b.dataset.view] = gi; b.classList.add("sub"); b.dataset.g = gi; const nom = NOMBRE[b.dataset.view] || b.textContent.trim(); b.dataset.nombre = nom;
         b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${I[b.dataset.view]||'<circle cx="12" cy="12" r="7"/>'}</svg><span>${nom}</span>`; nav.appendChild(b); });
       t.onclick = () => { const v = ultimaDe[gi] || ks.find(k=>vistas.querySelector(`[data-view="${k}"]`)) || ks[0]; const btn = nav.querySelector(`.view[data-view="${v}"]`); if(btn) btn.click(); };
@@ -11498,6 +12090,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     pie.innerHTML = `<div class="tema-t">Apariencia</div><div class="tema" role="group" aria-label="Apariencia"><button data-tema="light">Claro</button><button data-tema="dark">Oscuro</button><button data-tema="auto">Auto</button></div>`;
     nav.appendChild(pie);
     document.body.insertBefore(nav, document.body.firstChild);
+    { const nb = nav.querySelector('.view[data-view="noticias"]'); if(nb) nb.style.display = "none"; }
     try{ window.__marcarGrupo(typeof vista==="string" && vista ? (vista==="cuentas" ? "facturas" : vista) : "tablero"); }catch(_){}
     const tg = document.createElement("button"); tg.id = "navToggle"; tg.type = "button"; tg.setAttribute("aria-label", "Abrir menú de secciones");
     tg.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Secciones</span>`;
