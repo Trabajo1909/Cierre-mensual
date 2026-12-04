@@ -446,7 +446,7 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 182 · Aviso de notas de crédito en Impuestos</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 183 · Centro de cruces</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button>
         <span class="year-nav">
@@ -9227,9 +9227,11 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     let h = `<div class="pairbar" style="margin-bottom:12px;flex-wrap:wrap;gap:8px"><label class="btn sm primary" style="cursor:pointer">Subir metadata del SAT (.zip o .txt)<input type="file" id="metaFile" accept=".zip,.txt" multiple hidden></label>
       <span class="fsub" style="max-width:none">Descárgala en el portal del SAT (Factura electrónica → Consultar facturas → Metadata), emitidas y recibidas, de un mes o de todo el año. Súbela tal cual viene.</span></div>`;
     h += `<div class="months">${Array.from({length:12},(_,i)=>{ const e = estadoMesMeta(year, i+1), cls = !e ? "" : e.dif ? "pend" : "ok";
-      return `<button class="mchip ${cls}" data-metames="${i+1}" aria-current="${metaMes===i+1}" ${e?"":"disabled"}><b>${ABR[i]}</b><small>${!e ? "—" : e.dif ? `${e.dif} por revisar` : "Cuadra"}</small></button>`; }).join("")}</div>`;
+      return `<button class="mchip ${cls}" data-metames="${i+1}" aria-current="${metaMes===i+1}" ${e || metaVer==="cruces" ?"":"disabled"}><b>${ABR[i]}</b><small>${!e ? "—" : e.dif ? `${e.dif} por revisar` : "Cuadra"}</small></button>`; }).join("")}</div>`;
+    if(!conMeta.length && metaVer==="cruces"){ const mm = metaMes || (year===now.getFullYear() ? Math.max(1, now.getMonth()) : 12); $("metabody").innerHTML = h + `<div class="seg" style="margin:12px 0"><button data-metaver="resumen">Metadata</button><button data-metaver="cruces" aria-pressed="true">Centro de cruces</button></div>` + centroCruces(year, mm); return; }
     if(!conMeta.length){ $("statusLine").textContent = "Sube la metadata del SAT para cruzarla con tus facturas."; $("metabody").innerHTML = h + `<div class="empty">La metadata es la lista oficial del SAT de todos los comprobantes de la empresa: facturas, notas de crédito, complementos de pago y nóminas, vigentes y cancelados. La app la cruza contra tus facturas de AdminXML, tus complementos y tus nóminas, y te dice qué falta, qué sobra y qué está cancelado.</div>`; return; }
-    h += `<div class="seg" style="margin:12px 0"><button data-metaver="resumen" aria-pressed="${metaVer==="resumen"}">${metaMes ? MESES[metaMes-1] : "Todo el año"}</button><button data-metames="0" aria-pressed="${metaMes===0}">Todo el año</button><button data-metaver="anio" aria-pressed="${metaVer==="anio"}">Comprobantes por mes</button></div>`;
+    h += `<div class="seg" style="margin:12px 0"><button data-metaver="resumen" aria-pressed="${metaVer==="resumen"}">${metaMes ? MESES[metaMes-1] : "Todo el año"}</button><button data-metames="0" aria-pressed="${metaMes===0}">Todo el año</button><button data-metaver="anio" aria-pressed="${metaVer==="anio"}">Comprobantes por mes</button><button data-metaver="cruces" aria-pressed="${metaVer==="cruces"}">Centro de cruces</button></div>`;
+    if(metaVer==="cruces"){ $("metabody").innerHTML = h + centroCruces(year, metaMes || conMeta[conMeta.length-1]); return; }
     if(metaVer==="anio"){ $("metabody").innerHTML = h + tablaAnualMeta(); $("statusLine").textContent = `Comprobantes del SAT por mes, ${year}.`; return; }
     const C = cruceMeta(year, metaMes), per = metaMes ? `${MESES[metaMes-1].toLowerCase()} ${year}` : `${year}`;
     const orden = ["EI","EE","EP","EN","ET","RI","RE","RP","RT"], nomG = k => `${k[0]==="E"?"Emitidos":"Recibidos"} · ${META_TIPO[k[1]]}`;
@@ -9259,6 +9261,42 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     $("metabody").innerHTML = h;
     $("statusLine").innerHTML = `${esc(per.charAt(0).toUpperCase()+per.slice(1))}: <strong>${C.sat.length}</strong> comprobantes en el SAT · ${pend ? `<strong>${pend}</strong> por revisar` : "todo cuadra con la app"}.`;
   }
+
+  // Centro de cruces: en una pantalla, cada fuente contra la otra para el mes, con ✓ o aviso
+  function centroCruces(y, m){
+    const f = money.format, mk = mesKey(y, m), filas = [];
+    const add = (fuente, estado, detalle, ir, irmeta) => filas.push({fuente, estado, detalle, ir, irmeta});
+    // 1. SAT contra la app
+    try{ const e = estadoMesMeta(y, m); add("SAT (metadata) contra la app", !e ? "sin" : e.dif ? "mal" : "ok", !e ? "Sube la metadata del SAT de este mes." : e.dif ? `${e.dif} comprobantes por revisar de ${e.n}.` : `Los ${e.n} comprobantes del SAT están en la app con el mismo estatus y monto.`, "metadata", "resumen"); }catch(_){}
+    // 2. Facturas contra pólizas de CONTPAQi
+    try{ const idx = indices(), vig = facturas.filter(x=>+x.anio===y && +x.mes===m && vigente(x));
+      if(!polCQ[mk]) add("Facturas contra pólizas", "sin", "Sube las pólizas de CONTPAQi del mes para ligar cada factura con su póliza.", "conta");
+      else { let sinReg = 0, sinPago = 0; vig.forEach(x=>{ const ec = estadoContable(x, null, idx); if(x.metodo==="PPD" && !ec.prov && !listo(x.ctrl)) sinReg++; if(ec.pagoFalta) sinPago++; });
+        add("Facturas contra pólizas", sinReg || sinPago ? "mal" : "ok", sinReg || sinPago ? `${sinReg ? `${sinReg} PPD sin póliza de provisión` : ""}${sinReg && sinPago ? " · " : ""}${sinPago ? `${sinPago} pagadas sin póliza de pago` : ""} (de ${vig.length} facturas).` : `Las ${vig.length} facturas del mes tienen su póliza.`, "facturas"); } }catch(err){ console.error(err); }
+    // 3. Facturado contra ingresos de la balanza
+    try{ const E = estadosDe(y, m);
+      if(!E) add("Facturado contra ingresos de la balanza", "sin", "Sube la balanza del mes.", "balanza");
+      else { const fact = r2(facturas.filter(x=>x.tipo==="emitida" && +x.anio===y && +x.mes===m && vigente(x)).reduce((s,x)=>s+(+x.subtotal||0)-(+x.descuento||0),0)), ing = E.R("mes").ingOp, dif = r2(fact - ing);
+        add("Facturado contra ingresos de la balanza", Math.abs(dif) <= 1 ? "ok" : "mal", Math.abs(dif) <= 1 ? `Facturado sin IVA ${f(fact)} = ingresos en la balanza.` : `Facturado sin IVA ${f(fact)} y la balanza tiene ${f(ing)}: diferencia de ${f(dif)}.`, "estados"); } }catch(_){}
+    // 4. Balanza contra la app (saldos de clientes, proveedores, IVA, impuestos)
+    try{ const b = balanzas[mk]; if(b){ const R = revisarBalanza(b).filter(x=>x.dif!=null), mal = R.filter(x=>Math.abs(x.dif) > 1);
+      add("Balanza contra la app", mal.length ? "mal" : "ok", mal.length ? `${mal.length} de ${R.length} renglones con diferencia (por ejemplo: ${mal.slice(0,2).map(x=>x.concepto).join(", ")}).` : `Los ${R.length} renglones revisados cuadran.`, "balanza"); } }catch(_){}
+    // 5. Nóminas contra SUA
+    try{ const q = cuotasIMSS(y).find(r=>r.m===m), noms = nominas.filter(n=>vigente(n) && String(n.fechaPago).slice(0,7)===mk);
+      if(!noms.length) add("Nóminas contra SUA", "sin", "No hay recibos de nómina con fecha de pago en este mes.", "nominas");
+      else if(!q || !q.hay) add("Nóminas contra SUA", "sin", `${noms.length} recibos del mes; falta subir el SUA o la línea de captura del IMSS.`, "impuestos");
+      else add("Nóminas contra SUA", Math.abs(q.difRet||0) <= 1 ? "ok" : "mal", Math.abs(q.difRet||0) <= 1 ? `IMSS retenido en recibos ${f(q.retNom)} = cuota obrera del SUA.` : `IMSS retenido en recibos ${f(q.retNom)} y cuota obrera del SUA ${f(q.obrera)}: diferencia de ${f(q.difRet)}.`, "nominas"); }catch(_){}
+    // 6. Bancos y tarjetas: conciliación del mes
+    try{ for(const cta of cuentasB){ const c = concDe(cta.id, y, m), tipo = cta.tipo==="tarjeta" || /tarjeta/i.test(cta.nombre||"") ? "Tarjeta" : "Banco";
+        if(!c || !(c.edoSubido || (c.banco||[]).length)){ add(`${tipo}: ${cta.nombre}`, "sin", "Falta el estado de cuenta del mes.", "bancos"); continue; }
+        const k = caratula(c); add(`${tipo}: ${cta.nombre}`, k.completa && Math.abs(k.dif) <= 0.009 && !k.porRevisar ? "ok" : "mal", k.completa && Math.abs(k.dif) <= 0.009 && !k.porRevisar ? "Conciliado." : `${!k.completa ? "Falta el auxiliar o el saldo." : ""}${Math.abs(k.dif) > 0.009 ? ` Diferencia de ${f(k.dif)}.` : ""}${k.porRevisar ? ` ${k.porRevisar} partidas por revisar.` : ""}`.trim(), "bancos"); } }catch(_){}
+    const ic = {ok: '<span style="color:var(--good,#2E6B4F);font-weight:700">✓</span>', mal: '<span style="color:#8A5A12;font-weight:700">⚠️</span>', sin: '<span class="fsub">—</span>'};
+    const nOk = filas.filter(x=>x.estado==="ok").length, nMal = filas.filter(x=>x.estado==="mal").length;
+    $("statusLine").innerHTML = `Centro de cruces de ${MESES[m-1].toLowerCase()} ${y}: <strong>${nOk}</strong> cuadran · <strong>${nMal}</strong> por revisar · ${filas.length - nOk - nMal} sin datos.`;
+    return `<div class="bpanel"><h3>Centro de cruces · ${MESES[m-1]} ${y}<small>Cada fuente contra la otra. Toca "Ver" para ir a donde se corrige.</small></h3><table class="decl"><tbody>
+      ${filas.map(x=>`<tr><td style="width:28px;text-align:center">${ic[x.estado]}</td><td><strong>${esc(x.fuente)}</strong><div class="fsub" style="max-width:none">${esc(x.detalle)}</div></td><td style="text-align:right;white-space:nowrap"><button class="linkbtn" data-irvista="${x.ir}" ${x.irmeta ? `data-irmeta="${x.irmeta}"` : ""}>Ver</button></td></tr>`).join("")}</tbody></table></div>
+      <p class="fsub" style="max-width:none;margin-top:6px">Ventas en plataformas contra depósitos se revisa en Facturas y SAT → Ventas en plataformas.</p>`;
+  }
   function tablaAnualMeta(){
     const filas = [["EI","Emitidas de ingreso"],["EE","Notas de crédito emitidas"],["EP","Complementos emitidos"],["EN","Nóminas"],["RI","Recibidas de ingreso"],["RE","Notas de crédito recibidas"],["RP","Complementos recibidos"]], f = v => Math.round(v).toLocaleString("es-MX");
     const M = Array.from({length:12},(_,i)=>{ const o = metaMeses[mesKey(year, i+1)]; const G = {}; if(o) Object.values(o.items||{}).forEach(a=>{ const g = G[a[0]+a[1]] ||= {v:0, c:0, m:0}; if(a[2]){ g.v++; g.m += +a[4]||0; } else g.c++; }); return o ? G : null; });
@@ -9270,6 +9308,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   document.addEventListener("change", async e => { if(e.target.id==="metaFile"){ const fs = [...e.target.files]; e.target.value = ""; if(fs.length) await subirMetadata(fs); } });
   document.addEventListener("click", async e => {
     const m = e.target.closest("[data-metames]"); if(m && !m.disabled){ metaMes = +m.dataset.metames; if(metaVer==="anio") metaVer = "resumen"; renderMetadata(); return; }
+    const ir = e.target.closest("[data-irvista]"); if(ir){ if(ir.dataset.irmeta){ metaVer = ir.dataset.irmeta; renderMetadata(); return; } const b = document.querySelector(`.view[data-view="${ir.dataset.irvista}"]`); if(b) b.click(); return; }
     const v = e.target.closest("[data-metaver]"); if(v){ metaVer = v.dataset.metaver; renderMetadata(); return; }
     const c = e.target.closest("[data-metacan]"); if(c){ c.disabled = true; try{ await db.doc(`empresas/${empresa}/facturas/${c.dataset.metacan}`).update({estadoSAT: "Cancelado", fechaCancelacion: c.dataset.metafc || null}); toast("Marcada como cancelada."); }catch(err){ handleWriteError(err); c.disabled = false; } return; }
     if(e.target.closest("#metaFaltXls")){ const C = cruceMeta(year, metaMes); await loadLibs("excel"); const wb = new ExcelJS.Workbook(), w = wb.addWorksheet("Faltan en la app");
