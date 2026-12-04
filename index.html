@@ -319,6 +319,16 @@ body{font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-
 #sideNav .marca b{font-size:17px;font-weight:700;letter-spacing:-.01em}
 #sideNav .marca i{width:26px;height:26px;border-radius:7px;background:var(--vino);display:grid;place-items:center;font-style:normal;font-weight:700;color:#fff;font-size:14px;flex:none}
 #sideNav .grupo{margin:10px 0 4px;padding:0 10px;font-size:12px;color:var(--side-muted);font-weight:600}
+#sideNav button.grupo{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:none;border-radius:8px;cursor:pointer;font:600 14px/1.2 inherit;font-family:inherit;color:var(--side-ink);opacity:.9;padding:9px 10px;margin:2px 0;text-align:left}
+#sideNav button.grupo:hover{background:var(--side-hover);opacity:1}
+#sideNav button.grupo[aria-expanded="true"]{opacity:1}
+#sideNav button.grupo small{font-weight:400;color:var(--side-muted);font-size:12px}
+#sideNav .view.sub{padding-left:22px;font-size:13.5px}
+#sideNav .view.sub.oculto{display:none}
+#subnav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+#subnav:empty{display:none}
+#subnav button{font:600 13px/1.2 inherit;font-family:inherit;border:1px solid var(--line, #d3d7de);background:none;color:inherit;border-radius:999px;padding:7px 14px;cursor:pointer}
+#subnav button[aria-current="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #sideNav .view{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;border-radius:8px;color:var(--side-ink);opacity:.82;font:500 14px/1.2 inherit;font-family:inherit;padding:8px 10px;cursor:pointer;position:relative}
 #sideNav .view svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #sideNav .view:hover{background:var(--side-hover);opacity:1}
@@ -436,7 +446,7 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 173 · Comisión de Mercado Libre sin impuestos</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 176 · Menú en 7 secciones</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button>
         <span class="year-nav">
@@ -1865,6 +1875,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     $("xlsxBtn").style.display = $("verXlsBtn").style.display = sinXls ? "none" : "";
     $("importBtn").textContent = v==="bancos" ? "Subir estado de cuenta o auxiliar" : v==="impuestos" ? "Subir acuses, líneas o nóminas" : v==="balanza" ? "Subir balanza o pólizas de CONTPAQi" : v==="conta" ? "Subir catálogo o pólizas (.txt o Excel)" : "Subir reporte de AdminXML";
     try{ history.replaceState(null,"", "#"+v); }catch(_){}
+    try{ if(window.__marcarGrupo) window.__marcarGrupo(v === "cuentas" ? "facturas" : v); }catch(_){}
     render();
   }
   document.querySelectorAll(".view").forEach(b => b.onclick = () => setVista(b.dataset.view));
@@ -7530,7 +7541,9 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     const idx = indices(), qC = normTxt(($("cBuscar")||{}).value||""), f = money.format;
     const fs = facturas.filter(x=>x.tipo===ctSel && vigente(x) && (x.anio===year || cuentaDe(x, idx).saldo>0)).map(x=>({f:x, c:cuentaDe(x, idx)}));
     const grupos = {};
-    for(const it of fs){ const k = String(it.f.rfc||it.f.nombre).toUpperCase(); const g = grupos[k] ||= {k, nombre: it.f.nombre, rfc: it.f.rfc, items: []}; g.items.push(it); }
+    // Si una factura no trae RFC, se junta con las del mismo nombre que sí lo traen (por ejemplo CEDIFIN APP)
+    const rfcPorNombre = {}; facturas.forEach(x=>{ if(x.rfc) rfcPorNombre[normTxt(x.nombre||"")] ||= String(x.rfc).toUpperCase(); });
+    for(const it of fs){ const rfc = String(it.f.rfc || rfcPorNombre[normTxt(it.f.nombre||"")] || "").toUpperCase(), k = rfc || String(it.f.nombre).toUpperCase(); const g = grupos[k] ||= {k, nombre: it.f.nombre, rfc, items: []}; if(!g.rfc && rfc) g.rfc = rfc; g.items.push(it); }
     let lista = Object.values(grupos).map(g=>{ const delAnio = g.items.filter(x=>x.f.anio===year);
       const ultimo = g.items.flatMap(x=>x.c.abs||[]).map(a=>String(a.fecha)).sort().pop();
       return {...g, n: delAnio.length, facturado: delAnio.reduce((s,x)=>s+(+x.f.total||0),0), pagado: g.items.reduce((s,x)=>s+x.c.abonado,0), saldo: g.items.reduce((s,x)=>s+x.c.saldo,0),
@@ -9093,15 +9106,263 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
         <tr><td>Efectivo al inicio del periodo</td><td class="num">${f(F.efIni)}</td></tr><tr><td><strong>Efectivo al final del periodo</strong></td><td class="num"><strong>${f(F.efFin)}</strong></td></tr></tbody></table></div>
         <div class="fsub" style="max-width:none;margin-top:6px">${Math.abs(F.dif)<=1 ? "✓ Operación + inversión + financiamiento = cambio en caja y bancos." : `⚠️ Diferencia de ${f(F.dif)} contra el cambio en caja y bancos: revisa que la balanza esté completa.`}</div>`;
     }
-    $("efbody").innerHTML = h;
+    const presBar = `<div class="pairbar" style="margin-bottom:12px;flex-wrap:wrap;gap:8px"><button class="btn sm primary" data-efpres="mes">Presentación de ${MESES[efMes-1].toLowerCase()} (PDF)</button>${efMes>1?`<button class="btn sm" data-efpres="acum">Presentación enero a ${MESES[efMes-1].toLowerCase()} (PDF)</button>`:""}<span class="fsub" style="max-width:none">Para los dueños: resultado, estados en fácil, socios, cuentas, impuestos, dinero y qué vigilar.</span></div>`;
+    $("efbody").innerHTML = presBar + h;
     const B = E.B, R = E.R(efModo==="acum"?"acum":"mes");
     $("statusLine").innerHTML = `${MESES[efMes-1]} ${year} · ingresos <strong>${f(R.ingOp)}</strong> · ${R.antes>=0?"utilidad":"pérdida"} <strong>${f(R.antes)}</strong> (${efModo==="acum"?"acumulado":"del mes"}) · activo <strong>${f(B.activo)}</strong> · bancos <strong>${f(r2(E.bal.filter(x=>grupoDe(x.c)>=101 && grupoDe(x.c)<=103).reduce((s,x)=>s+x.saldo,0)))}</strong>.`;
   }
   $("eftabs").addEventListener("click", e => { const b = e.target.closest("[data-eftab]"); if(b){ efTab = b.dataset.eftab; renderEstados(); } });
   $("efmonths").addEventListener("click", e => { const b = e.target.closest("[data-efmes]"); if(b && !b.disabled){ efMes = +b.dataset.efmes; renderEstados(); } });
   $("efbody").addEventListener("click", e => { const b = e.target.closest("[data-efmodo]"); if(b){ efModo = b.dataset.efmodo; renderEstados(); } });
+  $("efbody").addEventListener("click", async e => { const b = e.target.closest("[data-efpres]"); if(!b) return; b.disabled = true; try{ await presentacionDuenos(b.dataset.efpres); }catch(err){ console.error(err); toast("No se pudo armar la presentación. Inténtalo de nuevo."); } finally{ b.disabled = false; } });
   $("efbody").addEventListener("input", e => { if(e.target.id==="efBuscar"){ const v = e.target.value, pos = e.target.selectionStart; renderEstados(); const i = $("efBuscar"); if(i){ i.focus(); i.setSelectionRange(pos,pos); } } });
   $("efbody").addEventListener("change", e => { if(e.target.id==="efSoloMay"){ window.__efSoloMay = e.target.checked; renderEstados(); } });
+  // ---------- Presentación para dueños: mismo formato cada mes, del mes o de enero al mes ----------
+  function datosPresentacion(y, m, modo){
+    const E = estadosDe(y, m); if(!E) return null;
+    const k = modo==="acum" ? "acum" : "mes", R = E.R(k), RA = E.R("acum"), ctas = E.ctas, g3 = c => +c.cuenta.slice(0,3);
+    const nt = s => normTxt(s).replace(/\s+/g," ").trim();
+    const per = modo==="acum" ? `Enero a ${MESES[m-1].toLowerCase()} ${y}` : `${MESES[m-1]} ${y}`, perCorto = modo==="acum" ? `Ene–${ABR[m-1]} ${y}` : `${MESES[m-1]} ${y}`;
+    const ingresos = r2(R.ingOp + R.otrosIng), gastos = r2(R.costo + R.gastos + R.fin), resultado = R.antes;
+    const prev = modo!=="acum" && m>1 ? estadosDe(y, m-1) : null, resPrev = prev ? prev.R("mes").antes : null;
+    // Gastos agrupados en conceptos fáciles (por el nombre de la subcuenta)
+    const GR = [["Personal", /sueld|salar|imss|infonav|\bsar\b|rcv|nomin|aguinal|vacaci|prima|indemn|asimil|previs|despens|vales|cuota|gratific|ptu|finiquit|liquidac|cesantia|retiro|empleado|personal/],
+      ["Honorarios y servicios externos", /honorar|logist|servic|asesor|consult|mensaj|paquet|flete|envio|comision|maquila|outsourc/],
+      ["Software y suscripciones", /software|suscrip|licenc|hosting|dominio|nube|internet|telefon|plataforma|sistema|computo/],
+      ["Publicidad", /publicid|marketing|anunc|propagand|promoc|patrocin/],
+      ["Renta, oficina y operación", /renta|arrend|oficina|\bluz\b|energ|agua|mantenim|limpiez|papeler|seguro|vigilan|combust|gasolin|viatic|vehic|transporte|alimento|cafeter/]];
+    const grupoGasto = (c, nombre) => { const g = g3(c); if(g>=500 && g<600) return "Costo de ventas"; if(g>=700) return "Otros: financieros, no deducibles y depreciación"; const t = nt(nombre); if(/no deduc|sin requisit|recargo|multa|deprec|amortiz/.test(t)) return "Otros: financieros, no deducibles y depreciación"; const x = GR.find(([,re])=>re.test(t)); return x ? x[0] : "Otros: financieros, no deducibles y depreciación"; };
+    const grupos = {};
+    E.res.filter(x=>!x.ing).forEach(x=>{ const hs = x.hijos.length ? x.hijos : [{c:x.c, mes:x.mes, acum:x.acum}];
+      hs.forEach(h=>{ const n = grupoGasto(x.c, h.c.nombre), o = grupos[n] ||= {n, mes:0, acum:0}; o.mes = r2(o.mes + h.mes); o.acum = r2(o.acum + h.acum); }); });
+    const listaGr = Object.values(grupos).filter(x=>Math.abs(x.mes)>0.5 || Math.abs(x.acum)>0.5).sort((a,b)=>b.acum-a.acum);
+    // Balance en fácil
+    const may = ctas.filter(esMayor), sal = c => g3(c)<200 ? r2(+c.sf||0) : r2(-(+c.sf||0)), sumM = f => r2(may.filter(f).reduce((s,c)=>s+sal(c),0));
+    const B = E.B, efectivo = sumM(c=>g3(c)>=101 && g3(c)<=103), leDeben = sumM(c=>g3(c)>=104 && g3(c)<=109), equipo = sumM(c=>g3(c)>=150 && g3(c)<200), aFavor = r2(B.actC - efectivo - leDeben);
+    const tiene = [["Le deben (clientes, socios, otros)", leDeben], ["Equipo (ya depreciado)", equipo], ["Impuestos a favor y otros", aFavor], ["Efectivo en bancos", efectivo]].filter(x=>Math.abs(x[1])>0.5).sort((a,b)=>b[1]-a[1]);
+    const pas = may.filter(c=>g3(c)>=200 && g3(c)<300).map(c=>[c.nombre, sal(c)]).filter(x=>Math.abs(x[1])>0.5).sort((a,b)=>b[1]-a[1]);
+    const debe = pas.length > 4 ? [...pas.slice(0,3), ["Otros", r2(pas.slice(3).reduce((s,x)=>s+x[1],0))]] : pas;
+    const capC = may.filter(c=>g3(c)>=300 && g3(c)<400), esRes = c => /resultad|utilidad|perdida/.test(nt(c.nombre));
+    const aportado = r2(capC.filter(c=>!esRes(c)).reduce((s,c)=>s+sal(c),0)), anteriores = r2(capC.filter(esRes).reduce((s,c)=>s+sal(c),0));
+    const duenos = [["Lo que aportaron", aportado], ["Resultados de años anteriores", anteriores], [`Resultado de ${y}`, B.resultadoEj]].filter(x=>Math.abs(x[1])>0.5);
+    // Hojas (subcuentas finales) para cuentas por cobrar y por pagar
+    const hojas = f => ctas.filter(c=>!esMayor(c) && f(c) && !(esNivel2(c) && ctas.some(x=>!esMayor(x) && !esNivel2(x) && x.cuenta.slice(0,6)===c.cuenta.slice(0,6))));
+    const padre = c => ctas.find(x=>x.cuenta===`${c.cuenta.slice(0,6)}-000`) || {nombre:""};
+    const empresaRe = /\b(s ?a|sapi|s de r ?l|sc|grupo|comercial|servicios|app|corporativo)\b/;
+    const socios = hojas(c=>g3(c)>=104 && g3(c)<=109 && !esNivel2(c) && /socio|accionist/.test(nt(padre(c).nombre)) && !empresaRe.test(nt(c.nombre))).map(c=>({n:c.nombre, v:sal(c)})).filter(x=>x.v>0.5);
+    const clave = s => nt(s).split(" ").filter(w=>w.length>2).slice(0,2).join(" ");
+    const llaves = new Set(socios.map(x=>clave(x.n)));
+    const esSocio = c => llaves.has(clave(c.nombre)) && clave(c.nombre);
+    const aSocios = hojas(c=>g3(c)>=200 && g3(c)<300 && esSocio(c)).map(c=>({n:c.nombre, v:sal(c)})).filter(x=>x.v>0.5);
+    const debenSocios = r2(socios.reduce((s,x)=>s+x.v,0)), debemosSocios = r2(aSocios.reduce((s,x)=>s+x.v,0));
+    const esImp = c => /impuest|\biva\b|\bisr\b|imss|infonav|retenc|nomina|\bsar\b|ptu|contribuc|cuotas/.test(nt(c.nombre + " " + (may.find(x=>g3(x)===g3(c))||{}).nombre));
+    const cobrar = hojas(c=>g3(c)>=104 && g3(c)<=109 && !esSocio(c) && !(socios.some(s=>s.n===c.nombre))).map(c=>({n:c.nombre, v:sal(c), who: g3(c)===105 ? "cliente" : /socio|accionist/.test(nt(padre(c).nombre)) ? "relacionada" : "otros"})).filter(x=>x.v>0.5).sort((a,b)=>b.v-a.v);
+    const pagar0 = {}; hojas(c=>g3(c)>=200 && g3(c)<250 && !esImp(c) && !esSocio(c)).forEach(c=>{ const v = sal(c), kk = nt(c.nombre); if(Math.abs(v) < 0.5) return; const o = pagar0[kk] ||= {n:c.nombre, v:0, who: g3(c)===201 ? "proveedor" : g3(c)===205 ? "acreedor" : /tercer/.test(nt((may.find(x=>g3(x)===g3(c))||{}).nombre)) ? "pagó por la empresa" : ""}; o.v = r2(o.v + v); });
+    const pagar = Object.values(pagar0).filter(x=>x.v>0.5).sort((a,b)=>b.v-a.v);
+    const impBal = r2(hojas(c=>g3(c)>=200 && g3(c)<250 && esImp(c)).reduce((s,c)=>s+sal(c),0));
+    // Ingresos de cada mes del año (con las balanzas que haya)
+    const porMes = Array.from({length:m},(_,i)=>{ const b = estadosDe(y, i+1); if(!b) return null; const r = b.R("mes"); return {m:i+1, ing: r2(r.ingOp + r.otrosIng), gas: r2(r.costo + r.gastos + r.fin), res: r.antes}; });
+    // Impuestos: lo que tocó cada mes y cómo va cada uno
+    let imp = null;
+    if(y===year){ try{
+      const filas = {}, hoy = hoyISO;
+      for(let mm=1; mm<=m; mm++){ const kk = calcMes(y, mm);
+        for(const o of OBLIG){ if(o.info) continue; const e = estadoOblig(o, kk); if(!e.visible || e.st==="noaplica") continue;
+          const d = e.d || {}, decl = d.impuesto!=null && +d.impuesto ? +d.impuesto : (d.aPagar!=null ? r2((+d.aPagar||0) - (+d.recargos||0) - (+d.actualizacion||0)) : null);
+          const monto = o.clave==="iva" ? r2(d.presentada && d.aFavor ? -(+d.aFavor) : (kk.ivaNeto ?? e.calc ?? 0)) : r2(decl!=null ? decl : (+e.calc||0));
+          const vm = mm===12 ? 1 : mm+1, vy = mm===12 ? y+1 : y, vence = `${vy}-${String(vm).padStart(2,"0")}-17`;
+          const st = ["pagada","presentada","correcta"].includes(e.st) ? "g" : e.st==="porpagar" ? "w" : (hoy > vence ? "b" : "w");
+          const f = filas[o.clave] ||= {n:o.nombre, meses:{}, pagado:0};
+          f.meses[mm] = {monto, st}; if(d.pagada || (["pagada"].includes(e.st))) f.pagado = r2(f.pagado + (+d.aPagar||0)); }
+      }
+      const pend = pendientesImpuestos(y).filter(p=>p.m<=m);
+      Object.values(filas).forEach(f=>{ f.total = r2(Object.values(f.meses).reduce((s,x)=>s+x.monto,0)); });
+      pend.forEach(p=>{ const f = filas[p.o.clave]; if(f) f.porPagar = r2((f.porPagar||0) + (+p.total||+p.base||0)); });
+      imp = {filas: Object.values(filas).filter(f=>Object.values(f.meses).some(x=>Math.abs(x.monto)>0.5) || f.porPagar), pendiente: r2(pend.reduce((s,p)=>s+(+p.total||+p.base||0),0))};
+    }catch(_){ imp = null; } }
+    const gastoMensual = m ? r2((RA.costo + RA.gastos + RA.fin) / m) : 0, dias = gastoMensual > 0 ? Math.round(efectivo / (gastoMensual/30)) : null;
+    const impPend = imp && imp.filas.length ? imp.pendiente : impBal, porPagarPronto = r2(pagar.reduce((s,x)=>s+x.v,0) + impPend);
+    return {impPend, E, y, m, modo, per, perCorto, ingresos, gastos, resultado, resPrev, listaGr, R, RA, B, tiene, debe, duenos, aportado, socios, aSocios, debenSocios, debemosSocios, cobrar, pagar, impBal, porMes, imp, efectivo, gastoMensual, dias, porPagarPronto,
+      clientes: sumM(c=>g3(c)===105), proyeccion: m<12 ? r2(RA.antes / m * 12) : RA.antes};
+  }
+  async function presentacionDuenos(modo){
+    const y = year, m = efMes; if(!m){ toast("Sube tus balanzas primero."); return; }
+    const D = datosPresentacion(y, m, modo); if(!D){ toast("No hay balanza de ese mes."); return; }
+    await loadLibs("pdf"); const {jsPDF} = window.jspdf, doc = new jsPDF({unit:"pt", format:[960,540], orientation:"landscape"}), W = 960, H = 540, X = 56, AN = W - 2*X;
+    const C = {navy:[20,33,61], paper:[247,246,242], mist:[236,238,242], vino:[122,31,61], ink:[28,35,51], soft:[74,85,104], line:[211,215,222], good:[46,107,79], warn:[138,90,18], bad:[163,40,63], badF:[246,227,231], warnF:[245,236,217], goodF:[226,239,232], bar:[157,169,191], track:[221,225,232], white:[251,251,248], cream:[244,242,236], pale:[201,210,224]};
+    const e = empActual(), nom = String(e.nombreCorto || e.alias || empresaNombre || "").trim(), corto = nom.split(/\s+/).length > 3 ? nom.split(/\s+/)[0] : nom;
+    const $m = v => (v < -0.5 ? "-" : "") + "$" + Math.round(Math.abs(v)).toLocaleString("es-MX"), pct = (a,b) => b ? `${Math.round(a/b*100)}%` : "";
+    const fill = c => doc.setFillColor(...c), stroke = c => doc.setDrawColor(...c), color = c => doc.setTextColor(...c);
+    const font = (sz, bold) => { doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(sz); };
+    const txt = (s, x, yy, o={}) => doc.text(Array.isArray(s) ? s : String(s), x, yy, o);
+    const tc = s => { s = String(s||"").trim(); return s && s === s.toUpperCase() && /[A-ZÁÉÍÓÚÑ]{3}/.test(s) ? s.toLowerCase().replace(/(^|[\s(.])([a-záéíóúñ])/g, (a,b,c)=>b+c.toUpperCase()).replace(/\b(De|Del|La|Las|Los|Y|E|Por|Para|A|En|X)\b/g, w=>w.toLowerCase()).replace(/\b(Sa|Cv|Rl|Sapi|Sc|It|Imss|Iva|Isr|Sat|Cedi|App)\b/g, w=>w.toUpperCase()) : s; };
+    let primera = true, num = 0;
+    const lamina = (bg, eyebrow, titulo, oscuro) => { if(!primera) doc.addPage([960,540], "landscape"); primera = false; num++;
+      fill(bg); doc.rect(0, 0, W, H, "F"); if(eyebrow){ font(11, true); color(oscuro ? [217,167,184] : C.vino); txt(eyebrow.toUpperCase(), X, 62, {charSpace: 1}); }
+      if(titulo){ font(28, true); color(oscuro ? C.cream : C.navy); txt(doc.splitTextToSize(titulo, AN), X, 96); } };
+    const pie = (izq, der, oscuro) => { font(10); color(oscuro ? [154,166,187] : [107,114,128]); txt(izq, X, H-30); txt(der, W-X, H-30, {align:"right"}); };
+    const caja = (x, yy, w, h, bg, borde, r=10) => { fill(bg); if(borde){ stroke(borde); doc.setLineWidth(1); doc.roundedRect(x, yy, w, h, r, r, "FD"); } else doc.roundedRect(x, yy, w, h, r, r, "F"); };
+    const barraH = (x, yy, w, frac, col) => { caja(x, yy, w, 9, C.track, null, 4.5); if(frac > 0) caja(x, yy, Math.max(9, w*Math.min(1, frac)), 9, col, null, 4.5); };
+    const pieDe = `${corto} · ${D.perCorto}`, signoRes = D.resultado < 0 ? "Pérdida" : "Ganancia";
+
+    // 1. Portada
+    lamina(C.navy, null, null, true); fill(C.vino); doc.rect(0, 0, 12, H, "F");
+    font(14, true); color([217,167,184]); txt("INFORME PARA DIRECCIÓN", X+16, 190, {charSpace: 1.5});
+    font(58, true); color(C.cream); txt(corto, X+16, 262); txt(D.modo==="acum" ? `Enero a ${MESES[m-1].toLowerCase()} ${y}` : `${MESES[m-1]} ${y}`, X+16, 326);
+    font(18); color(C.pale); txt(nom.length > corto.length ? nom : (e.rfc ? `RFC ${e.rfc}` : ""), X+16, 368);
+    font(11); color([154,166,187]); txt(`Cifras de la balanza de comprobación al ${new Date(Date.UTC(y, m, 0)).getUTCDate()} de ${MESES[m-1].toLowerCase()} de ${y}`, X+16, 400);
+    if(e.logo && (e.docCfg||{}).logoPdf !== false){ try{ const p = doc.getImageProperties(e.logo), h = 60, w = Math.min(200, p.width*h/p.height); caja(W-X-w-24, 40, w+24, h+24, C.white, null, 8); doc.addImage(e.logo, "PNG", W-X-w-12, 52, w, h); }catch(_){} }
+
+    // 2. Resultado
+    lamina(C.paper, `Resultado · ${D.per}`, D.resultado < 0 ? `La empresa perdió ${$m(Math.abs(D.resultado))}` : `La empresa ganó ${$m(D.resultado)}`);
+    const eqY = 200, bw = 250;
+    [[ "Entró (ingresos)", D.ingresos, C.navy], ["Salió (gastos)", D.gastos, C.navy], [signoRes, D.resultado, D.resultado<0 ? C.bad : C.good]].forEach(([l, v, col], i)=>{ const x = X + i*(bw+60);
+      font(14, true); color(C.soft); txt(l, x + bw/2, eqY, {align:"center"}); font(36, true); color(col); txt($m(v), x + bw/2, eqY+46, {align:"center"});
+      if(i<2){ font(40); color(C.vino); txt(i===0 ? "-" : "=", x + bw + 30, eqY+40, {align:"center"}); } });
+    const chips = [];
+    if(D.ingresos) chips.push(`De cada peso que entró se gastaron ${(D.gastos/D.ingresos).toFixed(2)}`);
+    if(D.resPrev!=null) chips.push(`Mes anterior: ${D.resPrev<0?"pérdida":"ganancia"} de ${$m(Math.abs(D.resPrev))}`);
+    if(D.modo!=="acum") chips.push(`Acumulado del año: ${D.RA.antes<0?"pérdida":"ganancia"} de ${$m(Math.abs(D.RA.antes))}`);
+    let cx = X, cy = 320; font(13); chips.forEach(c=>{ const w = doc.getTextWidth(c) + 32; if(cx + w > X + AN){ cx = X; cy += 54; } caja(cx, cy, w, 40, C.white, C.line, 8); color(C.ink); txt(c, cx+16, cy+25); cx += w + 16; });
+    pie(pieDe, "Fuente: balanza CONTPAQi (cuentas 400 a 799)");
+
+    // 3. Estado de resultados en fácil
+    lamina(C.paper, "Estado de resultados, en fácil", "¿Cuánto entró, en qué se fue y qué quedó?");
+    const colM = D.modo==="acum" ? null : X + AN*0.72, colA = X + AN, rh = 30; let ty = 132;
+    fill(C.navy); doc.rect(X, ty, AN, rh, "F"); font(12, true); color(C.cream); txt("Concepto", X+12, ty+20); if(colM) txt(MESES[m-1], colM-12, ty+20, {align:"right"}); txt(`Enero a ${MESES[m-1].toLowerCase()}`, colA-12, ty+20, {align:"right"}); ty += rh;
+    const filaER = (l, vm, va, bg, col, bold) => { if(bg){ fill(bg); doc.rect(X, ty, AN, rh, "F"); } stroke(C.line); doc.setLineWidth(.5); doc.line(X, ty+rh, X+AN, ty+rh); font(12, bold); color(C.ink); txt(l, X+12, ty+20); color(col || C.ink); if(colM) txt($m(vm), colM-12, ty+20, {align:"right"}); txt($m(va), colA-12, ty+20, {align:"right"}); ty += rh; };
+    const RM = D.E.R("mes");
+    filaER("Ingresos por ventas y servicios", r2(RM.ingOp + RM.otrosIng), r2(D.RA.ingOp + D.RA.otrosIng), C.track, null, true);
+    const gruposER = D.listaGr.slice(0, 8);
+    gruposER.forEach(g=>filaER(g.n, -g.mes, -g.acum));
+    filaER(D.RA.antes < 0 ? "Resultado: pérdida" : "Resultado: ganancia", RM.antes, D.RA.antes, D.RA.antes<0 ? C.badF : C.goodF, D.RA.antes<0 ? C.bad : C.good, true);
+    const totGA = r2(D.listaGr.reduce((s,g)=>s+g.acum,0)), top = D.listaGr[0];
+    pie(top && totGA ? `${pieDe} · ${top.n} es el ${pct(top.acum, totGA)} de todo lo gastado en el año` : pieDe, "Fuente: balanza CONTPAQi");
+
+    // 4. Balance en fácil
+    lamina(C.mist, `Balance general, en fácil · al cierre de ${MESES[m-1].toLowerCase()}`, "Lo que tiene la empresa, lo que debe y lo que es de los dueños");
+    const bcW = 255, bcY = 150, bcH = 290;
+    const bcard = (x, label, total, lineas, tipo) => { const dark = tipo==="own"; caja(x, bcY, bcW, bcH, dark ? C.navy : C.white, dark ? C.navy : (tipo==="owe" ? C.vino : C.line), 12);
+      font(13, true); color(dark ? C.pale : C.soft); txt(label, x+18, bcY+30); font(28, true); color(dark ? C.cream : tipo==="owe" ? C.vino : C.navy); txt($m(total), x+18, bcY+66);
+      let ly = bcY+92; lineas.slice(0,5).forEach(([n, v])=>{ stroke(dark ? [58,74,107] : C.line); doc.line(x+18, ly, x+bcW-18, ly); font(10.5); color(dark ? C.pale : C.ink); const ls = doc.splitTextToSize(tc(n), bcW-110).slice(0,2); txt(ls, x+18, ly+17); txt($m(v), x+bcW-18, ly+17, {align:"right"}); ly += ls.length > 1 ? 40 : 30; }); };
+    bcard(X, "Lo que tiene", D.B.activo, D.tiene); font(36); color(C.vino); txt("=", X+bcW+25, bcY+bcH/2, {align:"center"});
+    bcard(X+bcW+50, "Lo que debe", D.B.pasivo, D.debe, "owe"); font(36); color(C.vino); txt("+", X+2*bcW+75, bcY+bcH/2, {align:"center"});
+    bcard(X+2*bcW+100, "Lo que es de los dueños", D.B.capital, D.duenos, "own");
+    pie(D.aportado > 0 ? `${pieDe} · De cada peso que aportaron los dueños, hoy quedan ${Math.max(0, Math.round(D.B.capital / D.aportado * 100))} centavos` : pieDe, Math.abs(D.B.dif) > 1 ? `Ojo: el balance no cuadra por ${$m(D.B.dif)}` : "Fuente: balanza CONTPAQi");
+
+    // 5. Socios
+    if(D.aportado > 0 || D.socios.length){
+      lamina(C.paper, `Los socios y la empresa · al cierre de ${MESES[m-1].toLowerCase()}`, "Lo que pusieron, lo que queda y lo que se deben entre sí");
+      const perdido = r2(D.B.capital - D.aportado), base = Math.max(D.aportado, D.debenSocios, 1), lw = 560; let sy = 150;
+      const filaS = (n, v, frac, col, colV) => { font(13); color(C.ink); txt(doc.splitTextToSize(n, lw-120)[0], X, sy); font(13, true); color(colV || C.navy); txt($m(v), X+lw, sy, {align:"right"}); barraH(X, sy+8, lw, frac, col); sy += 40; };
+      if(D.aportado > 0){ filaS("Lo que han aportado los socios", D.aportado, 1, C.navy); filaS(perdido < 0 ? "Lo que se ha perdido" : "Lo que se ha ganado", perdido, Math.abs(perdido)/base, perdido<0 ? C.vino : C.good, perdido<0 ? C.bad : C.good); filaS("Lo que queda de su inversión", D.B.capital, Math.max(0, D.B.capital)/base, C.navy); sy += 6; }
+      D.socios.slice(0,3).forEach(s=>filaS(`${tc(s.n)} le debe a la empresa`, s.v, s.v/base, C.bar));
+      D.aSocios.slice(0,2).forEach(s=>filaS(`La empresa le debe a ${tc(s.n)}`, s.v, s.v/base, C.vino, C.vino));
+      const neto = r2(D.debenSocios - D.debemosSocios), sx = X + lw + 40, sw = AN - lw - 40;
+      caja(sx, 140, sw, 260, C.navy, null, 12); font(13); color(C.pale);
+      if(D.socios.length){ txt(doc.splitTextToSize(neto >= 0 ? "Neto, los socios le deben a la empresa" : "Neto, la empresa les debe a los socios", sw-40), sx+20, 172); font(32, true); color(C.cream); txt($m(Math.abs(neto)), sx+20, 222);
+        font(12); color(C.pale); txt(doc.splitTextToSize(D.B.capital > 0 ? `Es ${(Math.abs(neto)/D.B.capital).toFixed(1)} veces lo que hoy queda de su inversión (${$m(D.B.capital)}).` : "", sw-40), sx+20, 256); }
+      else { txt("Lo que queda de su inversión", sx+20, 172); font(32, true); color(C.cream); txt($m(D.B.capital), sx+20, 222); }
+      pie(pieDe, "Fuente: balanza (deudores, acreedores y capital)");
+    }
+
+    // 6. Cuentas por cobrar y por pagar
+    lamina(C.mist, `Al cierre de ${MESES[m-1].toLowerCase()} ${y}${D.socios.length ? " · sin socios" : ""}`, "Cuentas por cobrar y por pagar");
+    const colCx = (x, titulo, items, col) => { const top5 = items.length > 5 ? [...items.slice(0,4), {n:`Otros (${items.length-4})`, v: r2(items.slice(4).reduce((s,i)=>s+i.v,0)), who:""}] : items, tot = r2(items.reduce((s,i)=>s+i.v,0)), w = (AN-40)/2, mx = Math.max(1, ...top5.map(i=>i.v));
+      font(18, true); color(col); txt(titulo, x, 150); txt($m(tot), x+w, 150, {align:"right"}); stroke(col); doc.setLineWidth(1.5); doc.line(x, 160, x+w, 160); doc.setLineWidth(.5);
+      let yy = 192; if(!top5.length){ font(12); color(C.soft); txt("Sin saldos", x, yy); }
+      top5.forEach(i=>{ font(12); color(C.ink); const n = doc.splitTextToSize(tc(i.n), w - (i.who ? 230 : 120))[0]; txt(n, x, yy); if(i.who){ font(10); color(C.soft); txt(i.who, x+w-100, yy, {align:"right"}); } font(12, true); color(C.navy); txt($m(i.v), x+w, yy, {align:"right"}); barraH(x, yy+7, w, i.v/mx, col===C.vino ? C.vino : C.navy); yy += 44; }); };
+    colCx(X, "Nos deben", D.cobrar, C.navy); colCx(X + (AN-40)/2 + 40, "Debemos", D.pagar, C.vino);
+    pie(`${pieDe} · No incluye impuestos por pagar (${$m(D.impBal)})`, "Fuente: balanza (deudores, proveedores y acreedores)");
+
+    // 7. Ingresos por mes
+    lamina(C.paper, `Ingresos · enero a ${MESES[m-1].toLowerCase()} ${y}`, "Cuánto entró cada mes");
+    const pm = D.porMes, maxI = Math.max(1, ...pm.filter(Boolean).map(x=>x.ing)), chH = 250, chY = 400, slot = AN / Math.max(pm.length, 1), cw = Math.min(56, slot*0.6);
+    stroke(C.navy); doc.setLineWidth(1.5); doc.line(X, chY, X+AN, chY); doc.setLineWidth(.5);
+    pm.forEach((x, i)=>{ const cx2 = X + slot*i + slot/2, act = i===pm.length-1; font(11, act); color(act ? C.vino : C.soft); txt(ABR[i], cx2, chY+20, {align:"center"});
+      if(!x){ txt("—", cx2, chY-8, {align:"center"}); return; } const h = Math.max(2, x.ing/maxI*chH); fill(act ? C.vino : C.bar); doc.rect(cx2-cw/2, chY-h, cw, h, "F");
+      font(10, act); txt(x.ing >= 1000 ? `$${Math.round(x.ing/1000)}k` : $m(x.ing), cx2, chY-h-6, {align:"center"}); });
+    const conDatos = pm.filter(Boolean), prom = conDatos.length ? r2(conDatos.reduce((s,x)=>s+x.ing,0)/conDatos.length) : 0;
+    pie(`${pieDe} · Promedio mensual: ${$m(prom)}`, "Fuente: balanza (cuentas 400)");
+
+    // 8. Gastos principales
+    lamina(C.paper, `Gastos · ${D.per}`, "En qué se fue el dinero");
+    const kG = D.modo==="acum" ? "acum" : "mes", gs = D.listaGr.map(g=>({n:g.n, v:g[kG]})).filter(g=>g.v>0.5).sort((a,b)=>b.v-a.v), totG = r2(gs.reduce((s,g)=>s+g.v,0)), gw = 560; let gy = 150;
+    gs.slice(0,7).forEach((g,i)=>{ font(13); color(C.ink); txt(g.n, X, gy); font(13, true); color(C.navy); txt(`${$m(g.v)} · ${pct(g.v, totG)}`, X+gw, gy, {align:"right"}); barraH(X, gy+8, gw, g.v/(gs[0].v||1), i===0 ? C.vino : C.navy); gy += 40; });
+    caja(X+gw+40, 140, AN-gw-40, 260, C.navy, null, 12); font(13); color(C.pale); txt("Total de gastos", X+gw+60, 172); font(32, true); color(C.cream); txt($m(totG), X+gw+60, 222);
+    if(gs[0]){ font(12); color(C.pale); txt(doc.splitTextToSize(`${gs[0].n} se lleva ${pct(gs[0].v, totG)} de lo gastado.`, AN-gw-80), X+gw+60, 256); }
+    pie(pieDe, "Fuente: balanza (cuentas 500 a 799)");
+
+    // 9. Cómo va el año
+    lamina(C.mist, `El año · enero a ${MESES[m-1].toLowerCase()} ${y}`, "Cómo va el año y a dónde llegaría a este ritmo");
+    const RAi = r2(D.RA.ingOp + D.RA.otrosIng), RAg = r2(D.RA.costo + D.RA.gastos + D.RA.fin), mxA = Math.max(RAi, RAg, 1); let ay = 160;
+    [["Ingresos del año", RAi, C.navy], ["Gastos del año", RAg, C.vino], [D.RA.antes<0 ? "Pérdida del año" : "Ganancia del año", D.RA.antes, D.RA.antes<0 ? C.bad : C.good]].forEach(([l, v, col])=>{ font(13, true); color(C.soft); txt(l, X, ay); caja(X, ay+8, 400*Math.min(1, Math.abs(v)/mxA)+4, 26, col, null, 5); font(22, true); color(C.navy); txt($m(v), X, ay+62); ay += 92; });
+    const px = X+460, pw = AN-460; caja(px, 150, pw, 260, D.proyeccion<0 ? C.badF : C.goodF, D.proyeccion<0 ? C.bad : C.good, 12);
+    font(13, true); color(D.proyeccion<0 ? C.bad : C.good); txt(m<12 ? "Si sigue igual, al cierre del año" : "Resultado del año", px+22, 182); font(40, true); txt($m(D.proyeccion), px+22, 236);
+    font(12); color(C.ink); txt(doc.splitTextToSize(m<12 ? `Es el resultado acumulado entre ${m} ${m===1?"mes":"meses"}, por 12. Es una estimación, no un cálculo fiscal.` : "Con la balanza de diciembre.", pw-44), px+22, 270);
+    pie(pieDe, "Fuente: balanzas del año");
+
+    // 10 y 11. Impuestos
+    if(D.imp && D.imp.filas.length){
+      const meses = Array.from({length:m},(_,i)=>i+1), cN = 190, cT = 80, cWm = (AN - cN - cT) / m, rH = 28;
+      lamina(C.mist, `Impuestos · lo que se generó cada mes`, "Cuánto le tocó pagar a la empresa, mes por mes");
+      let iy = 128; fill(C.navy); doc.rect(X, iy, AN, rH, "F"); font(9.5, true); color(C.cream); txt("Impuesto", X+8, iy+18); meses.forEach((mm,i)=>txt(ABR[mm-1], X+cN+cWm*(i+1)-6, iy+18, {align:"right"})); txt("Año", X+AN-8, iy+18, {align:"right"}); iy += rH;
+      const k$ = v => Math.abs(v) < 0.5 ? "0" : (v<0?"-":"") + Math.round(Math.abs(v)).toLocaleString("es-MX");
+      D.imp.filas.forEach(f=>{ stroke(C.line); doc.line(X, iy+rH, X+AN, iy+rH); font(9.5); color(C.ink); txt(doc.splitTextToSize(f.n, cN-12)[0], X+8, iy+18);
+        meses.forEach((mm,i)=>{ const c = f.meses[mm]; color(c && c.monto < -0.5 ? C.good : C.ink); txt(c ? k$(c.monto) : "—", X+cN+cWm*(i+1)-6, iy+18, {align:"right"}); });
+        fill([228,231,237]); doc.rect(X+AN-cT, iy, cT, rH, "F"); font(9.5, true); color(C.navy); txt(k$(f.total), X+AN-8, iy+18, {align:"right"}); iy += rH; });
+      fill(C.track); doc.rect(X, iy, AN, rH, "F"); font(9.5, true); color(C.ink); txt("Total del mes", X+8, iy+18);
+      meses.forEach((mm,i)=>txt(k$(D.imp.filas.reduce((s,f)=>s+((f.meses[mm]||{}).monto||0),0)), X+cN+cWm*(i+1)-6, iy+18, {align:"right"})); txt(k$(D.imp.filas.reduce((s,f)=>s+f.total,0)), X+AN-8, iy+18, {align:"right"});
+      pie(`${pieDe} · Negativo (en verde) = saldo a favor`, "Fuente: módulo de Impuestos de la app");
+
+      lamina(C.paper, "Impuestos · cómo vamos", "Qué ya se presentó, qué falta y cuánto se debe");
+      const cP = 90, cWs = (AN - cN - 2*cP) / m; iy = 128; fill(C.navy); doc.rect(X, iy, AN, rH, "F"); font(9.5, true); color(C.cream); txt("Impuesto", X+8, iy+18);
+      meses.forEach((mm,i)=>txt(ABR[mm-1], X+cN+cWs*i+cWs/2, iy+18, {align:"center"})); txt("Pagado", X+AN-cP-8, iy+18, {align:"right"}); txt("Por pagar", X+AN-8, iy+18, {align:"right"}); iy += rH;
+      const DOT = {g: C.good, w: [217,164,65], b: C.bad, n: [201,206,216]};
+      D.imp.filas.forEach(f=>{ stroke(C.line); doc.line(X, iy+rH, X+AN, iy+rH); font(9.5); color(C.ink); txt(doc.splitTextToSize(f.n, cN-12)[0], X+8, iy+18);
+        meses.forEach((mm,i)=>{ const c = f.meses[mm]; fill(DOT[c ? c.st : "n"]); doc.circle(X+cN+cWs*i+cWs/2, iy+14, 6, "F"); });
+        color(C.ink); txt($m(f.pagado||0), X+AN-cP-8, iy+18, {align:"right"}); font(9.5, true); color(f.porPagar ? C.bad : C.ink); txt($m(f.porPagar||0), X+AN-8, iy+18, {align:"right"}); iy += rH; });
+      fill(C.track); doc.rect(X, iy, AN, rH, "F"); font(9.5, true); color(C.ink); txt("Total", X+8, iy+18); txt($m(D.imp.filas.reduce((s,f)=>s+(f.pagado||0),0)), X+AN-cP-8, iy+18, {align:"right"}); color(C.bad); txt($m(D.imp.pendiente), X+AN-8, iy+18, {align:"right"});
+      let lx = X; iy += rH + 26; [["g","Presentado y pagado"],["w","Por pagar o aún en plazo"],["b","Vencido sin presentar"],["n","No aplica o sin dato"]].forEach(([k2,l])=>{ fill(DOT[k2]); doc.circle(lx+6, iy-4, 6, "F"); font(10); color(C.soft); txt(l, lx+18, iy); lx += doc.getTextWidth(l) + 44; });
+      const mayorP = [...D.imp.filas].sort((a,b)=>(b.porPagar||0)-(a.porPagar||0))[0];
+      pie(mayorP && mayorP.porPagar ? `${pieDe} · Lo que más pesa: ${mayorP.n} (${$m(mayorP.porPagar)})` : pieDe, "Fuente: módulo de Impuestos (incluye recargos estimados)");
+    }
+
+    // 12. Dinero
+    lamina(C.paper, `Dinero · al cierre de ${MESES[m-1].toLowerCase()}`, "Con cuánto cuenta la empresa y para cuánto le alcanza");
+    const mcW = (AN - 64) / 3; [["Efectivo en bancos", D.efectivo, D.dias!=null ? `Alcanza para ${D.dias} ${D.dias===1?"día":"días"} de gastos` : "", "cash"], ["Por pagar pronto", D.porPagarPronto, "Proveedores, acreedores e impuestos pendientes", "warn"], ["Gasto promedio al mes", D.gastoMensual, `Promedio de enero a ${MESES[m-1].toLowerCase()}`, ""]].forEach(([l, v, t, tipo], i)=>{
+      const x = X + i*(mcW+32); caja(x, 150, mcW, 200, tipo==="cash" ? C.navy : tipo==="warn" ? C.warnF : C.white, tipo==="cash" ? C.navy : tipo==="warn" ? C.warn : C.line, 12);
+      font(13, true); color(tipo==="cash" ? C.pale : C.soft); txt(l, x+20, 182); font(30, true); color(tipo==="cash" ? C.cream : tipo==="warn" ? C.warn : C.navy); txt($m(v), x+20, 230); font(11); color(tipo==="cash" ? C.pale : C.soft); txt(doc.splitTextToSize(t, mcW-40), x+20, 262); });
+    pie(pieDe, "Fuente: balanza (bancos, proveedores, acreedores) e Impuestos");
+
+    // 13. Qué vigilar
+    const P = [];
+    if(D.resultado < -0.5) P.push(["bad", `${signoRes} de ${$m(Math.abs(D.resultado))}`, D.ingresos ? `Los gastos fueron ${(D.gastos/D.ingresos).toFixed(1)} veces los ingresos.` : "No hubo ingresos en el periodo."]);
+    if(D.dias!=null && D.dias < 30) P.push(["bad", `El efectivo alcanza para ${D.dias} ${D.dias===1?"día":"días"}`, `Hay ${$m(D.efectivo)} en bancos y el gasto promedio es de ${$m(D.gastoMensual)} al mes.`]);
+    const pendI = D.impPend; if(pendI > 0.5) P.push(["warn", `Impuestos por pagar: ${$m(pendI)}`, "Entre más tiempo pase, más recargos y actualización."]);
+    if(D.debenSocios - D.debemosSocios > 0.5) P.push(["warn", `Los socios deben ${$m(r2(D.debenSocios - D.debemosSocios))}`, "Conviene definir si se cobra, se capitaliza o se documenta como préstamo."]);
+    const gTop = gs[0]; if(gTop && totG && gTop.v/totG > 0.5) P.push(["warn", `${gTop.n}: ${pct(gTop.v, totG)} del gasto`, "Es el rubro que más mueve el resultado."]);
+    if(Math.abs(D.B.dif) > 1) P.push(["bad", "El balance no cuadra", `Diferencia de ${$m(D.B.dif)}: revisar que la balanza esté completa.`]);
+    if(D.resultado > 0.5) P.push(["good", `${signoRes} de ${$m(D.resultado)}`, "El periodo cerró con números positivos."]);
+    if(!P.length) P.push(["good", "Sin focos rojos", "Los números del periodo no muestran alertas."]);
+    lamina(C.navy, "Para la junta", "Qué vigilar", true);
+    const TAG = {bad: [[241,201,210],[110,20,40],"Urgente"], warn: [[241,221,178],[90,59,8],"Atención"], good: [[200,227,213],[27,77,54],"Bien"]}, pw2 = (AN-32)/2;
+    P.slice(0,4).forEach(([t, h, d], i)=>{ const x = X + (i%2)*(pw2+32), yy = 130 + Math.floor(i/2)*170; stroke([58,74,107]); fill([30,44,74]); doc.roundedRect(x, yy, pw2, 150, 12, 12, "FD");
+      const [bg, fg, lab] = TAG[t]; font(10, true); const tw = doc.getTextWidth(lab)+24; fill(bg); doc.roundedRect(x+20, yy+18, tw, 22, 11, 11, "F"); color(fg); txt(lab, x+32, yy+33);
+      font(17, true); color(C.cream); txt(doc.splitTextToSize(h, pw2-40)[0], x+20, yy+72); font(12); color(C.pale); txt(doc.splitTextToSize(d, pw2-40).slice(0,3), x+20, yy+98); });
+    pie(pieDe, "Puntos calculados por la app", true);
+
+    // 14. De dónde sale cada número
+    lamina(C.paper, "Anexo", "De dónde sale cada número");
+    const FU = [["Ingresos, gastos y resultado", "Balanza de comprobación de CONTPAQi, cuentas 400 a 799"], ["Estado de resultados en fácil", "Subcuentas de gastos agrupadas por concepto"], ["Balance en fácil", "Saldos finales de activo (100), pasivo (200) y capital (300)"], ["Socios", "Deudores diversos (socios y accionistas), acreedores y capital"], ["Cuentas por cobrar y por pagar", "Clientes, deudores, proveedores y acreedores, sin impuestos"], ["Impuestos", "Módulo de Impuestos de la app: cálculos, acuses y pagos"], ["Efectivo y días que alcanza", "Bancos entre el gasto promedio mensual del año"], ["Proyección del año", "Resultado acumulado entre los meses transcurridos, por 12"]];
+    let fy = 128; fill(C.navy); doc.rect(X, fy, AN, 28, "F"); font(11, true); color(C.cream); txt("Lámina", X+10, fy+18); txt("Fuente", X+300, fy+18); fy += 28;
+    FU.forEach(([a, b])=>{ stroke(C.line); doc.line(X, fy+28, X+AN, fy+28); font(11); color(C.ink); txt(a, X+10, fy+18); color(C.soft); txt(b, X+300, fy+18); fy += 28; });
+    pie(`${pieDe} · Elaborado el ${now.toLocaleDateString("es-MX",{day:"numeric",month:"long",year:"numeric"})}`, empresaNombre);
+
+    // número de lámina
+    const tot = doc.getNumberOfPages(); for(let i=2;i<=tot;i++){ doc.setPage(i); font(10); color([150,156,168]); txt(`${i} / ${tot}`, W/2, H-30, {align:"center"}); }
+    await guardarArchivo(`Presentacion ${corto} ${D.modo==="acum" ? `Ene-${ABR[m-1]}` : ABR[m-1]} ${y}.pdf`, doc.output("blob"));
+  }
   async function exportEstados(fmt){
     if(!efMes){ toast("Sube tus balanzas primero."); return; }
     const E = estadosDe(year, efMes), F = flujoDe(year, efMes, efModo), kR = efModo==="acum"?"acum":"mes", R = E.R(kR), B = E.B, per = efModo==="acum" ? `Enero a ${MESES[efMes-1]} ${year}` : `${MESES[efMes-1]} ${year}`;
@@ -10817,23 +11078,39 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       documentos:'<path d="M6 3h9l4 4v14H6zM14 3v5h5"/>', resumen:'<path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/>', accesos:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
       noticias:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h6M8 13h6M8 17h4"/>', finanzas:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>', leyes:'<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2zM4 17a2 2 0 0 1 2-2h12M9 7h6"/>', prestaciones:'<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/><circle cx="16" cy="16" r="2"/>', calendario:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>', nominas:'<path d="M16 19v-1a4 4 0 0 0-8 0v1M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 21h16"/>', ventas:'<path d="M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0"/>', presupuesto:'<path d="M12 3v18M17 7H9.5a2.5 2.5 0 0 0 0 5h5a2.5 2.5 0 0 1 0 5H6"/>', estados:'<path d="M4 4h16v16H4zM4 9h16M9 9v11"/>'
     };
-    const GRUPOS = [["Cierre", ["tablero","calendario","notas","expediente"]], ["Operación", ["facturas","bancos","ventas","nominas","prestaciones","directorio"]], ["Impuestos", ["impuestos"]],
-      ["Contabilidad", ["conta","balanza","estados","finanzas","activos"]], ["Gestión", ["presupuesto","resumen","dashboard"]], ["Archivo", ["documentos","leyes","noticias","accesos"]]];
+    const GRUPOS = [["Inicio", ["tablero","calendario","notas","expediente"]], ["Facturas y SAT", ["facturas","ventas"]], ["Bancos y nómina", ["bancos","nominas","prestaciones"]],
+      ["Contabilidad", ["conta","balanza","activos","estados"]], ["Impuestos", ["impuestos"]], ["Dueños", ["dashboard","finanzas","resumen","presupuesto"]], ["Consulta", ["leyes","noticias","documentos","directorio","accesos"]]];
+    const NOMBRE = {tablero:"Cierre del mes", facturas:"Facturas y cuentas", conta:"Pólizas y catálogo", prestaciones:"Calculadora y prestaciones", dashboard:"Tablero de dueños", finanzas:"Indicadores", resumen:"Resumen anual", expediente:"Expediente del mes", impuestos:"Declaraciones y pagos"};
     const vistas = document.querySelector(".views"); if(!vistas) return;
     const nav = document.createElement("aside"); nav.id = "sideNav"; nav.setAttribute("aria-label", "Secciones");
     nav.innerHTML = `<div class="marca"><i aria-hidden="true">C</i><b>Cierre mensual</b></div>`;
     const usados = new Set();
-    for(const [g, ks] of GRUPOS){
-      const bs = ks.map(k=>vistas.querySelector(`[data-view="${k}"]`)).filter(Boolean); if(!bs.length) continue;
-      const t = document.createElement("div"); t.className = "grupo"; t.textContent = g; nav.appendChild(t);
-      bs.forEach(b=>{ usados.add(b); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${I[b.dataset.view]||'<circle cx="12" cy="12" r="7"/>'}</svg><span>${b.textContent.trim()}</span>`; nav.appendChild(b); });
-    }
+    const grupoDeVista = {}, ultimaDe = {};
+    GRUPOS.forEach(([g, ks], gi)=>{
+      const bs = ks.map(k=>vistas.querySelector(`[data-view="${k}"]`)).filter(Boolean); if(!bs.length) return;
+      const t = document.createElement("button"); t.type = "button"; t.className = "grupo"; t.dataset.grupo = gi; t.setAttribute("aria-expanded", "false");
+      t.innerHTML = `<span>${g}</span><small>${bs.length > 1 ? bs.length : ""}</small>`; nav.appendChild(t);
+      bs.forEach(b=>{ usados.add(b); grupoDeVista[b.dataset.view] = gi; b.classList.add("sub"); b.dataset.g = gi; const nom = NOMBRE[b.dataset.view] || b.textContent.trim(); b.dataset.nombre = nom;
+        b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${I[b.dataset.view]||'<circle cx="12" cy="12" r="7"/>'}</svg><span>${nom}</span>`; nav.appendChild(b); });
+      t.onclick = () => { const v = ultimaDe[gi] || ks.find(k=>vistas.querySelector(`[data-view="${k}"]`)) || ks[0]; const btn = nav.querySelector(`.view[data-view="${v}"]`); if(btn) btn.click(); };
+    });
+    // Solo se abre la sección actual; arriba del contenido salen sus pestañas
+    window.__marcarGrupo = v => {
+      const gi = grupoDeVista[v]; if(gi==null) return; ultimaDe[gi] = v;
+      nav.querySelectorAll("button.grupo").forEach(t=>t.setAttribute("aria-expanded", String(+t.dataset.grupo===gi)));
+      nav.querySelectorAll(".view.sub").forEach(b=>{ b.classList.toggle("oculto", +b.dataset.g!==gi); });
+      let sn = document.getElementById("subnav"); if(!sn){ sn = document.createElement("div"); sn.id = "subnav"; sn.setAttribute("role", "tablist"); sn.setAttribute("aria-label", "Pestañas de la sección"); const top = document.querySelector("header.top"); if(top) top.after(sn); }
+      const hermanos = [...nav.querySelectorAll(`.view.sub[data-g="${gi}"]`)].filter(b=>b.style.display!=="none");
+      sn.innerHTML = hermanos.length > 1 ? hermanos.map(b=>`<button type="button" role="tab" data-subv="${b.dataset.view}" aria-current="${b.dataset.view===v}">${b.dataset.nombre}</button>`).join("") : "";
+    };
+    document.addEventListener("click", e => { const s = e.target.closest("[data-subv]"); if(s){ const btn = nav.querySelector(`.view[data-view="${s.dataset.subv}"]`); if(btn) btn.click(); } });
     const cuentasBtn = vistas.querySelector('[data-view="cuentas"]'); if(cuentasBtn){ usados.add(cuentasBtn); cuentasBtn.style.display = "none"; nav.appendChild(cuentasBtn); }
     [...vistas.querySelectorAll(".view")].filter(b=>!usados.has(b)).forEach(b=>{ b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg><span>${b.textContent.trim()}</span>`; nav.appendChild(b); });
     const pie = document.createElement("div"); pie.className = "pie";
     pie.innerHTML = `<div class="tema-t">Apariencia</div><div class="tema" role="group" aria-label="Apariencia"><button data-tema="light">Claro</button><button data-tema="dark">Oscuro</button><button data-tema="auto">Auto</button></div>`;
     nav.appendChild(pie);
     document.body.insertBefore(nav, document.body.firstChild);
+    try{ window.__marcarGrupo(typeof vista==="string" && vista ? (vista==="cuentas" ? "facturas" : vista) : "tablero"); }catch(_){}
     const tg = document.createElement("button"); tg.id = "navToggle"; tg.type = "button"; tg.setAttribute("aria-label", "Abrir menú de secciones");
     tg.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Secciones</span>`;
     const wrap = document.querySelector(".wrap"); wrap.insertBefore(tg, wrap.firstChild);
