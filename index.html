@@ -442,11 +442,11 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
 <body>
 <div class="wrap">
   <nav class="tabs" id="tabs" role="tablist" aria-label="Empresas"></nav>
-  <div class="views" role="tablist" aria-label="Secciones"><button class="view" data-view="tablero" aria-selected="true">Tablero de cierre</button><button class="view" data-view="facturas" aria-selected="false">Facturas y cuentas</button><button class="view" data-view="cuentas" aria-selected="false">Cuentas</button><button class="view" data-view="bancos" aria-selected="false">Bancos</button><button class="view" data-view="impuestos" aria-selected="false">Impuestos</button><button class="view" data-view="balanza" aria-selected="false">Balanza</button><button class="view" data-view="activos" aria-selected="false">Activo fijo</button><button class="view" data-view="conta" aria-selected="false">Contabilidad</button><button class="view" data-view="directorio" aria-selected="false">Directorio</button><button class="view" data-view="documentos" aria-selected="false">Documentos</button><button class="view" data-view="resumen" aria-selected="false">Resumen</button><button class="view" data-view="presupuesto" aria-selected="false">Presupuesto</button><button class="view" data-view="estados" aria-selected="false">Estados financieros</button><button class="view" data-view="finanzas" aria-selected="false">Finanzas</button><button class="view" data-view="ventas" aria-selected="false">Ventas en plataformas</button><button class="view" data-view="nominas" aria-selected="false">Nóminas</button><button class="view" data-view="calendario" aria-selected="false">Calendario</button><button class="view" data-view="leyes" aria-selected="false">Leyes</button><button class="view" data-view="noticias" aria-selected="false">Noticias fiscales</button><button class="view" data-view="prestaciones" aria-selected="false">Nómina: calculadora y prestaciones</button><button class="view" data-view="accesos" aria-selected="false">Accesos</button><button class="view" data-view="dashboard" aria-selected="false">Dashboard</button><button class="view" data-view="expediente" aria-selected="false">Expediente</button><button class="view" data-view="notas" aria-selected="false">Notas</button></div>
+  <div class="views" role="tablist" aria-label="Secciones"><button class="view" data-view="tablero" aria-selected="true">Tablero de cierre</button><button class="view" data-view="facturas" aria-selected="false">Facturas y cuentas</button><button class="view" data-view="cuentas" aria-selected="false">Cuentas</button><button class="view" data-view="bancos" aria-selected="false">Bancos</button><button class="view" data-view="impuestos" aria-selected="false">Impuestos</button><button class="view" data-view="balanza" aria-selected="false">Balanza</button><button class="view" data-view="auxiliares" aria-selected="false">Auxiliares</button><button class="view" data-view="metadata" aria-selected="false">Metadata y cruces</button><button class="view" data-view="activos" aria-selected="false">Activo fijo</button><button class="view" data-view="conta" aria-selected="false">Contabilidad</button><button class="view" data-view="directorio" aria-selected="false">Directorio</button><button class="view" data-view="documentos" aria-selected="false">Documentos</button><button class="view" data-view="resumen" aria-selected="false">Resumen</button><button class="view" data-view="presupuesto" aria-selected="false">Presupuesto</button><button class="view" data-view="estados" aria-selected="false">Estados financieros</button><button class="view" data-view="finanzas" aria-selected="false">Finanzas</button><button class="view" data-view="ventas" aria-selected="false">Ventas en plataformas</button><button class="view" data-view="nominas" aria-selected="false">Nóminas</button><button class="view" data-view="calendario" aria-selected="false">Calendario</button><button class="view" data-view="leyes" aria-selected="false">Leyes</button><button class="view" data-view="noticias" aria-selected="false">Noticias fiscales</button><button class="view" data-view="prestaciones" aria-selected="false">Nómina: calculadora y prestaciones</button><button class="view" data-view="accesos" aria-selected="false">Accesos</button><button class="view" data-view="dashboard" aria-selected="false">Dashboard</button><button class="view" data-view="expediente" aria-selected="false">Expediente</button><button class="view" data-view="notas" aria-selected="false">Notas</button></div>
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 177 · Nombres empresariales en el menú</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 182 · Aviso de notas de crédito en Impuestos</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button>
         <span class="year-nav">
@@ -597,6 +597,14 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
     <div class="tabs2" aria-label="Tipo de póliza" id="ctabs"></div>
     <div class="months" id="cmonths2"></div>
     <div id="cobody"></div>
+  </section>
+
+  <section id="vMetadata" hidden>
+    <div id="metabody"></div>
+  </section>
+
+  <section id="vAuxiliares" hidden>
+    <div id="auxbody"></div>
   </section>
 
   <section id="vActivos" hidden>
@@ -1341,7 +1349,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   const CICLO = ["", "wip", "done", "na"];
   const NOMBRE_ESTADO = {"":"Pendiente", wip:"Por registrar", done:"Terminado", na:"No aplica"};
   let empresa = null, empresaNombre = "", empresas = [];
-  let vista = ["#facturas","#cuentas","#bancos","#impuestos","#balanza","#dashboard","#expediente","#notas","#activos","#conta","#directorio","#documentos","#resumen","#accesos","#presupuesto","#estados","#ventas","#nominas","#calendario","#prestaciones","#leyes","#finanzas","#noticias"].includes(location.hash) ? location.hash.slice(1) : "tablero";
+  let vista = ["#metadata","#auxiliares","#facturas","#cuentas","#bancos","#impuestos","#balanza","#dashboard","#expediente","#notas","#activos","#conta","#directorio","#documentos","#resumen","#accesos","#presupuesto","#estados","#ventas","#nominas","#calendario","#prestaciones","#leyes","#finanzas","#noticias"].includes(location.hash) ? location.hash.slice(1) : "tablero";
   let polizas = {}, unsubPol = null, proveedores = {}, unsubProv = null, nominas = [], declaraciones = [], impConfig = {}, iMes = null, unsubNom = null, unsubDecl = null, unsubCfg = null, assets = null;
   let cuentasB = [], cuentaSel = null, concs = [], bMes = null, selB = null, selA = null, selBs = new Set(), selAs = new Set(), unsubBk = null, unsubConc = null, bkLoaded = false;
   let abonos = [], complementos = [], unsubAb = null, unsubComp = null, ctSel = "emitida", filSel = "pend", rMes = null, abiertos = new Set(), abLoaded = false;
@@ -1384,6 +1392,8 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     if(vista==="bancos"){ renderBancos(); return; }
     if(vista==="impuestos"){ renderImpuestos(); return; }
     if(vista==="balanza"){ renderBalanza(); return; }
+    if(vista==="auxiliares"){ renderAuxiliares(); return; }
+    if(vista==="metadata"){ renderMetadata(); return; }
     if(vista==="dashboard"){ renderDashboard(); return; }
     if(vista==="expediente"){ renderExpediente(); return; }
     if(vista==="notas"){ renderNotas(); return; }
@@ -1546,6 +1556,8 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     subscribeBancos();
     subscribeImpuestos();
     subscribeBalanzas();
+    try{ subscribeAux(); }catch(_){}
+    try{ subscribeMeta(); }catch(_){}
     subscribeExpedientes();
     subscribePolizasCQ();
     subscribeObs();
@@ -1862,15 +1874,15 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     }, () => { facLoaded = true; if(vista==="facturas") $("fsum").textContent = "No se pudieron cargar las facturas. Recarga la página."; });
   }
 
-  function rerenderDatos(){ if(vista==="facturas") renderFacturas(); else if(vista==="cuentas") renderCuentas(); else if(vista==="bancos") renderBancos(); else if(vista==="impuestos") renderImpuestos(); else if(vista==="balanza") renderBalanza(); else if(vista==="dashboard") renderDashboard(); else if(vista==="expediente") renderExpediente(); else if(vista==="notas") renderNotas(); else if(vista==="activos") renderActivos(); else if(vista==="conta") renderConta(); else if(vista==="directorio") renderDirectorio(); else if(vista==="documentos") renderDocumentos(); else if(vista==="resumen") renderResumenAnual(); else if(vista==="accesos") renderAccesos(); else if(vista==="presupuesto") renderPresupuesto(); else if(vista==="estados") renderEstados(); else if(vista==="ventas") renderVentasPlat(); else if(vista==="nominas") renderNominas(); else if(vista==="calendario") renderCalendario(); else if(vista==="prestaciones") renderPrestaciones(); else if(vista==="leyes") renderLeyes(); else if(vista==="finanzas") renderFinanzas(); else if(vista==="noticias") renderNoticias(); else if(vista==="tablero" && typeof programarAutoRevision==="function") programarAutoRevision(); }
+  function rerenderDatos(){ if(vista==="facturas") renderFacturas(); else if(vista==="cuentas") renderCuentas(); else if(vista==="bancos") renderBancos(); else if(vista==="impuestos") renderImpuestos(); else if(vista==="balanza") renderBalanza(); else if(vista==="auxiliares") renderAuxiliares(); else if(vista==="metadata") renderMetadata(); else if(vista==="dashboard") renderDashboard(); else if(vista==="expediente") renderExpediente(); else if(vista==="notas") renderNotas(); else if(vista==="activos") renderActivos(); else if(vista==="conta") renderConta(); else if(vista==="directorio") renderDirectorio(); else if(vista==="documentos") renderDocumentos(); else if(vista==="resumen") renderResumenAnual(); else if(vista==="accesos") renderAccesos(); else if(vista==="presupuesto") renderPresupuesto(); else if(vista==="estados") renderEstados(); else if(vista==="ventas") renderVentasPlat(); else if(vista==="nominas") renderNominas(); else if(vista==="calendario") renderCalendario(); else if(vista==="prestaciones") renderPrestaciones(); else if(vista==="leyes") renderLeyes(); else if(vista==="finanzas") renderFinanzas(); else if(vista==="noticias") renderNoticias(); else if(vista==="tablero" && typeof programarAutoRevision==="function") programarAutoRevision(); }
   function setVista(v){
     vista = v;
     document.querySelectorAll(".view").forEach(b => b.setAttribute("aria-selected", b.dataset.view===v));
-    $("vTablero").hidden = v!=="tablero"; $("vFacturas").hidden = v!=="facturas"; $("vCuentas").hidden = v!=="cuentas"; $("vBancos").hidden = v!=="bancos"; $("vImpuestos").hidden = v!=="impuestos"; $("vBalanza").hidden = v!=="balanza"; $("vDashboard").hidden = v!=="dashboard"; $("vExpediente").hidden = v!=="expediente"; $("vNotas").hidden = v!=="notas"; $("vActivos").hidden = v!=="activos"; $("vConta").hidden = v!=="conta"; $("vDirectorio").hidden = v!=="directorio"; $("vDocumentos").hidden = v!=="documentos"; $("vResumen").hidden = v!=="resumen"; $("vAccesos").hidden = v!=="accesos"; $("vPresupuesto").hidden = v!=="presupuesto"; $("vEstados").hidden = v!=="estados"; $("vVentas").hidden = v!=="ventas"; $("vNominas").hidden = v!=="nominas"; $("vCalendario").hidden = v!=="calendario"; $("vPrestaciones").hidden = v!=="prestaciones"; $("vLeyes").hidden = v!=="leyes"; $("vFinanzas").hidden = v!=="finanzas"; $("vNoticias").hidden = v!=="noticias";
-    $("viewTitle").textContent = {facturas:"Facturas y cuentas", cuentas:"Cuentas", bancos:"Bancos", impuestos:"Impuestos", balanza:"Balanza", dashboard:"Dashboard", expediente:"Expediente", notas:"Notas", activos:"Activo fijo", conta:"Contabilidad", directorio:"Directorio", documentos:"Documentos", resumen:"Resumen", accesos:"Accesos", presupuesto:"Presupuesto", estados:"Estados financieros", ventas:"Ventas en plataformas", nominas:"Nóminas", calendario:"Calendario", prestaciones:"Nómina: calculadora y prestaciones", leyes:"Leyes", finanzas:"Finanzas", noticias:"Noticias fiscales"}[v] || "Cierre";
+    $("vTablero").hidden = v!=="tablero"; $("vAuxiliares").hidden = v!=="auxiliares"; $("vMetadata").hidden = v!=="metadata"; $("vFacturas").hidden = v!=="facturas"; $("vCuentas").hidden = v!=="cuentas"; $("vBancos").hidden = v!=="bancos"; $("vImpuestos").hidden = v!=="impuestos"; $("vBalanza").hidden = v!=="balanza"; $("vDashboard").hidden = v!=="dashboard"; $("vExpediente").hidden = v!=="expediente"; $("vNotas").hidden = v!=="notas"; $("vActivos").hidden = v!=="activos"; $("vConta").hidden = v!=="conta"; $("vDirectorio").hidden = v!=="directorio"; $("vDocumentos").hidden = v!=="documentos"; $("vResumen").hidden = v!=="resumen"; $("vAccesos").hidden = v!=="accesos"; $("vPresupuesto").hidden = v!=="presupuesto"; $("vEstados").hidden = v!=="estados"; $("vVentas").hidden = v!=="ventas"; $("vNominas").hidden = v!=="nominas"; $("vCalendario").hidden = v!=="calendario"; $("vPrestaciones").hidden = v!=="prestaciones"; $("vLeyes").hidden = v!=="leyes"; $("vFinanzas").hidden = v!=="finanzas"; $("vNoticias").hidden = v!=="noticias";
+    $("viewTitle").textContent = {auxiliares:"Auxiliares", metadata:"Metadata y cruces", facturas:"Facturas y cuentas", cuentas:"Cuentas", bancos:"Bancos", impuestos:"Impuestos", balanza:"Balanza", dashboard:"Dashboard", expediente:"Expediente", notas:"Notas", activos:"Activo fijo", conta:"Contabilidad", directorio:"Directorio", documentos:"Documentos", resumen:"Resumen", accesos:"Accesos", presupuesto:"Presupuesto", estados:"Estados financieros", ventas:"Ventas en plataformas", nominas:"Nóminas", calendario:"Calendario", prestaciones:"Nómina: calculadora y prestaciones", leyes:"Leyes", finanzas:"Finanzas", noticias:"Noticias fiscales"}[v] || "Cierre";
     $("editBtn").hidden = v!=="tablero" || !canWrite; $("addBtn").hidden = v!=="tablero" || !canWrite;
-    $("importBtn").hidden = v==="tablero" || v==="dashboard" || v==="expediente" || v==="notas" || v==="activos" || v==="directorio" || v==="documentos" || v==="resumen" || v==="accesos" || v==="presupuesto" || v==="estados" || v==="ventas" || v==="nominas" || v==="calendario" || v==="prestaciones" || v==="leyes" || v==="finanzas" || v==="noticias" || !canWrite;
-    const sinPdf = ["expediente","notas","conta","directorio","documentos","accesos","presupuesto","ventas","calendario","prestaciones","leyes","finanzas","noticias"].includes(v), sinXls = ["expediente","notas","documentos","accesos","calendario","prestaciones","leyes","finanzas","noticias"].includes(v);
+    $("importBtn").hidden = v==="tablero" || v==="auxiliares" || v==="metadata" || v==="dashboard" || v==="expediente" || v==="notas" || v==="activos" || v==="directorio" || v==="documentos" || v==="resumen" || v==="accesos" || v==="presupuesto" || v==="estados" || v==="ventas" || v==="nominas" || v==="calendario" || v==="prestaciones" || v==="leyes" || v==="finanzas" || v==="noticias" || !canWrite;
+    const sinPdf = ["metadata","auxiliares","expediente","notas","conta","directorio","documentos","accesos","presupuesto","ventas","calendario","prestaciones","leyes","finanzas","noticias"].includes(v), sinXls = ["metadata","auxiliares","expediente","notas","documentos","accesos","calendario","prestaciones","leyes","finanzas","noticias"].includes(v);
     $("pdfBtn").style.display = $("verPdfBtn").style.display = sinPdf ? "none" : "";
     $("xlsxBtn").style.display = $("verXlsBtn").style.display = sinXls ? "none" : "";
     $("importBtn").textContent = v==="bancos" ? "Subir estado de cuenta o auxiliar" : v==="impuestos" ? "Subir acuses, líneas o nóminas" : v==="balanza" ? "Subir balanza o pólizas de CONTPAQi" : v==="conta" ? "Subir catálogo o pólizas (.txt o Excel)" : "Subir reporte de AdminXML";
@@ -2272,7 +2284,15 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
           const uuid = String(row["UUID"]||"").trim().toUpperCase();
           if(!/^[0-9A-F-]{36}$/.test(uuid)){ ignoradas++; continue; }
           const tcRow = String(row["TipoComprobante"]||"").trim().toUpperCase();
-          if(/^E/.test(tcRow)){ egresosRep++; continue; } if(/^[PNT]/.test(tcRow)) continue;
+          if(/^E/.test(tcRow)){ // Nota de crédito: se guarda aparte, ligada a sus facturas relacionadas
+            const fe = parseFecha(row["Fecha Emision"] || row["FechaEmisionXML"] || row["Fecha Emisión"]), rel = String(row["CfdiRelacionados"]||row["CFDI Relacionados"]||row["UUID Relacionado"]||"").toUpperCase().match(/[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}/g) || [];
+            const nc = {tipo, uuid, fecha: fe, anio: +fe.slice(0,4)||null, mes: +fe.slice(5,7)||null, folio: String(row["Folio"]||"").trim(),
+              nombre: String(row[tipo==="emitida"?"Nombre Receptor":"Nombre Emisor"]||"").trim(), rfc: String(row[tipo==="emitida"?"RFC Receptor":"RFC Emisor"]||"").trim().toUpperCase(),
+              total: r2(+row["Total"]||0), subtotal: r2(+row["SubTotal"]||0), iva: r2((+row["IVA 16 Importe"]||0) + (+row["IVA 8 Importe"]||0)) || r2(+row["Total Trasladados"]||0), ivaRet: r2(+row["IVA Retenido"]||0), isrRet: r2(+row["ISR Retenido"]||0),
+              estadoSAT: String(row["Estado SAT"]||"").trim(), conceptos: String(row["Conceptos"]||"").replace(/\s+/g," ").trim().slice(0,160), relacionados: rel, subido: hoyISO};
+            try{ await conReintento(()=>db.doc(`empresas/${empresa}/notasCredito/${uuid}`).set(nc)); egresosRep++; }catch(err){ handleWriteError(err); }
+            continue; }
+          if(/^[PNT]/.test(tcRow)) continue;
           const fecha = parseFecha(row["Fecha Emision"] || row["FechaEmisionXML"] || row["Fecha Emisión"]);
           docs.push({tipo, uuid, fecha, anio: +fecha.slice(0,4)||null, mes: +fecha.slice(5,7)||null,
             folio: String(row["Folio"]||"").trim(),
@@ -2286,7 +2306,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
             isrRet: r2(+row["ISR Retenido"]||0), ivaRet: r2(+row["IVA Retenido"]||0), impLoc: r2(+row["ImpLoc Total Retenidos"]||0),
             regimen: String(row[tipo==="emitida"?"RegimenFiscalReceptor":"RegimenFiscal"]||"").slice(0,3), uso: String(row["UsoCFDI"]||"").slice(0,3), formaPago: String(row["FormaDePago"]||"").slice(0,2)});
         }
-        if(egresosRep) setTimeout(()=>toast(`${file.name}: ${egresosRep} notas de crédito (egresos) todavía no se toman en cuenta.`), 3800);
+        if(egresosRep) setTimeout(()=>toast(`${file.name}: ${egresosRep} ${egresosRep===1?"nota de crédito guardada":"notas de crédito guardadas"}. Las ves en Metadata y cruces.`), 3800);
       }
       if(xmlFiles.length){ const rx = await leerXmlsCfdi(xmlFiles); docs.push(...rx.docs); comps.push(...rx.comps); noms.push(...rx.noms); if(rx.aviso) setTimeout(()=>toast(rx.aviso), 3500); }
       let i = 0; const totalW = docs.length + comps.length;
@@ -3922,6 +3942,10 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   document.addEventListener("input", e => { if(e.target.id==="cxBase" && /iva/.test($("cxTipo").value) && $("cxTipo").value!=="retIva"){ $("cxMonto").value = r2(+e.target.value*0.16) || ""; } });
   document.addEventListener("click", async e => {
     if(vista!=="impuestos") return; const mk = mesKey(year, iMes);
+    const nr = e.target.closest("[data-ncresta]"); if(nr){ const ya = new Set(((ajustesImp[mk]||{}).extras||[]).map(x=>x.ncUuid).filter(Boolean));
+      const lista = notasCredito.filter(n=>+n.anio===year && +n.mes===iMes && !/cancel/i.test(n.estadoSAT||"") && +n.iva && !ya.has(n.uuid) && (nr.dataset.ncresta==="__todas" || n.uuid===nr.dataset.ncresta));
+      await guardarAjuste(mk, a=>{ a.extras = [...(a.extras||[]), ...lista.map(n=>({id: "nc-"+n.uuid.slice(0,8)+"-"+Date.now(), tipo: n.tipo==="emitida" ? "ivaTras" : "ivaAcr", concepto: `Nota de crédito ${n.tipo==="emitida"?"emitida a":"de"} ${n.nombre}`, base: -r2((+n.subtotal||0) || (+n.iva/0.16)), monto: -r2(+n.iva), ncUuid: n.uuid}))]; });
+      toast(lista.length===1 ? "Nota de crédito restada del IVA. Puedes quitarla en los ajustes del cálculo." : `${lista.length} notas de crédito restadas del IVA.`); return; }
     const qx = e.target.closest("[data-calcx]"); if(qx){ if(!await confirmar("¿Quitar esta factura del cálculo de este mes? Puedes regresarla después.")) return; await guardarAjuste(mk, a=>{ a.excluir = [...new Set([...(a.excluir||[]), qx.dataset.calcx])]; }); return; }
     const qi = e.target.closest("[data-calcin]"); if(qi){ await guardarAjuste(mk, a=>{ a.excluir = (a.excluir||[]).filter(u=>u!==qi.dataset.calcin); }); return; }
     const qd = e.target.closest("[data-calcdel]"); if(qd){ await guardarAjuste(mk, a=>{ a.extras = (a.extras||[]).filter(x=>x.id!==qd.dataset.calcdel); }); return; }
@@ -4318,7 +4342,14 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       if(m%3===0){ filasIng += `<tr style="background:var(--group)"><td><strong>Trimestre ${m/3}</strong></td><td class="num"><strong>${f(trim)}</strong></td><td></td><td></td></tr>`; trim = 0; }
     }
     const tablaIng = `<div class="bpanel"><h3>Ingresos nominales ${year}<small>Facturas emitidas vigentes, por mes, acumulado y por trimestre, comparadas con la cuenta 401 de tu balanza.</small></h3><div class="sheet" style="border:none;border-radius:0"><table class="decl"><thead><tr><th>Mes</th><th class="num">Ingresos del mes</th><th class="num">Acumulado</th><th class="num">Balanza (401)</th></tr></thead><tbody>${filasIng}<tr><td><strong>Total del año</strong></td><td class="num"><strong>${f(acum)}</strong></td><td></td><td></td></tr></tbody></table></div></div>`;
-    $("ibody").innerHTML = `${downloads ? `<div class="pairbar" style="margin-bottom:10px;flex-wrap:wrap;gap:8px"><span class="fsub" style="max-width:none">Papeles de trabajo para anexar a tus pólizas:</span><button class="btn sm" data-ptall="1">Elegir cuáles descargar (${MESES[iMes-1].toLowerCase()})</button><button class="btn sm" data-ptmes="1">Cálculo completo del mes (PDF)</button></div>` : ""}<div class="imp-grid">${calc}${ctl}</div>${htmlFuentesCalculo(k)}${htmlComparaCalculo(k)}${notaImp}${pz}<div class="dgrid" style="margin-top:16px">${tablaFav}${tablaIng}</div>${dt}${htmlPendientes()}${htmlCuotasIMSS()}${htmlIMSSEmpleados()}`;
+    // Aviso de notas de crédito del mes: se restan del IVA con un toque (emitidas: trasladado; recibidas: acreditable)
+    let avisoNC = ""; try{ const mkN = mesKey(year, iMes), AJn = ajustesImp[mkN] || {}, ya = new Set((AJn.extras||[]).map(x=>x.ncUuid).filter(Boolean));
+      const ncs = (typeof notasCredito!=="undefined" ? notasCredito : []).filter(n=>+n.anio===year && +n.mes===iMes && !/cancel/i.test(n.estadoSAT||"") && +n.iva);
+      if(ncs.length){ const fm = money.format, pend = ncs.filter(n=>!ya.has(n.uuid));
+        avisoNC = `<div class="bpanel" style="margin-bottom:12px;border-color:${pend.length?"#8A5A12":"var(--line)"}"><h3>${pend.length ? `⚠️ ${pend.length} ${pend.length===1?"nota de crédito":"notas de crédito"} por restar del IVA de ${MESES[iMes-1].toLowerCase()}` : `✓ Notas de crédito de ${MESES[iMes-1].toLowerCase()} restadas del IVA`}<small>Emitidas bajan el IVA trasladado; recibidas bajan el IVA acreditable (LIVA art. 7).</small></h3>
+          <table class="decl"><tbody>${ncs.map(n=>`<tr><td>${n.tipo==="emitida"?"Emitida a":"Recibida de"} ${esc(n.nombre)} · ${esc(String(n.fecha).slice(0,10))}</td><td class="num">IVA ${fm(+n.iva)}</td><td style="text-align:right">${ya.has(n.uuid) ? '<span class="fsub">✓ Restada</span>' : canWrite ? `<button class="btn sm" data-ncresta="${esc(n.uuid)}">Restar del IVA</button>` : ""}</td></tr>`).join("")}</tbody></table>
+          ${pend.length > 1 && canWrite ? `<div class="pairbar" style="padding:8px 14px"><button class="btn sm primary" data-ncresta="__todas">Restar todas</button></div>` : ""}</div>`; } }catch(_){}
+    $("ibody").innerHTML = avisoNC + `${downloads ? `<div class="pairbar" style="margin-bottom:10px;flex-wrap:wrap;gap:8px"><span class="fsub" style="max-width:none">Papeles de trabajo para anexar a tus pólizas:</span><button class="btn sm" data-ptall="1">Elegir cuáles descargar (${MESES[iMes-1].toLowerCase()})</button><button class="btn sm" data-ptmes="1">Cálculo completo del mes (PDF)</button></div>` : ""}<div class="imp-grid">${calc}${ctl}</div>${htmlFuentesCalculo(k)}${htmlComparaCalculo(k)}${notaImp}${pz}<div class="dgrid" style="margin-top:16px">${tablaFav}${tablaIng}</div>${dt}${htmlPendientes()}${htmlCuotasIMSS()}${htmlIMSSEmpleados()}`;
   }
 
   $("imonths").addEventListener("click", e => { const b = e.target.closest("[data-imes]"); if(b){ iMes = +b.dataset.imes; renderImpuestos(); } });
@@ -9117,6 +9148,320 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   $("efbody").addEventListener("click", async e => { const b = e.target.closest("[data-efpres]"); if(!b) return; b.disabled = true; try{ await presentacionDuenos(b.dataset.efpres); }catch(err){ console.error(err); toast("No se pudo armar la presentación. Inténtalo de nuevo."); } finally{ b.disabled = false; } });
   $("efbody").addEventListener("input", e => { if(e.target.id==="efBuscar"){ const v = e.target.value, pos = e.target.selectionStart; renderEstados(); const i = $("efBuscar"); if(i){ i.focus(); i.setSelectionRange(pos,pos); } } });
   $("efbody").addEventListener("change", e => { if(e.target.id==="efSoloMay"){ window.__efSoloMay = e.target.checked; renderEstados(); } });
+  // ---------- Metadata del SAT: lo que el SAT tiene contra lo que tiene la app, y contra la contabilidad ----------
+  let metaMeses = {}, unsubMeta = null, metaMes = null, metaVer = "resumen", notasCredito = [], unsubNC = null;
+  function subscribeMeta(){
+    if(unsubMeta) unsubMeta(); if(unsubNC) unsubNC(); metaMeses = {}; notasCredito = [];
+    if(!db || !empresa) return;
+    unsubNC = db.collection(`empresas/${empresa}/notasCredito`).onSnapshot(qs => { notasCredito = qs.docs.map(d=>({id:d.id, ...d.data()})); if(vista==="metadata") renderMetadata(); }, () => {});
+    unsubMeta = db.collection(`empresas/${empresa}/metadata`).onSnapshot(qs => { metaMeses = Object.fromEntries(qs.docs.map(d=>[d.id, d.data()])); if(vista==="metadata") renderMetadata(); }, () => {});
+  }
+  const META_TIPO = {I:"Ingreso", E:"Egreso (nota de crédito)", P:"Pago (complemento)", N:"Nómina", T:"Traslado"};
+  // El .txt de la metadata viene separado por "~": Uuid, RfcEmisor, NombreEmisor, RfcReceptor, NombreReceptor, PacCertifico, FechaEmision, FechaCertificacionSat, Monto, EfectoComprobante, Estatus, FechaCancelacion
+  function parseMetadataTxt(txt){
+    const L = txt.replace(/^﻿/,"").split(/\r?\n/).filter(l=>l.trim()); if(!L.length) return null;
+    const H = L[0].split("~").map(s=>s.trim().toLowerCase()), ix = n => H.indexOf(n.toLowerCase());
+    if(ix("uuid") < 0 || ix("efectocomprobante") < 0) return null;
+    return L.slice(1).map(l=>{ const c = l.split("~"); return {u: String(c[ix("uuid")]||"").trim().toUpperCase(), re: String(c[ix("rfcemisor")]||"").trim().toUpperCase(), ne: String(c[ix("nombreemisor")]||"").trim(),
+      rr: String(c[ix("rfcreceptor")]||"").trim().toUpperCase(), nr: String(c[ix("nombrereceptor")]||"").trim(), fe: String(c[ix("fechaemision")]||"").trim().slice(0,10), m: +String(c[ix("monto")]||"0").replace(/,/g,"") || 0,
+      t: String(c[ix("efectocomprobante")]||"").trim().toUpperCase(), s: String(c[ix("estatus")]||"").trim()==="0" ? 0 : 1, fc: String(c[ix("fechacancelacion")]||"").trim().slice(0,10)}; }).filter(x=>/^[0-9A-F-]{36}$/.test(x.u) && x.fe);
+  }
+  async function subirMetadata(files){
+    const rfc = String(empActual().rfc||"").toUpperCase(); let filas = [];
+    for(const file of files){
+      try{
+        if(/\.zip$/i.test(file.name)){ await loadLibs("zip"); const z = await JSZip.loadAsync(await file.arrayBuffer());
+          for(const n of Object.keys(z.files)){ if(!/\.txt$/i.test(n)) continue; const r = parseMetadataTxt(await z.files[n].async("string")); if(r) filas.push(...r); } }
+        else { const r = parseMetadataTxt(await file.text()); if(r) filas.push(...r); else toast(`${file.name}: no parece metadata del SAT.`); }
+        try{ guardarArchivoGeneral(file, "Metadata del SAT", year, null); }catch(_){}
+      }catch(err){ console.error(err); toast(`No pude leer ${file.name}.`); }
+    }
+    if(!filas.length){ toast("No encontré comprobantes en ese archivo."); return; }
+    // Emitida o recibida según el RFC de la empresa (si no está capturado, el RFC que más se repite)
+    let miRfc = rfc; if(!miRfc){ const cnt = {}; filas.forEach(x=>{ cnt[x.re] = (cnt[x.re]||0)+1; cnt[x.rr] = (cnt[x.rr]||0)+1; }); miRfc = Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0]; }
+    const porMes = {}, cubre = {};
+    // Si la metadata es de otro RFC (por ejemplo, subiste la de HOM con ELABS abierta), no se guarda
+    const deEmpresa = filas.filter(x=>x.re===miRfc || x.rr===miRfc).length;
+    if(!deEmpresa){ const cnt = {}; filas.forEach(x=>{ cnt[x.re] = (cnt[x.re]||0)+1; cnt[x.rr] = (cnt[x.rr]||0)+1; }); const otro = Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0], emp = empresas.find(e=>String(e.rfc||"").toUpperCase()===otro);
+      toast(`Esta metadata es del RFC ${otro}${emp ? ` (${emp.nombre})` : ""}, no de ${empresaNombre} (${miRfc}). Abre esa empresa y súbela ahí.`); return; }
+    for(const x of filas){ const dir = x.re===miRfc ? "E" : x.rr===miRfc ? "R" : null; if(!dir) continue; const mk = x.fe.slice(0,7);
+      const o = porMes[mk] ||= {...(metaMeses[mk] || {}), items: {...((metaMeses[mk]||{}).items || {})}, cubre: {...((metaMeses[mk]||{}).cubre || {})}};
+      o.items[x.u] = [dir, x.t, x.s, x.fe, r2(x.m), dir==="E" ? x.rr : x.re, dir==="E" ? x.nr : x.ne, x.fc || ""]; o.cubre[dir] = hoyISO; cubre[dir] = true; }
+    let n = 0; for(const [mk, o] of Object.entries(porMes)){ o.subido = hoyISO; await conReintento(()=>db.doc(`empresas/${empresa}/metadata/${mk}`).set(o)); metaMeses = {...metaMeses, [mk]: o}; n += Object.keys(o.items).length; }
+    const ms = Object.keys(porMes).sort(); metaMes = +ms[ms.length-1].slice(5,7); if(year !== +ms[ms.length-1].slice(0,4)){ year = +ms[ms.length-1].slice(0,4); subscribeYear(); }
+    toast(`Listo: metadata de ${ms.map(k=>`${ABR[+k.slice(5,7)-1].toLowerCase()} ${k.slice(0,4)}`).join(", ")} (${filas.length} comprobantes, ${cubre.E && cubre.R ? "emitidos y recibidos" : cubre.E ? "emitidos" : "recibidos"}).`);
+    renderMetadata();
+  }
+  // Cruce de un mes (o del año si mes = 0)
+  function cruceMeta(y, mes){
+    const meses = mes ? [mes] : Array.from({length:12},(_,i)=>i+1), mks = meses.map(m=>mesKey(y, m)).filter(k=>metaMeses[k]);
+    const sat = mks.flatMap(k=>Object.entries(metaMeses[k].items||{}).map(([u, a])=>({u, dir:a[0], t:a[1], s:a[2], fe:a[3], m:a[4], rfc:a[5], nombre:a[6], fc:a[7]})));
+    const fac = Object.fromEntries(facturas.map(f=>[String(f.uuid||"").toUpperCase(), f])), comp = {}; complementos.forEach(c=>{ comp[String(c.uuid||"").toUpperCase()] = c; });
+    const nom = Object.fromEntries(nominas.map(n=>[String(n.uuid||"").toUpperCase(), n])), nc = Object.fromEntries(notasCredito.map(n=>[String(n.uuid||"").toUpperCase(), n])), satU = new Set(sat.map(x=>x.u));
+    const enApp = x => x.t==="I" ? fac[x.u] : x.t==="E" ? nc[x.u] : x.t==="P" ? comp[x.u] : x.t==="N" ? nom[x.u] : null, llevaApp = x => "IEPN".includes(x.t);
+    const grupos = {}, faltan = [], canceladas = [], montos = [];
+    for(const x of sat){
+      const k = `${x.dir}${x.t}`, g = grupos[k] ||= {dir:x.dir, t:x.t, vig:0, can:0, montoVig:0, ok:0, faltan:0, dif:0};
+      if(x.s) { g.vig++; g.montoVig = r2(g.montoVig + x.m); } else g.can++;
+      if(!llevaApp(x)) continue; const a = enApp(x);
+      if(!a){ if(x.s){ g.faltan++; faltan.push(x); } continue; }
+      const appVig = !/cancel/i.test(a.estadoSAT||"") && !a.canceladaManual;
+      if(!x.s && appVig){ g.dif++; canceladas.push({x, a}); continue; }
+      if((x.t==="I" || x.t==="E") && x.s && Math.abs((+a.total||0) - x.m) > 1){ g.dif++; montos.push({x, a}); continue; }
+      g.ok++;
+    }
+    // Facturas de la app que el SAT no tiene (solo en meses cuya metadata ya se subió de ese lado)
+    const cubierto = (dir, iso) => { const o = metaMeses[String(iso).slice(0,7)]; return !!(o && o.cubre && o.cubre[dir]); };
+    const sobran = facturas.filter(f=>meses.includes(+String(f.fecha).slice(5,7)) && +String(f.fecha).slice(0,4)===y && !/cancel/i.test(f.estadoSAT||"") && !f.canceladaManual && f.uuid && cubierto(f.tipo==="emitida"?"E":"R", f.fecha) && !satU.has(String(f.uuid).toUpperCase()));
+    sobran.forEach(f=>{ const g = grupos[`${f.tipo==="emitida"?"E":"R"}I`]; if(g) g.dif++; });
+    return {mks, sat, grupos, faltan, canceladas, montos, sobran};
+  }
+  function estadoMesMeta(y, m){
+    const k = mesKey(y, m); if(!metaMeses[k]) return null;
+    const C = cruceMeta(y, m), dif = C.faltan.length + C.canceladas.length + C.montos.length + C.sobran.length; return {dif, n: C.sat.length};
+  }
+  function renderMetadata(){
+    $("yearLabel").textContent = year; const f = money.format;
+    const conMeta = Array.from({length:12},(_,i)=>i+1).filter(m=>metaMeses[mesKey(year, m)]);
+    if(metaMes!==0 && (!metaMes || !conMeta.includes(metaMes))) metaMes = conMeta.length ? conMeta[conMeta.length-1] : null;
+    let h = `<div class="pairbar" style="margin-bottom:12px;flex-wrap:wrap;gap:8px"><label class="btn sm primary" style="cursor:pointer">Subir metadata del SAT (.zip o .txt)<input type="file" id="metaFile" accept=".zip,.txt" multiple hidden></label>
+      <span class="fsub" style="max-width:none">Descárgala en el portal del SAT (Factura electrónica → Consultar facturas → Metadata), emitidas y recibidas, de un mes o de todo el año. Súbela tal cual viene.</span></div>`;
+    h += `<div class="months">${Array.from({length:12},(_,i)=>{ const e = estadoMesMeta(year, i+1), cls = !e ? "" : e.dif ? "pend" : "ok";
+      return `<button class="mchip ${cls}" data-metames="${i+1}" aria-current="${metaMes===i+1}" ${e?"":"disabled"}><b>${ABR[i]}</b><small>${!e ? "—" : e.dif ? `${e.dif} por revisar` : "Cuadra"}</small></button>`; }).join("")}</div>`;
+    if(!conMeta.length){ $("statusLine").textContent = "Sube la metadata del SAT para cruzarla con tus facturas."; $("metabody").innerHTML = h + `<div class="empty">La metadata es la lista oficial del SAT de todos los comprobantes de la empresa: facturas, notas de crédito, complementos de pago y nóminas, vigentes y cancelados. La app la cruza contra tus facturas de AdminXML, tus complementos y tus nóminas, y te dice qué falta, qué sobra y qué está cancelado.</div>`; return; }
+    h += `<div class="seg" style="margin:12px 0"><button data-metaver="resumen" aria-pressed="${metaVer==="resumen"}">${metaMes ? MESES[metaMes-1] : "Todo el año"}</button><button data-metames="0" aria-pressed="${metaMes===0}">Todo el año</button><button data-metaver="anio" aria-pressed="${metaVer==="anio"}">Comprobantes por mes</button></div>`;
+    if(metaVer==="anio"){ $("metabody").innerHTML = h + tablaAnualMeta(); $("statusLine").textContent = `Comprobantes del SAT por mes, ${year}.`; return; }
+    const C = cruceMeta(year, metaMes), per = metaMes ? `${MESES[metaMes-1].toLowerCase()} ${year}` : `${year}`;
+    const orden = ["EI","EE","EP","EN","ET","RI","RE","RP","RT"], nomG = k => `${k[0]==="E"?"Emitidos":"Recibidos"} · ${META_TIPO[k[1]]}`;
+    h += `<div class="sheet"><table class="ft" style="min-width:820px"><thead><tr><th>Comprobantes del SAT · ${esc(per)}</th><th class="num">Vigentes</th><th class="num">Monto vigente</th><th class="num">Cancelados</th><th class="num">Cuadran con la app</th><th class="num">Faltan en la app</th><th class="num">Por revisar</th></tr></thead><tbody>
+      ${orden.filter(k=>C.grupos[k]).map(k=>{ const g = C.grupos[k], lleva = "IEPN".includes(k[1]);
+        return `<tr><td>${esc(nomG(k))}</td><td class="num">${g.vig}</td><td class="num">${f(g.montoVig)}</td><td class="num">${g.can}</td><td class="num">${lleva ? `${g.ok}${!g.faltan && !g.dif ? " ✓" : ""}` : '<span class="fsub">solo se cuentan</span>'}</td><td class="num">${lleva ? (g.faltan ? `<strong style="color:var(--bad,#A3283F)">${g.faltan}</strong>` : "0") : ""}</td><td class="num">${lleva ? (g.dif ? `<strong style="color:#8A5A12">${g.dif}</strong>` : "0") : ""}</td></tr>`; }).join("")}</tbody></table></div>
+      <p class="fsub" style="max-width:none;margin-top:6px">Los traslados solo se cuentan. Las notas de crédito se toman de tus reportes de AdminXML (tipo Egreso). Las nóminas se cruzan por UUID; en la app se acomodan por fecha de pago.</p>`;
+    // Notas de crédito del periodo, con la factura que corrigen
+    const ncPer = notasCredito.filter(n=>+n.anio===year && (!metaMes || +n.mes===metaMes)).sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha)));
+    if(ncPer.length){ const facU = Object.fromEntries(facturas.map(x=>[String(x.uuid||"").toUpperCase(), x])), vig = n => !/cancel/i.test(n.estadoSAT||"");
+      const tot = t => r2(ncPer.filter(n=>n.tipo===t && vig(n)).reduce((s,n)=>s+(+n.iva||0),0));
+      h += `<div class="bpanel" style="margin-top:14px"><h3>Notas de crédito (${ncPer.length})<small>IVA de notas de crédito vigentes: emitidas ${f(tot("emitida"))} (bajan el IVA trasladado), recibidas ${f(tot("recibida"))} (bajan el IVA acreditable). Por ahora la app no las resta sola del cálculo de IVA.</small></h3><div class="sheet"><table class="ft" style="min-width:820px"><thead><tr><th>Fecha</th><th>Tipo</th><th>Cliente o proveedor</th><th class="num">Total</th><th class="num">IVA</th><th>Factura que corrige</th><th>Estatus</th></tr></thead><tbody>
+        ${ncPer.map(n=>{ const rel = (n.relacionados||[]).map(u=>facU[u] ? `${esc(fechaAux(String(facU[u].fecha).slice(0,10)))} · ${f(+facU[u].total||0)}` : `<span class="fsub">${esc(u.slice(0,8))}… (no está en la app)</span>`).join("<br>") || '<span class="fsub">Sin relación</span>';
+          return `<tr><td>${esc(fechaAux(String(n.fecha).slice(0,10)))}</td><td>${n.tipo==="emitida"?"Emitida":"Recibida"}</td><td>${esc(n.nombre)}</td><td class="num">${f(+n.total||0)}</td><td class="num">${f(+n.iva||0)}</td><td>${rel}</td><td>${vig(n) ? "Vigente" : '<span style="color:var(--bad,#A3283F)">Cancelada</span>'}</td></tr>`; }).join("")}</tbody></table></div></div>`; }
+    // Cruce con la contabilidad: lo facturado contra los ingresos de la balanza
+    if(metaMes){ const E = estadosDe(year, metaMes); if(E){ const fact = r2(facturas.filter(x=>x.tipo==="emitida" && +x.anio===year && +x.mes===metaMes && !/cancel/i.test(x.estadoSAT||"") && !x.canceladaManual).reduce((s,x)=>s+(+x.subtotal||0)-(+x.descuento||0),0)), ing = E.R("mes").ingOp, dif = r2(fact - ing);
+      h += `<div class="bpanel" style="margin-top:14px"><h3>Contra la contabilidad<small>Facturado (sin IVA) contra ingresos de la balanza de ${MESES[metaMes-1].toLowerCase()}.</small></h3><table class="decl"><tbody><tr><td>Facturas emitidas de ingreso vigentes, sin IVA</td><td class="num">${f(fact)}</td></tr><tr><td>Ingresos en la balanza (cuentas 400)</td><td class="num">${f(ing)}</td></tr><tr><td><strong>Diferencia</strong></td><td class="num"><strong style="color:${Math.abs(dif)<=1?"var(--good,#2E6B4F)":"var(--bad,#A3283F)"}">${Math.abs(dif)<=1 ? "✓ Cuadra" : f(dif)}</strong></td></tr></tbody></table></div>`; } }
+    const lista = (titulo, sub, filas, extra) => filas.length ? `<div class="bpanel" style="margin-top:14px"><h3>${titulo} (${filas.length})<small>${sub}</small></h3><div class="sheet"><table class="ft" style="min-width:760px"><thead><tr><th>Fecha</th><th>Tipo</th><th>Emisor o receptor</th><th class="num">Monto</th><th>UUID</th>${extra?"<th></th>":""}</tr></thead><tbody>${filas.join("")}</tbody></table></div></div>` : "";
+    const filaX = (x, ext="") => `<tr><td>${esc(fechaAux(x.fe))}</td><td>${x.dir==="E"?"Emitido":"Recibido"} · ${esc(META_TIPO[x.t]||x.t)}</td><td>${esc(x.nombre)} <span class="fsub">${esc(x.rfc)}</span></td><td class="num">${f(x.m)}</td><td class="uuid">${esc(x.u)}</td>${ext}</tr>`;
+    h += lista("Faltan en la app", "El SAT los tiene vigentes y la app no. Descarga sus XML del SAT o súbelos con tu reporte de AdminXML.", C.faltan.map(x=>filaX(x)));
+    h += lista("Cancelados en el SAT, vigentes en la app", "Márcalos como cancelados para que no cuenten en impuestos ni en cuentas por cobrar o pagar.", C.canceladas.map(({x, a})=>filaX(x, `<td>${canWrite && x.t==="I" ? `<button class="btn sm" data-metacan="${esc(a.id)}" data-metafc="${esc(x.fc)}">Marcar cancelada</button>` : `<span class="fsub">Cancelado el ${esc(fechaAux(x.fc||x.fe))}</span>`}</td>`)), true);
+    h += lista("Monto distinto", "El total del SAT no es igual al de la app.", C.montos.map(({x, a})=>filaX(x, `<td class="fsub">App: ${f(+a.total||0)}</td>`)), true);
+    if(C.sobran.length) h += `<div class="bpanel" style="margin-top:14px"><h3>En la app, pero no en el SAT (${C.sobran.length})<small>Revisa si el UUID está bien o si son de otro RFC.</small></h3><div class="sheet"><table class="ft" style="min-width:640px"><thead><tr><th>Fecha</th><th>Tipo</th><th>Nombre</th><th class="num">Total</th><th>UUID</th></tr></thead><tbody>${C.sobran.map(x=>`<tr><td>${esc(fechaAux(String(x.fecha).slice(0,10)))}</td><td>${x.tipo==="emitida"?"Emitida":"Recibida"}</td><td>${esc(x.nombre||"")}</td><td class="num">${f(+x.total||0)}</td><td class="uuid">${esc(x.uuid)}</td></tr>`).join("")}</tbody></table></div></div>`;
+    const pend = C.faltan.length + C.canceladas.length + C.montos.length + C.sobran.length;
+    if(C.faltan.length) h += `<div class="pairbar" style="margin-top:10px"><button class="btn sm" id="metaFaltXls">Descargar lista de faltantes (Excel)</button></div>`;
+    if(!pend) h += `<div class="empty" style="margin-top:14px">✓ Todo lo que tiene el SAT ${metaMes ? `en ${MESES[metaMes-1].toLowerCase()}` : "este año"} está en la app, con el mismo estatus y monto.</div>`;
+    $("metabody").innerHTML = h;
+    $("statusLine").innerHTML = `${esc(per.charAt(0).toUpperCase()+per.slice(1))}: <strong>${C.sat.length}</strong> comprobantes en el SAT · ${pend ? `<strong>${pend}</strong> por revisar` : "todo cuadra con la app"}.`;
+  }
+  function tablaAnualMeta(){
+    const filas = [["EI","Emitidas de ingreso"],["EE","Notas de crédito emitidas"],["EP","Complementos emitidos"],["EN","Nóminas"],["RI","Recibidas de ingreso"],["RE","Notas de crédito recibidas"],["RP","Complementos recibidos"]], f = v => Math.round(v).toLocaleString("es-MX");
+    const M = Array.from({length:12},(_,i)=>{ const o = metaMeses[mesKey(year, i+1)]; const G = {}; if(o) Object.values(o.items||{}).forEach(a=>{ const g = G[a[0]+a[1]] ||= {v:0, c:0, m:0}; if(a[2]){ g.v++; g.m += +a[4]||0; } else g.c++; }); return o ? G : null; });
+    return `<div class="sheet"><table class="ft" style="min-width:1000px"><thead><tr><th>Comprobantes del SAT ${year}</th>${ABR.map(a=>`<th class="num">${a}</th>`).join("")}<th class="num">Año</th></tr></thead><tbody>
+      ${filas.map(([k, n])=>{ const tot = M.reduce((s,G)=>({v: s.v + ((G&&G[k]||{}).v||0), c: s.c + ((G&&G[k]||{}).c||0), m: s.m + ((G&&G[k]||{}).m||0)}), {v:0,c:0,m:0});
+        return `<tr><td>${n}<div class="fsub">vigentes · monto · canceladas</div></td>${M.map(G=>{ if(!G) return `<td class="num fsub">—</td>`; const g = G[k] || {v:0, c:0, m:0}; return `<td class="num">${g.v}<div class="fsub">$${f(g.m)}</div>${g.c?`<div class="fsub" style="color:var(--bad,#A3283F)">${g.c} canc.</div>`:""}</td>`; }).join("")}<td class="num"><strong>${tot.v}</strong><div class="fsub">$${f(tot.m)}</div>${tot.c?`<div class="fsub" style="color:var(--bad,#A3283F)">${tot.c} canc.</div>`:""}</td></tr>`; }).join("")}</tbody></table></div>
+      <p class="fsub" style="max-width:none;margin-top:6px">Por fecha de emisión, como los cuenta el SAT. Monto con IVA. "—" = mes sin metadata.</p>`;
+  }
+  document.addEventListener("change", async e => { if(e.target.id==="metaFile"){ const fs = [...e.target.files]; e.target.value = ""; if(fs.length) await subirMetadata(fs); } });
+  document.addEventListener("click", async e => {
+    const m = e.target.closest("[data-metames]"); if(m && !m.disabled){ metaMes = +m.dataset.metames; if(metaVer==="anio") metaVer = "resumen"; renderMetadata(); return; }
+    const v = e.target.closest("[data-metaver]"); if(v){ metaVer = v.dataset.metaver; renderMetadata(); return; }
+    const c = e.target.closest("[data-metacan]"); if(c){ c.disabled = true; try{ await db.doc(`empresas/${empresa}/facturas/${c.dataset.metacan}`).update({estadoSAT: "Cancelado", fechaCancelacion: c.dataset.metafc || null}); toast("Marcada como cancelada."); }catch(err){ handleWriteError(err); c.disabled = false; } return; }
+    if(e.target.closest("#metaFaltXls")){ const C = cruceMeta(year, metaMes); await loadLibs("excel"); const wb = new ExcelJS.Workbook(), w = wb.addWorksheet("Faltan en la app");
+      w.columns = [{header:"Fecha", width:12},{header:"Emitido o recibido", width:12},{header:"Tipo", width:22},{header:"RFC", width:16},{header:"Nombre", width:40},{header:"Monto", width:14},{header:"UUID", width:40}];
+      C.faltan.forEach(x=>w.addRow([x.fe, x.dir==="E"?"Emitido":"Recibido", META_TIPO[x.t]||x.t, x.rfc, x.nombre, x.m, x.u])); w.getRow(1).font = {bold:true};
+      await guardarArchivo(`Faltan en la app ${empresaNombre} ${metaMes ? ABR[metaMes-1]+" " : ""}${year}.xlsx`, new Blob([await wb.xlsx.writeBuffer()])); }
+  });
+  // ---------- Auxiliares para la dirección: cualquier auxiliar de CONTPAQi en categorías, en una sola página ----------
+  let auxiliares = {}, auxCfg = {reglas: {}, porMov: {}, enPres: []}, unsubAux = null, unsubAuxCfg = null, auxSel = null, auxMes = 0, auxAbierta = null;
+  function subscribeAux(){
+    [unsubAux, unsubAuxCfg].forEach(u=>u && u()); auxiliares = {}; auxCfg = {reglas: {}, porMov: {}, enPres: []};
+    if(!db || !empresa) return;
+    unsubAux = db.collection(`empresas/${empresa}/auxiliares`).onSnapshot(qs => { auxiliares = Object.fromEntries(qs.docs.map(d=>[d.id, d.data()])); if(vista==="auxiliares") renderAuxiliares(); }, () => {});
+    unsubAuxCfg = db.doc(`empresas/${empresa}/config/auxCategorias`).onSnapshot(s => { auxCfg = {reglas: {}, porMov: {}, enPres: [], ...((s && s.exists && s.data()) || {})}; if(vista==="auxiliares") renderAuxiliares(); }, () => {});
+  }
+  // Categorías sugeridas: [nombre, palabras, acción corta, ¿se pudo evitar con soporte?]
+  const AUX_CATS = [
+    ["Ajustes de centavos", null, "", false],
+    ["Multas y recargos", /multa|recargo|actualizacion/, "No deducible por ley", false],
+    ["Gastos de otras empresas del grupo", null, "Cobrar a cada empresa", true],
+    ["Plataformas y software", /adobe|freepik|chat ?gpt|openai|anth?ropic|shopify|notion|canva|metricool|godd?addy|gamma|ai max|creaateca|cedifin|google|microsoft|zoom|capcut|envato|dropbox|apple|spotify|netflix|software|suscrip/, "Guardar invoice extranjero", true],
+    ["Pagos a personal sin recibo de nómina", /apoyo|apoto|^\s*\d?\s*.?\s*(feb|ene|mar)\b|nomina|finiquito|vales de despensa|aguinaldo|gratific|bono/, "Timbrar nómina o asimilados", true],
+    ["Producción: vestuario, maquillaje y diseño", /vestuario|maquillaje|diseno|edicion|bordado|correa|camara|bateria|fotograf|video|impresion/, "Pedir factura", true],
+    ["Eventos, golf, club y comidas", /golf|club|evento|podium|carbonara|alimentacion|comida|restaurant|pastel|carpa|delantal|vasos|activacion|cafe|consumo/, "Pedir factura y justificar", false],
+    ["Viáticos y viajes", /viatic|viaje|uber|didi|taxi|hotel|avion|vuelo|caseta|peaje|estacionamiento/, "Pedir factura", true],
+    ["Caja chica sin comprobantes", /caja chica/, "Juntar tickets facturables", false],
+    ["Gasolina", /gasolina|combustible|magna|premium/, "Pagar con tarjeta", true],
+    ["Equipo y artículos", /cargador|monitor|rack|adaptador|mouse|amazon|mercado libre|teclado|laptop|computadora|celular|silla/, "Pedir factura", true],
+    ["Teléfono e internet", /telcel|total ?play|telecomunic|telmex|izzi|megacable|internet/, "Pedir factura", true],
+    ["Comisiones bancarias", /comision|bbva|banorte|santander/, "Usar estado de cuenta", true],
+    ["Trámites y derechos", /impi|sat\b|notar|registro|tramite|derechos/, "Pedir factura", true],
+    ["Reembolsos sin comprobante", /reembolso|rembolso|reebolso/, "Reembolsar solo con factura", false],
+  ];
+  const auxNorm = s => normTxt(s).replace(/\s+/g," ").trim();
+  const auxClaveTxt = s => auxNorm(s).replace(/\b\d+\b/g,"").replace(/\s+/g," ").trim();
+  const auxKey = m => `${m.fecha}|${m.tipo}|${m.num}|${Math.round((m.cargo-m.abono)*100)}`;
+  // Lee el auxiliar de CONTPAQi (Excel, o PDF convertido a filas); puede traer varias cuentas
+  function parseAuxiliar(arr){
+    const S = x => String(x ?? "").trim(), num = x => typeof x==="number" ? x : (S(x) ? numMx(S(x).replace(/[$\s]/g,"")) || 0 : 0);
+    let iF = 0, iT = 1, iN = 2, iC = 3, iCa = -1, iAb = -1; const texto = arr.slice(0,12).map(r=>r.map(S).join(" ")).join(" ");
+    for(const r of arr.slice(0,20)){ const t = r.map(x=>sinAcento(S(x)).toUpperCase()); if(t.includes("CARGOS") && t.includes("ABONOS")){ iCa = t.indexOf("CARGOS"); iAb = t.indexOf("ABONOS"); iC = Math.max(0, t.findIndex(x=>x==="CONCEPTO")); iF = Math.max(0, t.findIndex(x=>x==="FECHA")); iT = t.findIndex(x=>x==="TIPO"); iN = t.findIndex(x=>/^NUMERO/.test(x)); break; } }
+    if(iCa < 0) return null;
+    const per = texto.match(/del\s+(\d{1,2})\/([A-Za-z]{3})\/(\d{4})\s+al\s+(\d{1,2})\/([A-Za-z]{3})\/(\d{4})/i);
+    const iso = (d, m, y) => `${y}-${String(MES_ABR[m.toLowerCase()]||1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    const cuentas = {}; let cur = null;
+    for(const r of arr){
+      const c0 = S(r[0]);
+      const cod = r.map(S).find(x=>/^\d{3}-\d{2}-\d{3}$/.test(x));
+      if(cod && !/^\d{2}\/[A-Za-z]{3}\/\d{4}$/.test(c0)){ const i = r.map(S).indexOf(cod); cur = cuentas[cod] ||= {cuenta: cod, nombre: S(r.slice(i+1).find(x=>S(x) && !/saldo/i.test(S(x)))||""), movs: [], totalAux: null}; continue; }
+      if(!cur) continue;
+      const fm = c0.match(/^(\d{1,2})\/([A-Za-z]{3})\/(\d{4})$/);
+      if(fm){ cur.movs.push({fecha: iso(fm[1], fm[2], fm[3]), tipo: S(r[iT>=0?iT:1]), num: S(r[iN>=0?iN:2]), concepto: S(r[iC]).replace(/\.\.$/,""), cargo: r2(num(r[iCa])), abono: r2(num(r[iAb]))}); continue; }
+      if(r.some(x=>/^total\s*:?$/i.test(S(x))) && cur.totalAux==null){ cur.totalAux = {cargos: r2(num(r[iCa])), abonos: r2(num(r[iAb]))}; }
+    }
+    const lista = Object.values(cuentas).filter(c=>c.movs.length); if(!lista.length) return null;
+    return {desde: per ? iso(per[1], per[2], per[3]) : lista[0].movs[0].fecha, hasta: per ? iso(per[4], per[5], per[6]) : lista[0].movs[lista[0].movs.length-1].fecha, cuentas: lista};
+  }
+  async function subirAuxiliares(files){
+    const hechos = [];
+    for(const file of files){
+      try{
+        let arr;
+        if(/\.pdf$/i.test(file.name)){ const L = await leerPdf(file); if(!L) continue; arr = auxPdfAFilas(L); }
+        else { await loadLibs("xlsx"); const wb = XLSX.read(await file.arrayBuffer(), {type:"array"}); arr = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, defval:"", raw:true}); }
+        const A = parseAuxiliar(arr); if(!A){ toast(`${file.name}: no parece un auxiliar de CONTPAQi (Movimientos, Auxiliares del Catálogo).`); continue; }
+        for(const c of A.cuentas){
+          const id = `${A.hasta.slice(0,4)}-${c.cuenta}`, doc = {cuenta: c.cuenta, nombre: c.nombre, desde: A.desde, hasta: A.hasta, movs: c.movs, totalAux: c.totalAux, archivo: file.name, pdf: /\.pdf$/i.test(file.name), subido: hoyISO};
+          await conReintento(()=>db.doc(`empresas/${empresa}/auxiliares/${id}`).set(doc)); auxiliares = {...auxiliares, [id]: doc}; auxSel = id; auxMes = 0;
+          hechos.push(`${c.cuenta} ${c.nombre} (${c.movs.length} movimientos)`);
+        }
+        try{ guardarArchivoGeneral(file, "Auxiliares", +A.hasta.slice(0,4), null); }catch(_){}
+      }catch(err){ console.error(err); handleWriteError(err); }
+    }
+    if(hechos.length) toast(`Listo: ${hechos.join(", ")}.`);
+    renderAuxiliares();
+  }
+  // Clasifica: primero lo que tú moviste a mano, luego lo que la app aprendió por concepto, luego las palabras clave
+  function catDeMov(m){
+    const k = auxKey(m); if(auxCfg.porMov && auxCfg.porMov[k]) return auxCfg.porMov[k];
+    const ct = auxClaveTxt(m.concepto); if(auxCfg.reglas && auxCfg.reglas[ct]) return auxCfg.reglas[ct];
+    if(Math.abs(m.cargo - m.abono) < 2) return "Ajustes de centavos";
+    const t = auxNorm(m.concepto), otras = empresas.filter(x=>x.id!==empresa).flatMap(x=>auxNorm(x.nombre).split(" ").filter(w=>w.length>=3).slice(0,1));
+    if(otras.some(w=>new RegExp("\\b" + w + "\\b").test(t))) return "Gastos de otras empresas del grupo";
+    const x = AUX_CATS.find(([, re])=>re && re.test(t)); return x ? x[0] : "Otros";
+  }
+  const infoCat = n => { const x = AUX_CATS.find(c=>c[0]===n); return {accion: x ? x[2] : "", evitable: x ? x[3] : false}; };
+  function datosAux(id, mes, hastaMes){
+    const A = auxiliares[id]; if(!A) return null;
+    const movs = (A.movs||[]).filter(m=>(!mes || +m.fecha.slice(5,7)===mes) && (!hastaMes || +m.fecha.slice(5,7)<=hastaMes)), neto = m => r2((+m.cargo||0) - (+m.abono||0));
+    const G = {}; movs.forEach(m=>{ const n = catDeMov(m), o = G[n] ||= {n, v:0, k:0, movs:[]}; o.v = r2(o.v + neto(m)); o.k++; o.movs.push(m); });
+    const total = r2(movs.reduce((s,m)=>s+neto(m),0)), cats = Object.values(G).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v));
+    const totAux = !mes && !hastaMes && A.totalAux ? r2(A.totalAux.cargos - A.totalAux.abonos) : null, cuadra = totAux==null || Math.abs(totAux - total) <= 1;
+    const noDed = /no deduc|sin requisitos/i.test(sinAcento(A.nombre).toLowerCase()) || /no deduc/i.test(normTxt(A.nombre));
+    const evitable = r2(cats.filter(c=>infoCat(c.n).evitable).reduce((s,c)=>s+c.v,0));
+    const per = mes ? `${MESES[mes-1]} ${A.hasta.slice(0,4)}` : hastaMes ? `Enero a ${MESES[hastaMes-1].toLowerCase()} ${A.hasta.slice(0,4)}` : `${fechaAux(A.desde)} al ${fechaAux(A.hasta)}`;
+    return {A, movs, cats, total, totAux, cuadra, noDed, evitable, per};
+  }
+  const fechaAux = iso => { const [y, m, d] = String(iso).split("-"); return `${+d} ${ABR[+m-1].toLowerCase()} ${y}`; };
+  function tituloAux(D){
+    const top = D.cats.filter(c=>c.n!=="Otros" && c.n!=="Ajustes de centavos")[0]; if(!top || !D.total) return D.A.nombre;
+    const p = top.v / D.total, que = D.noDed ? "lo no deducible" : `${D.A.nombre.toLowerCase()}`;
+    const frac = p >= .45 && p < .55 ? "La mitad de" : p >= .3 && p < .37 ? "Un tercio de" : p >= .23 && p < .27 ? "Una cuarta parte de" : null;
+    return frac ? `${frac} ${que}: ${top.n.charAt(0).toLowerCase()+top.n.slice(1)}` : `${top.n}: ${Math.round(p*100)}% de ${que}`;
+  }
+  // Máximo 10 barras: las 9 más grandes y "Otros" con todo lo demás (para que siempre sume el total)
+  function barrasAux(D){
+    const base = D.cats.filter(c=>c.n!=="Otros" && c.n!=="Ajustes de centavos"), top = base.slice(0, 9), resto = [...base.slice(9), ...D.cats.filter(c=>c.n==="Otros" || c.n==="Ajustes de centavos")];
+    if(resto.length) top.push({n: resto.length===1 ? resto[0].n : `Otros (${resto.length} conceptos)`, v: r2(resto.reduce((s,c)=>s+c.v,0)), k: resto.reduce((s,c)=>s+c.k,0), otros: true, nota: resto.some(c=>c.n==="Ajustes de centavos") ? "incluye ajustes de centavos" : ""});
+    return top;
+  }
+  function renderAuxiliares(){
+    $("yearLabel").textContent = year; const f = v => (v<0?"-":"") + "$" + Math.round(Math.abs(v)).toLocaleString("es-MX");
+    const ids = Object.keys(auxiliares).sort((a,b)=>(auxiliares[b].hasta||"").localeCompare(auxiliares[a].hasta||"") || a.localeCompare(b));
+    if(!auxSel || !auxiliares[auxSel]) auxSel = ids[0] || null;
+    let h = `<div class="pairbar" style="margin-bottom:12px;flex-wrap:wrap;gap:8px"><label class="btn sm primary" style="cursor:pointer">Subir auxiliar (Excel o PDF)<input type="file" id="auxFile" accept=".xlsx,.xls,.pdf" multiple hidden></label>
+      ${ids.length ? `<select id="auxSelect" style="width:auto;max-width:420px" aria-label="Auxiliar">${ids.map(id=>`<option value="${esc(id)}" ${id===auxSel?"selected":""}>${esc(auxiliares[id].cuenta)} · ${esc(auxiliares[id].nombre)} · ${esc(fechaAux(auxiliares[id].desde))} al ${esc(fechaAux(auxiliares[id].hasta))}</option>`).join("")}</select>` : ""}
+      <span class="fsub" style="max-width:none">Del auxiliar de CONTPAQi (Movimientos, Auxiliares del Catálogo). En Excel se leen los conceptos completos.</span></div>`;
+    if(!auxSel){ $("statusLine").textContent = "Sube un auxiliar para verlo por categorías."; $("auxbody").innerHTML = h + `<div class="empty">Sube el auxiliar de cualquier cuenta (por ejemplo, gastos no deducibles) y la app lo acomoda en categorías en una sola página para la Dirección. Tú conservas el auxiliar completo.</div>`; return; }
+    const A = auxiliares[auxSel], mesesAux = [...new Set((A.movs||[]).map(m=>+m.fecha.slice(5,7)))].sort((a,b)=>a-b);
+    if(auxMes && !mesesAux.includes(auxMes)) auxMes = 0;
+    const D = datosAux(auxSel, auxMes), B = barrasAux(D), mx = Math.max(1, ...B.map(b=>Math.abs(b.v)));
+    h += `<div class="seg" style="margin-bottom:12px;flex-wrap:wrap"><button data-auxmes="0" aria-pressed="${!auxMes}">Todo el periodo</button>${mesesAux.map(m=>`<button data-auxmes="${m}" aria-pressed="${auxMes===m}">${ABR[m-1]}</button>`).join("")}</div>`;
+    h += `<div class="pairbar" style="margin-bottom:12px;flex-wrap:wrap;gap:8px"><button class="btn sm primary" id="auxPdf">Descargar PDF para la Dirección</button>
+      <label class="check inline" style="margin:0"><input type="checkbox" id="auxEnPres" ${(auxCfg.enPres||[]).includes(A.cuenta)?"checked":""}> Incluir en la presentación para la dirección</label>
+      <span class="fsub" style="max-width:none">${D.cuadra ? `✓ Las categorías suman ${f(D.total)}${D.totAux!=null ? ", igual que el total del auxiliar" : ""}.` : `⚠️ Las categorías suman ${f(D.total)} y el auxiliar dice ${f(D.totAux)}: revisa que el archivo esté completo.`}</span></div>`;
+    h += `<div class="bpanel" style="padding:18px 20px"><p class="fsub" style="max-width:none;font-weight:600;color:var(--vino,#7A1F3D);letter-spacing:1px">${esc(A.nombre.toUpperCase())} · ${esc(D.per.toUpperCase())}</p><h3 style="margin:4px 0 14px;font-size:20px">${esc(tituloAux(D))}</h3>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:20px;align-items:start"><div style="display:grid;gap:8px">${B.map((b,i)=>`<button type="button" data-auxcat="${esc(b.otros ? "__otros" : b.n)}" style="display:grid;grid-template-columns:minmax(140px,1.1fr) 1fr 110px;gap:12px;align-items:center;background:none;border:none;padding:4px 0;text-align:left;cursor:pointer;color:inherit;font:inherit">
+        <span><b style="display:block;font-size:14px">${esc(b.n)}</b><small class="fsub">${b.k} mov.${b.otros ? (b.nota ? ` · ${b.nota}` : "") : infoCat(b.n).accion ? ` · ${esc(infoCat(b.n).accion)}` : ""}</small></span>
+        <span style="height:12px;background:var(--group,#DDE1E8);border-radius:6px;display:block"><span style="display:block;height:12px;border-radius:6px;width:${(Math.abs(b.v)/mx*100).toFixed(1)}%;background:${i===0?"#7A1F3D":"#14213D"}"></span></span>
+        <span style="text-align:right"><b>${f(b.v)}</b><small class="fsub" style="display:block">${D.total ? Math.round(b.v/D.total*100) : 0}%</small></span></button>`).join("")}
+        <div style="display:grid;grid-template-columns:minmax(140px,1.1fr) 1fr 110px;gap:12px;border-top:2px solid currentColor;padding-top:8px"><span><b>Total de las ${B.length} categorías</b><small class="fsub" style="display:block">${D.movs.length} mov.${D.totAux!=null && D.cuadra ? " · igual al auxiliar" : ""}</small></span><span></span><span style="text-align:right"><b>${f(D.total)}</b></span></div></div>
+      <div style="display:grid;gap:10px"><div style="background:#14213D;color:#C9D2E0;border-radius:12px;padding:14px"><small>Total</small><div style="font-size:24px;font-weight:700;color:#F4F2EC">${f(D.total)}</div><small>${D.movs.length} movimientos</small></div>
+        ${D.noDed ? `<div style="background:#E2EFE8;border:1px solid #2E6B4F;color:#1B4D36;border-radius:12px;padding:14px"><small>Se pudo evitar con el soporte correcto</small><div style="font-size:22px;font-weight:700;color:#2E6B4F">${f(D.evitable)}</div><small>${D.total ? Math.round(D.evitable/D.total*100) : 0}% del total</small></div>
+        <div style="border:1px solid var(--line-strong,#D3D7DE);border-radius:12px;padding:14px"><small>Impuesto que se dejó de ahorrar</small><div style="font-size:22px;font-weight:700;color:#A3283F">≈ ${f(D.evitable*0.3)}</div><small class="fsub">ISR al 30% de lo evitable</small></div>` : `<div style="border:1px solid var(--line-strong,#D3D7DE);border-radius:12px;padding:14px"><small>Concepto más grande</small><div style="font-size:16px;font-weight:700">${esc((B[0]||{}).n||"")}</div><small class="fsub">${f((B[0]||{}).v||0)}</small></div>`}</div></div></div>`;
+    // Detalle de la categoría abierta: aquí se mueve un movimiento de categoría
+    if(auxAbierta){
+      const lista = auxAbierta==="__otros" ? D.cats.filter(c=>!B.some(b=>!b.otros && b.n===c.n)).flatMap(c=>c.movs) : ((D.cats.find(c=>c.n===auxAbierta)||{}).movs||[]);
+      const nombres = [...new Set([...AUX_CATS.map(c=>c[0]), ...Object.values(auxCfg.reglas||{}), ...Object.values(auxCfg.porMov||{}), "Otros"])];
+      h += `<div class="bpanel" style="margin-top:14px"><h3>${esc(auxAbierta==="__otros" ? "Otros" : auxAbierta)}<small>${lista.length} movimientos. Cambia la categoría de un movimiento y la app lo recuerda para los que tengan el mismo concepto.</small></h3>
+        <div class="sheet"><table class="ft" style="min-width:640px"><thead><tr><th>Fecha</th><th>Póliza</th><th>Concepto</th><th class="num">Importe</th><th>Categoría</th></tr></thead><tbody>
+        ${lista.map(m=>`<tr><td>${esc(fechaAux(m.fecha))}</td><td>${esc(m.tipo)} ${esc(m.num)}</td><td>${esc(m.concepto)}</td><td class="num">${money.format(r2(m.cargo-m.abono))}</td><td><select data-auxmov="${esc(auxKey(m))}" data-auxtxt="${esc(auxClaveTxt(m.concepto))}" style="width:auto;max-width:260px">${nombres.map(n=>`<option ${n===catDeMov(m)?"selected":""}>${esc(n)}</option>`).join("")}<option value="__nueva">Nueva categoría…</option></select></td></tr>`).join("")}</tbody></table></div></div>`;
+    }
+    $("auxbody").innerHTML = h;
+    $("statusLine").innerHTML = `${esc(A.cuenta)} ${esc(A.nombre)} · ${esc(D.per)} · <strong>${f(D.total)}</strong> en ${D.cats.length} categorías${D.cuadra ? " · cuadra con el auxiliar" : " · <strong>no cuadra</strong>"}.`;
+  }
+  document.addEventListener("change", async e => {
+    if(e.target.id==="auxFile"){ const fs = [...e.target.files]; e.target.value = ""; if(fs.length) await subirAuxiliares(fs); return; }
+    if(e.target.id==="auxSelect"){ auxSel = e.target.value; auxMes = 0; auxAbierta = null; renderAuxiliares(); return; }
+    if(e.target.id==="auxEnPres"){ const c = auxiliares[auxSel].cuenta, s = new Set(auxCfg.enPres||[]); e.target.checked ? s.add(c) : s.delete(c); auxCfg = {...auxCfg, enPres: [...s]};
+      try{ await db.doc(`empresas/${empresa}/config/auxCategorias`).set(auxCfg); toast(e.target.checked ? "Se agregará a la presentación." : "Se quitó de la presentación."); }catch(err){ handleWriteError(err); } return; }
+    const s = e.target.closest && e.target.closest("[data-auxmov]"); if(!s) return;
+    let cat = s.value; if(cat==="__nueva"){ cat = (prompt("Nombre de la nueva categoría") || "").trim(); if(!cat){ renderAuxiliares(); return; } }
+    auxCfg = {...auxCfg, porMov: {...(auxCfg.porMov||{}), [s.dataset.auxmov]: cat}, reglas: {...(auxCfg.reglas||{}), ...(s.dataset.auxtxt ? {[s.dataset.auxtxt]: cat} : {})}};
+    try{ await db.doc(`empresas/${empresa}/config/auxCategorias`).set(auxCfg); }catch(err){ handleWriteError(err); }
+    renderAuxiliares();
+  });
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("[data-auxmes]"); if(b){ auxMes = +b.dataset.auxmes; auxAbierta = null; renderAuxiliares(); return; }
+    const c = e.target.closest("[data-auxcat]"); if(c){ auxAbierta = auxAbierta===c.dataset.auxcat ? null : c.dataset.auxcat; renderAuxiliares(); return; }
+    if(e.target.closest("#auxPdf")){ const btn = e.target.closest("#auxPdf"); btn.disabled = true; try{ await auxPdf(auxSel, auxMes); }catch(err){ console.error(err); toast("No se pudo armar el PDF."); } finally{ btn.disabled = false; } }
+  });
+  // Dibuja la página del auxiliar en un PDF de jsPDF (sirve para el PDF suelto y para la presentación)
+  function dibujarAux(doc, D, pieIzq){
+    const W = 960, H = 540, X = 56, AN = W - 2*X, $m = v => (v<-0.5?"-":"") + "$" + Math.round(Math.abs(v)).toLocaleString("es-MX");
+    const C = {navy:[20,33,61], paper:[247,246,242], vino:[122,31,61], ink:[28,35,51], soft:[74,85,104], line:[211,215,222], track:[221,225,232], good:[46,107,79], goodF:[226,239,232], bad:[163,40,63], cream:[244,242,236], pale:[201,210,224], white:[251,251,248]};
+    const font = (sz, b) => { doc.setFont("helvetica", b ? "bold" : "normal"); doc.setFontSize(sz); }, col = c => doc.setTextColor(...c), fill = c => doc.setFillColor(...c);
+    fill(C.paper); doc.rect(0, 0, W, H, "F");
+    font(11, true); col(C.vino); doc.text(`${D.A.nombre.toUpperCase()} · ${D.per.toUpperCase()}`, X, 56, {charSpace: 1});
+    font(22, true); col(C.navy); doc.text(doc.splitTextToSize(tituloAux(D), AN)[0], X, 88);
+    const B = barrasAux(D), mx = Math.max(1, ...B.map(b=>Math.abs(b.v))), lw = 600, bx = X + 250, bw = lw - 250 - 100; let y = 128;
+    const fila = (n, sub, v, frac, colr) => { font(11.5, true); col(C.ink); doc.text(doc.splitTextToSize(n, 240)[0], X, y); font(9); col(C.soft); doc.text(sub, X, y+13);
+      if(frac!=null){ fill(C.track); doc.roundedRect(bx, y-4, bw, 8, 4, 4, "F"); if(frac>0){ fill(colr); doc.roundedRect(bx, y-4, Math.max(8, bw*frac), 8, 4, 4, "F"); } }
+      font(12, true); col(C.navy); doc.text($m(v), X+lw, y+2, {align:"right"}); font(9); col(C.soft); doc.text(D.total ? `${Math.round(v/D.total*100)}%` : "", X+lw, y+14, {align:"right"}); y += 34; };
+    B.forEach((b,i)=>fila(b.n, `${b.k} mov.${b.otros ? (b.nota ? ` · ${b.nota}` : "") : infoCat(b.n).accion ? ` · ${infoCat(b.n).accion}` : ""}`, b.v, Math.abs(b.v)/mx, i===0 ? C.vino : C.navy));
+    doc.setDrawColor(...C.navy); doc.setLineWidth(1.2); doc.line(X, y-14, X+lw, y-14); doc.setLineWidth(.5); y += 4;
+    fila(`Total de las ${B.length} categorías`, `${D.movs.length} mov.${D.totAux!=null && D.cuadra ? " · igual al auxiliar" : ""}`, D.total, null);
+    const sx = X + lw + 32, sw = AN - lw - 32; let sy = 116;
+    const caja = (bg, borde, label, valor, sub, vcol, lcol) => { fill(bg); if(borde){ doc.setDrawColor(...borde); doc.roundedRect(sx, sy, sw, 104, 10, 10, "FD"); } else doc.roundedRect(sx, sy, sw, 104, 10, 10, "F");
+      font(10.5); col(lcol); doc.text(doc.splitTextToSize(label, sw-32), sx+16, sy+24); font(24, true); col(vcol); doc.text(valor, sx+16, sy+62); font(9.5); col(lcol); doc.text(doc.splitTextToSize(sub, sw-32), sx+16, sy+82); sy += 118; };
+    caja(C.navy, null, "Total", $m(D.total), `${D.movs.length} movimientos`, C.cream, C.pale);
+    if(D.noDed){ caja(C.goodF, C.good, "Se pudo evitar con el soporte correcto", $m(D.evitable), `${D.total ? Math.round(D.evitable/D.total*100) : 0}% del total: recibo de nómina, factura o invoice`, C.good, [27,77,54]);
+      caja(C.white, C.line, "Impuesto que se dejó de ahorrar", `≈ ${$m(D.evitable*0.3)}`.replace("≈ ", "~ "), "ISR al 30% de lo que se pudo evitar", C.bad, C.soft); }
+    else if(B[0]) caja(C.white, C.line, "Concepto más grande", $m(B[0].v), B[0].n, C.navy, C.soft);
+    font(9.5); col([107,114,128]); doc.text(pieIzq, X, H-30); doc.text(`Fuente: auxiliar CONTPAQi ${D.A.cuenta}${D.A.pdf ? " (PDF)" : ""}`, W-X, H-30, {align:"right"});
+  }
+  async function auxPdf(id, mes){
+    const D = datosAux(id, mes); if(!D) return;
+    await loadLibs("pdf"); const {jsPDF} = window.jspdf, doc = new jsPDF({unit:"pt", format:[960,540], orientation:"landscape"});
+    const e = empActual(), corto = String(empresaNombre||"").trim().split(/\s+/).length > 3 ? String(empresaNombre).trim().split(/\s+/)[0] : empresaNombre;
+    dibujarAux(doc, D, `${corto} · Auxiliar ${D.A.cuenta} ${D.A.nombre}`);
+    await guardarArchivo(`Auxiliar ${D.A.cuenta} ${corto} ${mes ? ABR[mes-1]+" " : ""}${D.A.hasta.slice(0,4)}.pdf`, doc.output("blob"));
+  }
   // ---------- Presentación para la dirección: mismo formato cada mes, del mes o de enero al mes ----------
   function datosPresentacion(y, m, modo){
     const E = estadosDe(y, m); if(!E) return null;
@@ -9334,6 +9679,10 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       const x = X + i*(mcW+32); caja(x, 150, mcW, 200, tipo==="cash" ? C.navy : tipo==="warn" ? C.warnF : C.white, tipo==="cash" ? C.navy : tipo==="warn" ? C.warn : C.line, 12);
       font(13, true); color(tipo==="cash" ? C.pale : C.soft); txt(l, x+20, 182); font(30, true); color(tipo==="cash" ? C.cream : tipo==="warn" ? C.warn : C.navy); txt($m(v), x+20, 230); font(11); color(tipo==="cash" ? C.pale : C.soft); txt(doc.splitTextToSize(t, mcW-40), x+20, 262); });
     pie(pieDe, "Fuente: balanza (bancos, proveedores, acreedores) e Impuestos");
+
+    // Auxiliares elegidos para la presentación (uno por cuenta, el más reciente del año)
+    try{ const porCta = {}; Object.entries(auxiliares).filter(([id, a])=>id.startsWith(String(y)) && (auxCfg.enPres||[]).includes(a.cuenta)).forEach(([id, a])=>{ if(!porCta[a.cuenta] || (a.hasta > auxiliares[porCta[a.cuenta]].hasta)) porCta[a.cuenta] = id; });
+      for(const id of Object.values(porCta)){ const DA = D.modo==="acum" ? datosAux(id, 0, m) : datosAux(id, m); if(!DA || !DA.movs.length) continue; doc.addPage([960,540], "landscape"); num++; dibujarAux(doc, DA, pieDe); } }catch(err){ console.error(err); }
 
     // 13. Qué vigilar
     const P = [];
@@ -11071,15 +11420,15 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   // ---------- Navegación lateral y tema claro / oscuro ----------
   (function armarNavegacion(){
     const I = {
-      tablero:'<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>', facturas:'<path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/>', cuentas:'<path d="M4 7h16v12H4zM4 11h16M8 15h3"/>',
+      metadata:'<path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>', auxiliares:'<path d="M5 4h14v16H5zM8 8h8M8 12h5M8 16h3M15 14v4M17.5 12v6"/>', tablero:'<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>', facturas:'<path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/>', cuentas:'<path d="M4 7h16v12H4zM4 11h16M8 15h3"/>',
       bancos:'<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>', impuestos:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>', balanza:'<path d="M12 4v16M5 8h14M5 8l-2 6h4zM19 8l-2 6h4zM8 20h8"/>',
       dashboard:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', expediente:'<path d="M3 7h6l2 2h10v10H3z"/>', notas:'<path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h3"/>', activos:'<path d="M3 6h18v11H3zM8 21h8M12 17v4"/>',
       conta:'<path d="M5 3h14v18H5zM9 7h6M9 11h6M9 15h2M14 15h1"/>', directorio:'<path d="M16 19v-1a4 4 0 0 0-8 0v1M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 19v-1a3 3 0 0 0-2-2.8M17 5.2a3 3 0 0 1 0 5.6"/>',
       documentos:'<path d="M6 3h9l4 4v14H6zM14 3v5h5"/>', resumen:'<path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/>', accesos:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
       noticias:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h6M8 13h6M8 17h4"/>', finanzas:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>', leyes:'<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2zM4 17a2 2 0 0 1 2-2h12M9 7h6"/>', prestaciones:'<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/><circle cx="16" cy="16" r="2"/>', calendario:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>', nominas:'<path d="M16 19v-1a4 4 0 0 0-8 0v1M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 21h16"/>', ventas:'<path d="M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0"/>', presupuesto:'<path d="M12 3v18M17 7H9.5a2.5 2.5 0 0 0 0 5h5a2.5 2.5 0 0 1 0 5H6"/>', estados:'<path d="M4 4h16v16H4zM4 9h16M9 9v11"/>'
     };
-    const GRUPOS = [["Inicio", ["tablero","calendario","notas","expediente"]], ["Facturas y SAT", ["facturas","ventas"]], ["Bancos y nómina", ["bancos","nominas","prestaciones"]],
-      ["Contabilidad", ["conta","balanza","activos","estados"]], ["Impuestos", ["impuestos"]], ["Dirección", ["dashboard","finanzas","resumen","presupuesto"]], ["Consulta", ["leyes","noticias","documentos","directorio","accesos"]]];
+    const GRUPOS = [["Inicio", ["tablero","calendario","notas","expediente"]], ["Facturas y SAT", ["facturas","metadata","ventas"]], ["Bancos y nómina", ["bancos","nominas","prestaciones"]],
+      ["Contabilidad", ["conta","balanza","auxiliares","activos","estados"]], ["Impuestos", ["impuestos"]], ["Dirección", ["dashboard","finanzas","resumen","presupuesto"]], ["Consulta", ["leyes","noticias","documentos","directorio","accesos"]]];
     const NOMBRE = {tablero:"Cierre del mes", facturas:"Facturas y cuentas", conta:"Pólizas y catálogo", prestaciones:"Calculadora y prestaciones", dashboard:"Tablero directivo", finanzas:"Indicadores", resumen:"Resumen anual", expediente:"Expediente del mes", impuestos:"Declaraciones y pagos"};
     const vistas = document.querySelector(".views"); if(!vistas) return;
     const nav = document.createElement("aside"); nav.id = "sideNav"; nav.setAttribute("aria-label", "Secciones");
