@@ -446,7 +446,7 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 176 · Menú en 7 secciones</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 177 · Nombres empresariales en el menú</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button>
         <span class="year-nav">
@@ -9106,7 +9106,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
         <tr><td>Efectivo al inicio del periodo</td><td class="num">${f(F.efIni)}</td></tr><tr><td><strong>Efectivo al final del periodo</strong></td><td class="num"><strong>${f(F.efFin)}</strong></td></tr></tbody></table></div>
         <div class="fsub" style="max-width:none;margin-top:6px">${Math.abs(F.dif)<=1 ? "✓ Operación + inversión + financiamiento = cambio en caja y bancos." : `⚠️ Diferencia de ${f(F.dif)} contra el cambio en caja y bancos: revisa que la balanza esté completa.`}</div>`;
     }
-    const presBar = `<div class="pairbar" style="margin-bottom:12px;flex-wrap:wrap;gap:8px"><button class="btn sm primary" data-efpres="mes">Presentación de ${MESES[efMes-1].toLowerCase()} (PDF)</button>${efMes>1?`<button class="btn sm" data-efpres="acum">Presentación enero a ${MESES[efMes-1].toLowerCase()} (PDF)</button>`:""}<span class="fsub" style="max-width:none">Para los dueños: resultado, estados en fácil, socios, cuentas, impuestos, dinero y qué vigilar.</span></div>`;
+    const presBar = `<div class="pairbar" style="margin-bottom:12px;flex-wrap:wrap;gap:8px"><button class="btn sm primary" data-efpres="mes">Presentación de ${MESES[efMes-1].toLowerCase()} (PDF)</button>${efMes>1?`<button class="btn sm" data-efpres="acum">Presentación enero a ${MESES[efMes-1].toLowerCase()} (PDF)</button>`:""}<span class="fsub" style="max-width:none">Para la dirección: resultado, estados en fácil, socios, cuentas, impuestos, dinero y qué vigilar.</span></div>`;
     $("efbody").innerHTML = presBar + h;
     const B = E.B, R = E.R(efModo==="acum"?"acum":"mes");
     $("statusLine").innerHTML = `${MESES[efMes-1]} ${year} · ingresos <strong>${f(R.ingOp)}</strong> · ${R.antes>=0?"utilidad":"pérdida"} <strong>${f(R.antes)}</strong> (${efModo==="acum"?"acumulado":"del mes"}) · activo <strong>${f(B.activo)}</strong> · bancos <strong>${f(r2(E.bal.filter(x=>grupoDe(x.c)>=101 && grupoDe(x.c)<=103).reduce((s,x)=>s+x.saldo,0)))}</strong>.`;
@@ -9117,7 +9117,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   $("efbody").addEventListener("click", async e => { const b = e.target.closest("[data-efpres]"); if(!b) return; b.disabled = true; try{ await presentacionDuenos(b.dataset.efpres); }catch(err){ console.error(err); toast("No se pudo armar la presentación. Inténtalo de nuevo."); } finally{ b.disabled = false; } });
   $("efbody").addEventListener("input", e => { if(e.target.id==="efBuscar"){ const v = e.target.value, pos = e.target.selectionStart; renderEstados(); const i = $("efBuscar"); if(i){ i.focus(); i.setSelectionRange(pos,pos); } } });
   $("efbody").addEventListener("change", e => { if(e.target.id==="efSoloMay"){ window.__efSoloMay = e.target.checked; renderEstados(); } });
-  // ---------- Presentación para dueños: mismo formato cada mes, del mes o de enero al mes ----------
+  // ---------- Presentación para la dirección: mismo formato cada mes, del mes o de enero al mes ----------
   function datosPresentacion(y, m, modo){
     const E = estadosDe(y, m); if(!E) return null;
     const k = modo==="acum" ? "acum" : "mes", R = E.R(k), RA = E.R("acum"), ctas = E.ctas, g3 = c => +c.cuenta.slice(0,3);
@@ -9240,15 +9240,15 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     pie(top && totGA ? `${pieDe} · ${top.n} es el ${pct(top.acum, totGA)} de todo lo gastado en el año` : pieDe, "Fuente: balanza CONTPAQi");
 
     // 4. Balance en fácil
-    lamina(C.mist, `Balance general, en fácil · al cierre de ${MESES[m-1].toLowerCase()}`, "Lo que tiene la empresa, lo que debe y lo que es de los dueños");
+    lamina(C.mist, `Balance general, en fácil · al cierre de ${MESES[m-1].toLowerCase()}`, "Lo que tiene la empresa, lo que debe y lo que es de los accionistas");
     const bcW = 255, bcY = 150, bcH = 290;
     const bcard = (x, label, total, lineas, tipo) => { const dark = tipo==="own"; caja(x, bcY, bcW, bcH, dark ? C.navy : C.white, dark ? C.navy : (tipo==="owe" ? C.vino : C.line), 12);
       font(13, true); color(dark ? C.pale : C.soft); txt(label, x+18, bcY+30); font(28, true); color(dark ? C.cream : tipo==="owe" ? C.vino : C.navy); txt($m(total), x+18, bcY+66);
       let ly = bcY+92; lineas.slice(0,5).forEach(([n, v])=>{ stroke(dark ? [58,74,107] : C.line); doc.line(x+18, ly, x+bcW-18, ly); font(10.5); color(dark ? C.pale : C.ink); const ls = doc.splitTextToSize(tc(n), bcW-110).slice(0,2); txt(ls, x+18, ly+17); txt($m(v), x+bcW-18, ly+17, {align:"right"}); ly += ls.length > 1 ? 40 : 30; }); };
     bcard(X, "Lo que tiene", D.B.activo, D.tiene); font(36); color(C.vino); txt("=", X+bcW+25, bcY+bcH/2, {align:"center"});
     bcard(X+bcW+50, "Lo que debe", D.B.pasivo, D.debe, "owe"); font(36); color(C.vino); txt("+", X+2*bcW+75, bcY+bcH/2, {align:"center"});
-    bcard(X+2*bcW+100, "Lo que es de los dueños", D.B.capital, D.duenos, "own");
-    pie(D.aportado > 0 ? `${pieDe} · De cada peso que aportaron los dueños, hoy quedan ${Math.max(0, Math.round(D.B.capital / D.aportado * 100))} centavos` : pieDe, Math.abs(D.B.dif) > 1 ? `Ojo: el balance no cuadra por ${$m(D.B.dif)}` : "Fuente: balanza CONTPAQi");
+    bcard(X+2*bcW+100, "Capital de los accionistas", D.B.capital, D.duenos, "own");
+    pie(D.aportado > 0 ? `${pieDe} · De cada peso que aportaron los accionistas, hoy quedan ${Math.max(0, Math.round(D.B.capital / D.aportado * 100))} centavos` : pieDe, Math.abs(D.B.dif) > 1 ? `Ojo: el balance no cuadra por ${$m(D.B.dif)}` : "Fuente: balanza CONTPAQi");
 
     // 5. Socios
     if(D.aportado > 0 || D.socios.length){
@@ -11079,8 +11079,8 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       noticias:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h6M8 13h6M8 17h4"/>', finanzas:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>', leyes:'<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2zM4 17a2 2 0 0 1 2-2h12M9 7h6"/>', prestaciones:'<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/><circle cx="16" cy="16" r="2"/>', calendario:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>', nominas:'<path d="M16 19v-1a4 4 0 0 0-8 0v1M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 21h16"/>', ventas:'<path d="M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0"/>', presupuesto:'<path d="M12 3v18M17 7H9.5a2.5 2.5 0 0 0 0 5h5a2.5 2.5 0 0 1 0 5H6"/>', estados:'<path d="M4 4h16v16H4zM4 9h16M9 9v11"/>'
     };
     const GRUPOS = [["Inicio", ["tablero","calendario","notas","expediente"]], ["Facturas y SAT", ["facturas","ventas"]], ["Bancos y nómina", ["bancos","nominas","prestaciones"]],
-      ["Contabilidad", ["conta","balanza","activos","estados"]], ["Impuestos", ["impuestos"]], ["Dueños", ["dashboard","finanzas","resumen","presupuesto"]], ["Consulta", ["leyes","noticias","documentos","directorio","accesos"]]];
-    const NOMBRE = {tablero:"Cierre del mes", facturas:"Facturas y cuentas", conta:"Pólizas y catálogo", prestaciones:"Calculadora y prestaciones", dashboard:"Tablero de dueños", finanzas:"Indicadores", resumen:"Resumen anual", expediente:"Expediente del mes", impuestos:"Declaraciones y pagos"};
+      ["Contabilidad", ["conta","balanza","activos","estados"]], ["Impuestos", ["impuestos"]], ["Dirección", ["dashboard","finanzas","resumen","presupuesto"]], ["Consulta", ["leyes","noticias","documentos","directorio","accesos"]]];
+    const NOMBRE = {tablero:"Cierre del mes", facturas:"Facturas y cuentas", conta:"Pólizas y catálogo", prestaciones:"Calculadora y prestaciones", dashboard:"Tablero directivo", finanzas:"Indicadores", resumen:"Resumen anual", expediente:"Expediente del mes", impuestos:"Declaraciones y pagos"};
     const vistas = document.querySelector(".views"); if(!vistas) return;
     const nav = document.createElement("aside"); nav.id = "sideNav"; nav.setAttribute("aria-label", "Secciones");
     nav.innerHTML = `<div class="marca"><i aria-hidden="true">C</i><b>Cierre mensual</b></div>`;
