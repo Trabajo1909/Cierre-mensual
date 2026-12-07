@@ -446,7 +446,7 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 192 · Conciliación: comisiones que son retiros normales</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 193 · Tarjetas CEDI: saldo inicial del encabezado</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button>
         <span class="year-nav">
@@ -3688,6 +3688,9 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     // Cada movimiento ocupa un bloque: la línea de la fecha, una arriba (inicio de la descripción y centavos) y una abajo (resto de la descripción)
     const movs = []; let tarjeta = "", dentro = false; const LS = L.lineas;
     const esFecha = tx => { const fm = tx.match(/^(\d{1,2})\s+([A-Za-z]{3,4})\.?\s+(\d{4})\b/); return fm && MS[fm[2].toUpperCase()] ? fm : null; };
+    // Columna "Balance general" (todas las tarjetas del titular): es la que cuadra con el saldo inicial del encabezado
+    const hdrGen = LS.flatMap(l=>l.items).find(i=>/Balance\s+general/i.test(i.s)) || LS.flatMap(l=>l.items.map((i,k)=>({...i, sig: l.items[k+1]}))).find(i=>/^Balance$/i.test(i.s.trim()) && i.sig && /^general$/i.test(i.sig.s.trim()));
+    const xGen = hdrGen ? hdrGen.x : null;
     LS.forEach((l, idx) => {
       const tx = l.texto.trim();
       const mt = tx.match(/DETALLE DE MOVIMIENTOS\s*\(Tarjeta\s+([^)]*)\)/i); if(mt){ tarjeta = mt[1].replace(/X{3,}/g,"…").trim(); dentro = true; return; }
@@ -3699,7 +3702,8 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       const enteros = l.items.filter(i=>/^\$[\d,]+(\.\d{2})?$/.test(i.s.trim())).sort((a,b)=>a.x-b.x);
       const cents = vecinos.flatMap(v=>v.items).filter(i=>/^\d{2}$/.test(i.s.trim()) && i.x > 400).sort((a,b)=>a.x-b.x);
       const val = (ent, cen) => { if(!ent) return null; const t = ent.s.replace(/[$,\s]/g,""); if(/\./.test(t)) return +t; return +t + (cen ? +cen.s/100 : 0); };
-      const monto = r2(val(enteros[0], cents.find(c=>enteros[1] ? c.x < enteros[1].x : true)) || 0), bal = enteros[1] ? r2(val(enteros[1], cents.find(c=>c.x > enteros[0].x + 40 && c.x > (enteros[1].x-10)))) : null;
+      const eBal = enteros.length > 1 ? (xGen!=null ? (enteros.slice(1).find(i=>Math.abs(i.x - xGen) < 70) || null) : enteros[enteros.length-1]) : null;
+      const monto = r2(val(enteros[0], cents.find(c=>enteros[1] ? c.x < enteros[1].x : true)) || 0), bal = eBal ? r2(val(eBal, cents.find(c=>c.x > eBal.x - 10 && c.x < eBal.x + 80))) : null;
       const descItems = its.filter(i=>i.x > 100 && i.x < 310 && !/^\d{2}$/.test(i.s.trim())).sort((a,b)=>((b._y ?? l.y) - (a._y ?? l.y)) || (a.x - b.x));
       const desc = descItems.map(i=>i.s).join(" ").replace(/\s+/g," ").trim();
       movs.push({seq: movs.length, fecha: `${fm[3]}-${String(MS[fm[2].toUpperCase()]).padStart(2,"0")}-${fm[1].padStart(2,"0")}`, tipo: tipoM, monto, comision: 0, nombre: desc, concepto: tarjeta ? `Tarjeta ${tarjeta}` : "", saldo: bal, id: `tj-${movs.length}-${fm[3]}${fm[2]}${fm[1]}-${Math.round(monto*100)}`});
@@ -3711,7 +3715,9 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     // Saldo inicial: con el primer movimiento que trae balance, quitando el efecto de los que van antes y no lo traen ("—")
     let saldoInicial = null; const kB = movs.findIndex(m=>m.saldo!=null);
     if(kB >= 0) saldoInicial = r2(previo(movs[kB]) - movs.slice(0,kB).reduce((s,m)=>s + (m.tipo==="dep" ? m.monto : -m.monto), 0));
-    const ing = sinAcento(T).match(/Ingresos\s+Egresos[\s\S]*?\$([\d,]+\.\d{2})\s+\$([\d,]+\.\d{2})/i);
+    const enc = sinAcento(T).match(/Saldo inicial\s+Ingresos\s+Egresos[\s\S]*?\$([\d,]+\.\d{2})\s+\$([\d,]+\.\d{2})\s+\$([\d,]+\.\d{2})/i);
+    if(enc) saldoInicial = numMx(enc[1]);
+    const ing = enc ? [null, enc[2], enc[3]] : sinAcento(T).match(/Ingresos\s+Egresos[\s\S]*?\$([\d,]+\.\d{2})\s+\$([\d,]+\.\d{2})/i);
     const sDep = r2(movs.filter(m=>m.tipo==="dep").reduce((s,m)=>s+m.monto,0)), sRet = r2(movs.filter(m=>m.tipo==="ret").reduce((s,m)=>s+m.monto,0));
     if(ing && (Math.abs(numMx(ing[1]) - sDep) > 0.009 || Math.abs(numMx(ing[2]) - sRet) > 0.009)) toast(`${file.name}: revisa los movimientos; leí ingresos ${money.format(sDep)} y egresos ${money.format(sRet)}, el PDF dice ${money.format(numMx(ing[1]))} y ${money.format(numMx(ing[2]))}.`);
     const saldoFinal = saldoInicial!=null ? r2(saldoInicial + movs.reduce((s,m)=>s + (m.tipo==="dep" ? m.monto : -m.monto), 0)) : (movs.length && movs[movs.length-1].saldo!=null ? movs[movs.length-1].saldo : null);
