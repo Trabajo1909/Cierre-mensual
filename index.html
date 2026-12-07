@@ -446,7 +446,7 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 191 · Cédulas para la declaración anual</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 192 · Conciliación: comisiones que son retiros normales</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button>
         <span class="year-nav">
@@ -2909,7 +2909,11 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   function emparejar(c){
     const bank = c.banco||[], aux = c.aux||[];
     const separaCom = bank.some(b=>+b.comision>0);
-    const auxCom = separaCom ? aux.filter(esComision) : [], auxRest = separaCom ? aux.filter(a=>!esComision(a)) : aux;
+    // Un movimiento del auxiliar que dice "comisión" pero tiene el mismo importe que un retiro normal del banco
+    // (por ejemplo, SIVALE) se empareja con ese retiro en lugar de irse a la bolsa de comisiones
+    const igualARetiro = a => bank.some(b=>b.tipo==="ret" && Math.abs((+b.monto||0)-(+a.abono||0))<0.005 && Math.abs(diasEntre(a.fecha,b.fecha))<=7);
+    const comDeAux = a => esComision(a) && !igualARetiro(a);
+    const auxCom = separaCom ? aux.filter(comDeAux) : [], auxRest = separaCom ? aux.filter(a=>!comDeAux(a)) : aux;
     const usedA = new Set(), usedB = new Set(), pairs = [], grupos = [];
     for(const g of (c.grupos||[])){
       const bs = (g.b||[]).map(id=>bank.find(x=>x.id===id)).filter(x=>x && !usedB.has(x.id)), as = (g.a||[]).map(id=>auxRest.find(x=>x.id===id)).filter(x=>x && !usedA.has(x.id));
