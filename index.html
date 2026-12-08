@@ -451,7 +451,7 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 208 · Resumen de la semana al abrir</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 209 · Respeta «No aplica» del tablero en bancos</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button>
         <span class="year-nav">
@@ -12374,6 +12374,20 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   try{ egModo = localStorage.getItem("egModo") || "mes"; }catch(_){}
   const EG_COL = {ok:["#2E7D32","#E8F3EA","✓","Listo"], pend:["#B98A1E","#FBF3DF","●","Falta"], mal:["#C62828","#FBE9E9","!","Atrasado"], sin:["#9A9893","#F2F1EE","—","Sin datos"], na:["#9A9893","#F2F1EE","·","No aplica"]};
   const EG_ORDEN = {mal:4, pend:3, ok:2, sin:1, na:0};
+  // Una cuenta no aplica en un mes si en el tablero su actividad está en «No aplica», o si todavía no empezaba (antes de su primer estado de cuenta)
+  function actividadDeCuenta(cta){
+    if(cta.actividad && actividades.some(a=>a.id===cta.actividad)) return cta.actividad;
+    const fuera = /^(tarjetas?|cedi|banco|cuenta|conciliacion|conciliar|cheques|empresarial)$/;
+    const T = normTxt(`${cta.titular||""} ${cta.nombre||""}`).split(" ").filter(w=>w.length>3 && !fuera.test(w));
+    if(!T.length) return null;
+    const cand = actividades.map(a=>({a, n: normTxt(a.nombre).split(" ")})).map(x=>({...x, k: T.filter(w=>x.n.includes(w)).length})).filter(x=>x.k>0).sort((p,q)=>q.k-p.k);
+    return cand.length ? cand[0].a.id : null;
+  }
+  function ctaNoAplica(cta, y, m){
+    if(y===year){ const act = actividadDeCuenta(cta); if(act){ const st = (estados[act]||{})[m] || (estados[act]||{})[String(m)]; if(st==="na") return true; } }
+    const mk = `${y}-${String(m).padStart(2,"0")}`, suyas = concs.filter(c=>c.cuenta===cta.id && (c.edoSubido || (c.banco||[]).length)).map(c=>`${c.anio}-${String(c.mes).padStart(2,"0")}`).sort();
+    return !!suyas.length && mk < suyas[0];
+  }
   function areasMes(y, m, cache){
     const f = money.format, mk = `${y}-${String(m).padStart(2,"0")}`, cy = now.getFullYear(), cm = now.getMonth()+1;
     const futuro = y > cy || (y===cy && m > cm), pasado = y < cy || (y===cy && m < cm);
@@ -12394,7 +12408,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       add(nom, venc ? "mal" : partes.length ? "pend" : "ok", partes.length ? `${verde} de ${fs.length} completas · ${partes.join(" · ")}` : `Se registró todo: ${fs.length} ${fs.length===1?"factura completa":"facturas completas"}.`, "facturas", null, its);
     }
     // Bancos
-    { const ctas = cuentasB.filter(c=>!c.inactiva); if(!ctas.length) add("Bancos y tarjetas", "sin", "No hay cuentas dadas de alta.", "bancos");
+    { const ctas = cuentasB.filter(c=>!c.inactiva && !ctaNoAplica(c, y, m)); if(!ctas.length && cuentasB.length) add("Bancos y tarjetas", "na", "Ninguna cuenta aplica este mes.", "bancos"); else if(!ctas.length) add("Bancos y tarjetas", "sin", "No hay cuentas dadas de alta.", "bancos");
       else { const mal = [], sinEdo = [], its = []; let ok = 0;
         ctas.forEach(cta=>{ const c = concDe(cta.id, y, m); if(!c || !(c.edoSubido || (c.banco||[]).length)){ sinEdo.push(cta.nombre); its.push({t: cta.nombre, s: "Falta subir el estado de cuenta", est: pasado?"mal":"pend", go:{tipo:"banco", id: cta.id}}); return; } const k = caratula(c); if(k.completa && Math.abs(k.dif) <= 0.009 && !k.porRevisar) ok++; else { const q = Math.abs(k.dif)>0.009?`diferencia de ${f(k.dif)}`:!k.completa?"falta el auxiliar":`${k.porRevisar} partidas por revisar`; mal.push(`${cta.nombre} (${q})`); its.push({t: cta.nombre, s: `Sin cuadrar: ${q}`, est: pasado?"mal":"pend", go:{tipo:"banco", id: cta.id}}); } });
         const partes = [sinEdo.length && `falta estado de cuenta: ${sinEdo.join(", ")}`, mal.length && `sin cuadrar: ${mal.join(", ")}`].filter(Boolean);
