@@ -451,7 +451,7 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 206 · Resumen general con detalle</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 207 · Pagos desde el banco, tablero automático y resumen semanal</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button>
         <span class="year-nav">
@@ -2141,7 +2141,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     t += `</tbody></table>`;
     const pp = tipoSel==="emitida" ? "cobrar" : "pagar";
     const leyenda = `<div class="semLeyenda"><span><i style="background:#2e7d32"></i>Completa: <strong>${semCuenta.verde}</strong></span><span><i style="background:#e0a800"></i>Parcialidad o falta algo: <strong>${semCuenta.amarillo}</strong></span><span><i style="background:#c62828"></i>Sin ${pp}: <strong>${semCuenta.rojo}</strong></span><span class="fsub" style="max-width:none">Completa = ${tipoSel==="emitida"?"cobrada":"pagada"} al 100%, con comprobante y póliza; en PPD también provisión y complemento.</span></div>`;
-    $("fsheet").innerHTML = (tipoSel==="recibida" ? htmlReembolsos() : "") + leyenda + t;
+    $("fsheet").innerHTML = htmlSugBanco() + (tipoSel==="recibida" ? htmlReembolsos() : "") + leyenda + t;
     $("fsheet").classList.toggle("readonly", !canWrite);
   }
 
@@ -2175,6 +2175,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     const edF = e.target.closest("[data-editab]"); if(edF){ const a = abonos.find(x=>x.id===edF.dataset.editab); const fx = a && facturas.find(x=>x.uuid===a.uuid); if(fx) abrirAbono(fx.id, a); return; }
     const tc = e.target.closest("[data-tercero]"); if(tc){ const f = facturas.find(x=>x.id===tc.dataset.tercero); if(f) abrirTercero(f); return; }
     if(await reemAccion(e)) return;
+    if(await sugBancoAccion(e)) return;
     const qp = e.target.closest("[data-quitarpagos]"); if(qp){ const f = facturas.find(x=>x.id===qp.dataset.quitarpagos); if(!f) return; const abs = abonos.filter(a=>a.uuid===f.uuid);
       if(!abs.length || !await confirmar(`¿Quitar ${abs.length===1?"el registro":"los "+abs.length+" registros"} de ${f.tipo==="emitida"?"cobro":"pago"} de esta factura (${abs.map(a=>`${fechaCorta(a.fecha)} ${money.format(+a.monto||0)}`).join(", ")})? La factura vuelve a quedar pendiente, con su saldo. Tu póliza en CONTPAQi no se toca.`)) return;
       try{ setSaving("Guardando…"); for(const a of abs){ await db.doc(`empresas/${empresa}/abonos/${a.id}`).delete(); if(a.reembolso) await db.doc(`empresas/${empresa}/reembolsos/${a.reembolso}`).delete().catch(()=>{}); } setSaving("Guardado"); toast("Listo: la factura quedó pendiente de pago."); }catch(err){ handleWriteError(err); } return; }
@@ -6152,6 +6153,29 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
         for(const [k2, act] of [["iva","determinacion-iva"],["isn","determinacion-isn"],["imss","prov-imss"],["resumen","resumen-cuentas"]]) if(pol[k2]) marcar(act, m);
         // Balanza: sin diferencias
         const b = balanzas[key]; if(b){ const rr = revisarBalanza(b); if(!difsBalanza(rr, year, m)) marcar("balanza", m); }
+        // Lista de cierre recomendada: se marcan solas cuando la app ve que ya está
+        if(m < (year < now.getFullYear() ? 13 : now.getMonth()+1)){
+          const porNom = (n, ok) => { const a = actividades.find(x=>normTxt(x.nombre)===normTxt(n)); if(a && ok) marcar(a.id, m); };
+          const vigM = facturas.filter(f=>vigente(f) && f.anio===year && f.mes===m), cfm = vigM.map(f=>({f, e: estadoContable(f, null, idx)}));
+          const ctasA = cuentasB.filter(c=>!c.inactiva), cm0 = ctasA.map(c=>concDe(c.id, year, m));
+          porNom("Descargar XML del mes de AdminXML y subirlos", vigM.length > 0);
+          porNom("Descargar y subir estados de cuenta de bancos y tarjetas", ctasA.length && cm0.every(c=>c && (c.edoSubido || (c.banco||[]).length)));
+          porNom("Exportar y subir auxiliares de bancos", ctasA.length && cm0.every(c=>c && (c.auxSubido || (c.aux||[]).length)));
+          porNom("Conciliar cada banco y tarjeta", ctasA.length && cm0.every(c=>{ if(!c || !(c.banco||[]).length) return false; const kk = caratula(c); return kk.completa && Math.abs(kk.dif)<=0.009 && !kk.porRevisar; }));
+          porNom("Revisar facturas canceladas y guardar sus acuses", !facturas.some(f=>!vigente(f) && f.anio===year && f.mes===m && !f.acuseCancel));
+          porNom("Provisionar facturas PPD emitidas y recibidas", polCQ[key] && cfm.filter(x=>x.f.metodo==="PPD").every(x=>x.e.prov || listo(x.f.prov)));
+          const pagosOk = t => polCQ[key] && cfm.filter(x=>x.f.tipo===t && x.e.tienePago).every(x=>x.e.pago || listo(x.f.ctrl));
+          porNom("Registrar ingresos (cobros) con su complemento", pagosOk("emitida") && cfm.filter(x=>x.f.tipo==="emitida" && x.f.metodo==="PPD" && x.e.cta.abonado>0).every(x=>x.e.cta.comp==="ok"));
+          porNom("Registrar egresos (pagos a proveedores, nómina, impuestos, comisiones)", pagosOk("recibida"));
+          porNom("Registrar facturas PUE del mes", polCQ[key] && cfm.filter(x=>x.f.metodo==="PUE").every(x=>x.e.pago || listo(x.f.ctrl)));
+          porNom("Revisar que todo tenga su póliza", polCQ[key] && cfm.every(x=>(x.f.metodo!=="PPD" || x.e.prov || listo(x.f.prov)) && (!x.e.tienePago || x.e.pago || listo(x.f.ctrl))));
+          porNom("Subir balanza y pólizas, y revisar la balanza", polCQ[key] && balanzas[key] && !difsBalanza(revisarBalanza(balanzas[key]), year, m));
+          let pend = []; try{ pend = (memo.__pend ||= pendientesImpuestos(year)).filter(p=>p.m===m); }catch(_){}
+          porNom("Presentar declaraciones del SAT e ISN y subir acuses", !pend.some(p=>p.o.clave!=="imss" && /Sin presentar/.test(p.sit)));
+          porNom("Presentar la DIOT", !!(declDe(year, m, "diot")||{}).presentada);
+          porNom("Pagar IMSS (SUA) e INFONAVIT", !!(declDe(year, m, "imss")||{}).pagada);
+          porNom("Anotar pendientes y preguntas", false);
+        }
         // Expediente
         const s = estadoExp(m); if(s.pol) marcar("polizas", m); if(licencias.length && s.inv) marcar("recopilar-invoices", m); if(s.drive) marcar("carpeta-final-drive", m);
       }
@@ -6161,6 +6185,27 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       }
     }catch(e){ console.error(e); }
     finally{ autoCorriendo = false; }
+    try{ guardarResumenSemanal(); }catch(e){ console.error(e); }
+  }
+  // Foto del resumen general que se guarda sola (máximo cada hora) para el aviso semanal
+  let resSemGuardado = {};
+  setTimeout(()=>{ try{ guardarResumenSemanal(); }catch(_){} }, 8000); setInterval(()=>{ try{ guardarResumenSemanal(); }catch(_){} }, 600000);
+  async function guardarResumenSemanal(){
+    if(!db || !canWrite || !empresa || !facLoaded || !abLoaded || !bkLoaded) return;
+    const k0 = `${empresa}`; if(resSemGuardado[k0] && Date.now() - resSemGuardado[k0] < 3600000) return;
+    const cache = {imp:{}, imss:{}}, idx = indices(), f = money.format, cy = now.getFullYear(), cm = now.getMonth()+1;
+    const meses = [[cm===1?cy-1:cy, cm===1?12:cm-1], [cy, cm]];
+    const R = {}, ab = t => facturas.filter(x=>x.tipo===t && vigente(x)).map(x=>({x, r: semFactura(x, estadoContable(x, null, idx))}));
+    const Rr = ab("recibida"), Re = ab("emitida"), sal = L => r2(L.filter(z=>z.r.saldo>0).reduce((s,z)=>s+z.r.saldo,0));
+    meses.forEach(([y,m])=>{ R[`${y}-${String(m).padStart(2,"0")}`] = areasMes(y, m, cache).filter(a=>a.estado==="mal"||a.estado==="pend").map(a=>({area: a.area, estado: a.estado, det: a.det, items: a.items.slice(0,15).map(i=>`${i.t}${i.s?` — ${i.s}`:""}`)})); });
+    let imp = []; try{ for(const y of [cy-1, cy]) imp = imp.concat(pendientesImpuestos(y).map(p=>({mes: `${y}-${String(p.m).padStart(2,"0")}`, nombre: p.o.nombre, situacion: p.sit, total: p.total, vence: p.vence}))); }catch(_){}
+    const doc = {actualizado: new Date().toISOString(), empresa: empresaNombre,
+      porPagar: sal(Rr), facturasPorPagar: Rr.filter(z=>z.r.saldo>0).length, vencidasPorPagar: Rr.filter(z=>z.r.vencida).length,
+      porCobrar: sal(Re), facturasPorCobrar: Re.filter(z=>z.r.saldo>0).length, vencidasPorCobrar: Re.filter(z=>z.r.vencida).length,
+      pagadasConFaltantes: Rr.concat(Re).filter(z=>z.r.saldo===0 && z.r.sem==="amarillo").length,
+      impuestosPendientes: imp.slice(0,40), meses: R};
+    resSemGuardado[k0] = Date.now();
+    try{ await db.doc(`empresas/${empresa}/config/resumenSemanal`).set(doc); }catch(e){ console.error(e); }
   }
 
   // ---------- Notas y pendientes ----------
@@ -12501,6 +12546,48 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       tabModo = "tabla"; render(); }
   });
 
+  // ---------- Pagos y cobros encontrados en los estados de cuenta (se registran con un clic) ----------
+  function sugerenciasBanco(tipo){
+    const usados = new Set(abonos.map(a=>a.bancoMov).filter(Boolean)), idx = indices(), lado = tipo==="emitida" ? "dep" : "ret";
+    const tok = t => new Set(normTxt(t||"").split(" ").filter(w=>w.length>3 && !/^(sa|de|cv|sapi|rl|srl|sas)$/.test(w)));
+    const movs = []; concs.forEach(c=>(c.banco||[]).forEach(b=>{ if(b.tipo===lado && !usados.has(b.id) && +b.monto>0) movs.push({b, cta: cuentasB.find(x=>x.id===c.cuenta)}); }));
+    if(!movs.length) return [];
+    const cand = [];
+    facturas.filter(f=>f.tipo===tipo && vigente(f)).forEach(f=>{ const c = cuentaDe(f, idx); if(!(c.saldo > 0.5)) return; const no = new Set(f.bancoNo||[]), T = tok(f.nombre);
+      movs.forEach(({b, cta})=>{ if(no.has(b.id)) return; const d = diasEntre(String(f.fecha).slice(0,10), b.fecha); if(d < -5 || d > 200) return;
+        const exacto = Math.abs(+b.monto - c.saldo) <= 0.5 || Math.abs(+b.monto - (+f.total||0)) <= 0.5; if(!exacto || +b.monto > c.saldo + 0.5) return;
+        const B = tok(`${b.nombre} ${b.concepto}`), comun = [...T].filter(w=>B.has(w)).length, folio = f.folio && normTxt(`${b.nombre} ${b.concepto}`).includes(normTxt(f.folio));
+        cand.push({f, b, cta, saldo: c.saldo, score: comun*10 + (folio?25:0) - Math.abs(d)/30, nombreOk: comun>0 || folio}); }); });
+    cand.sort((a,b)=>b.score-a.score);
+    const usF = new Set(), usB = new Set(), out = [];
+    for(const x of cand){ if(usF.has(x.f.id) || usB.has(x.b.id)) continue; usF.add(x.f.id); usB.add(x.b.id); out.push(x); }
+    return out.sort((a,b)=>String(a.b.fecha).localeCompare(String(b.b.fecha)));
+  }
+  function htmlSugBanco(){
+    let S = []; try{ S = sugerenciasBanco(tipoSel); }catch(err){ console.error(err); }
+    if(!S.length) return ""; const f = money.format, verbo = tipoSel==="emitida" ? "cobro" : "pago";
+    return `<div class="bpanel" style="margin-bottom:14px;border-left:4px solid #2E7D32"><h3>${tipoSel==="emitida"?"Cobros":"Pagos"} encontrados en tus estados de cuenta (${S.length})<small>Movimientos del banco con el mismo importe que una factura con saldo. Revisa y regístralos con un clic; quedan ligados al movimiento del banco.</small></h3>
+      ${canWrite && S.filter(x=>x.nombreOk).length > 1 ? `<div style="padding:0 14px 6px"><button class="btn sm primary" data-sbtodos="1">Registrar los ${S.filter(x=>x.nombreOk).length} que coinciden también en nombre</button></div>` : ""}
+      <div class="sheet" style="border:none;border-radius:0"><table class="decl"><tbody>${S.slice(0,60).map((x,i)=>`<tr><td><strong>${esc(x.f.nombre||"—")}</strong>${x.f.folio?` · ${esc(x.f.folio)}`:""}<div class="fsub" style="max-width:none">Factura del ${fechaCorta(x.f.fecha)} ${String(x.f.fecha).slice(0,4)} · saldo ${f(x.saldo)}</div></td>
+        <td>${x.nombreOk ? '<span class="st pagado" style="font-size:11px">coincide nombre</span>' : '<span class="st parcial" style="font-size:11px">solo coincide el importe</span>'}<div class="fsub" style="max-width:none">${esc(x.cta ? x.cta.nombre : "Banco")} · ${fechaCorta(x.b.fecha)} ${String(x.b.fecha).slice(0,4)} · ${esc(`${x.b.nombre||""} ${x.b.concepto||""}`.trim().slice(0,80))}</div></td>
+        <td class="num"><strong>${f(+x.b.monto)}</strong></td>
+        <td style="text-align:right;white-space:nowrap">${canWrite?`<button class="btn sm" data-sbok="${i}">Registrar ${verbo}</button> <button class="linkbtn" data-sbno="${i}">no es</button>`:""}</td></tr>`).join("")}</tbody></table></div></div>`;
+  }
+  async function registrarDeBanco(x){
+    const id = `ab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`, monto = r2(Math.min(+x.b.monto, x.saldo));
+    await db.doc(`empresas/${empresa}/abonos/${id}`).set({tipo: x.f.tipo==="emitida"?"cobro":"pago", uuid: x.f.uuid, fecha: x.b.fecha, monto, nota: `Del estado de cuenta ${x.cta ? x.cta.nombre : ""}: ${`${x.b.nombre||""} ${x.b.concepto||""}`.trim()}`.slice(0,200), nombre: x.f.nombre, bancoMov: x.b.id, cuentaBanco: x.cta ? x.cta.id : null});
+  }
+  async function sugBancoAccion(e){
+    const ok = e.target.closest("[data-sbok]"), no = e.target.closest("[data-sbno]"), todos = e.target.closest("[data-sbtodos]"); if(!ok && !no && !todos) return false;
+    const S = sugerenciasBanco(tipoSel);
+    try{
+      if(ok){ const x = S[+ok.dataset.sbok]; if(x){ ok.disabled = true; await registrarDeBanco(x); toast(`${x.f.tipo==="emitida"?"Cobro":"Pago"} de ${x.f.nombre} registrado: ${money.format(+x.b.monto)}.`); } }
+      if(no){ const x = S[+no.dataset.sbno]; if(x){ await db.doc(`empresas/${empresa}/facturas/${x.f.id}`).update({bancoNo: [...(x.f.bancoNo||[]), x.b.id]}); x.f.bancoNo = [...(x.f.bancoNo||[]), x.b.id]; renderFacturas(); } }
+      if(todos){ const L = S.filter(x=>x.nombreOk); if(!await confirmar(`¿Registro ${L.length} ${tipoSel==="emitida"?"cobros":"pagos"} tomados de tus estados de cuenta? Cada uno queda ligado a su movimiento del banco y lo puedes quitar después.`)) return true;
+        todos.disabled = true; let n = 0; for(const x of L){ try{ await registrarDeBanco(x); n++; }catch(_){} } toast(`Listo: ${n} registrados.`); }
+    }catch(err){ handleWriteError(err); }
+    return true;
+  }
   // ---------- Facturas pagadas por un tercero: el proveedor queda pagado y se lleva el reembolso pendiente ----------
   let reembolsos = [], unsubReem = null;
   function subscribeReembolsos(){ if(unsubReem) unsubReem(); reembolsos = []; if(!db || !empresa) return;
