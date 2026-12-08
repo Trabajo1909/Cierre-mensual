@@ -451,7 +451,7 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 200 · Calculadora en cada prestación</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 202 · Trabajadores no dados de alta</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button>
         <span class="year-nav">
@@ -11430,14 +11430,16 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     factor: [["sal","Salario diario",500],["anios","Años cumplidos de antigüedad",1],["agui","Días de aguinaldo",15],["pct","Prima vacacional %",25]] }; };
   function htmlPCalc(k){
     const cs = PC_CAMPOS()[k] || [], v = pcVal[k] || {};
+    const tp = pcVal.__tipo || "imss";
     return `<div class="pcBox" style="border:1px solid var(--line);border-radius:10px;background:var(--card,#fff);padding:10px 12px;margin-top:4px">
+      <div class="seg" style="margin-bottom:10px">${[["imss","Dado de alta (IMSS)"],["asim","Asimilado a salarios"],["ext","No dado de alta (pago sin recibo)"]].map(([t,x])=>`<button data-pctipo="${t}" data-pck="${k}" aria-pressed="${tp===t}">${x}</button>`).join("")}</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px">${cs.map(([id, lab, d, tipo, ops])=>`<div><label style="margin:0 0 2px;font-size:12px">${esc(lab)}</label>${tipo==="sel" ? `<select data-pc="${k}" data-pcf="${id}">${ops.map(([ov,ot])=>`<option value="${ov}" ${(v[id] ?? d)===ov?"selected":""}>${esc(ot)}</option>`).join("")}</select>` : `<input data-pc="${k}" data-pcf="${id}" type="${tipo||"number"}" ${tipo?"":'step="any"'} value="${esc(String(v[id] ?? d))}" ${id==="mens" && !(v[id]??"") ? 'placeholder="opcional"' : ""}>`}</div>`).join("")}</div>
       <div data-pcres="${k}" style="margin-top:10px"></div></div>`;
   }
   function calcPC(k){
     const out = document.querySelector(`[data-pcres="${k}"]`); if(!out) return;
-    const v = {}; document.querySelectorAll(`[data-pc="${k}"]`).forEach(i=>{ v[i.dataset.pcf] = i.type==="date" ? i.value : i.value; });
-    pcVal[k] = v; try{ localStorage.setItem("pcVal", JSON.stringify(pcVal)); }catch(_){}
+    const v = {}; document.querySelectorAll(`[data-pc="${k}"]`).forEach(i=>{ v[i.dataset.pcf] = i.value; });
+    pcVal[k] = v; const tipoT = pcVal.__tipo || "imss"; try{ localStorage.setItem("pcVal", JSON.stringify(pcVal)); }catch(_){}
     const n = x => +String(x||"").replace(/[$,\s]/g,"") || 0, f = money.format, U = +prestV.uma, S = +prestV.smg, UA = r2(U*30.4*12), A = +prestV.anio || 2026;
     const L = [], add = (c, imp, nota="", fuerte=false) => L.push([c, imp, nota, fuerte]);
     let nota = "";
@@ -11554,8 +11556,42 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       add("Días de vacaciones", dv, "", false, "n"); add("Factor de integración", Math.round(fac*10000)/10000, `1 + (${ag} + ${dv} × ${Math.round(pct*100)}%) ÷ 365`, false, "n"); add("Salario diario integrado (SDI)", sdi, `${f(sal)} × ${fac.toFixed(4)}${r2(sal*fac) > r2(U*25) ? " (tope 25 UMA)" : ""}`, true);
       nota = "Si das vales, premios u otras prestaciones que integran, súmalas al SDI (ver su calculadora).";
     }
+    // Asimilados y sin relación laboral: no hay prestaciones de ley; si se paga, se trata distinto
+    if(tipoT!=="imss"){
+      const NOMBRE = {agui:"aguinaldo", vac:"vacaciones", pvac:"prima vacacional", pdom:"prima dominical", hext:"horas extra", fest:"días de descanso trabajados", ptu:"PTU", vales:"vales de despensa", fahorro:"fondo de ahorro", premios:"premios de asistencia y puntualidad", alim:"alimentación y habitación", pant:"prima de antigüedad", indem:"indemnización", factor:"factor de integración"}[k];
+      if(tipoT==="ext"){
+        const avisoExt = `<strong>Sí le toca por ley.</strong> Aunque no esté dado de alta, si trabaja para la empresa con horario y bajo sus órdenes hay relación laboral (LFT arts. 20 y 21), así que tiene derecho a esta prestación. Pero al pagarse sin recibo de nómina timbrado, <strong>no es deducible</strong> y la empresa queda expuesta ante el IMSS y el SAT (cuotas omitidas, ISR no retenido y multas).`;
+        if(["vales","fahorro","premios","alim","factor"].includes(k)){
+          out.innerHTML = `<div style="border-left:4px solid #c62828;background:rgba(198,40,40,.07);padding:8px 10px;border-radius:6px;max-width:720px;font-size:13.5px"><strong>No aplica.</strong> ${k==="factor"||k==="premios"||k==="alim" ? "Esto sirve para calcular el salario del IMSS, y sin alta no hay salario integrado." : "Las exenciones de previsión social solo existen si se timbra la nómina."} Lo que se le dé es un pago más, no deducible.</div>`; return; }
+        L.splice(0, L.length, ...L.filter(x=>!/^(Exento|Gravado|ISR estimado|Neto a pagar|Integra|Tope que no integra)/.test(x[0])));
+        const iF = L.findIndex(x=>x[3]), impE = iF>=0 ? L[iF][1] : 0; if(iF>=0) L.splice(iF+1);
+        add("Lo que se le paga (sin recibo)", impE, "no se retiene ISR ni se paga IMSS", true);
+        add("No deducible para la empresa", impE, "sin CFDI de nómina no se puede deducir (LISR art. 27 fr. V)");
+        add("ISR de más que paga la empresa", r2(impE*0.30), "30% del pago que no puede deducir");
+        nota = ""; var avisoTxt = avisoExt;
+      } else {
+      const esAsim = tipoT==="asim", quien = esAsim ? "un asimilado a salarios" : "alguien sin relación laboral (honorarios)";
+      const aviso = t => `<div style="border-left:4px solid #e0a800;background:rgba(224,168,0,.10);padding:8px 10px;border-radius:6px;max-width:720px;font-size:13.5px">${t}</div>`;
+      if(!["agui","vac","pvac","pdom","hext","fest"].includes(k)){
+        out.innerHTML = aviso(`<strong>No aplica.</strong> ${k==="factor"||k==="premios"||k==="alim" ? `No hay IMSS para ${quien}, así que no hay salario integrado.` : k==="ptu" ? `La PTU es solo para trabajadores con relación laboral (LFT art. 117); ${quien} no participa.` : k==="pant"||k==="indem" ? `La ${NOMBRE} es de la Ley Federal del Trabajo; ${quien} no tiene derecho a ella.` : `Las exenciones de previsión social (LISR art. 93 fr. VIII y XI) son para trabajadores; a ${quien} se le grava todo lo que reciba.`}`);
+        return;
+      }
+      const i0 = L.findIndex(x=>x[3]); const imp = i0>=0 ? L[i0][1] : 0; L.splice(i0+1); nota = "";
+      if(esAsim){
+        add("Gravado de ISR (todo)", imp, "a los asimilados no les aplican las exenciones de los trabajadores");
+        const isr = isrExtra(imp, v.mens); if(isr!=null){ add("ISR estimado a retener", -isr, "tarifa art. 96, sin subsidio para el empleo"); add("Neto a pagar", r2(imp - isr), "", true); }
+        add("IMSS", 0, "no hay cuotas: los asimilados no se dan de alta");
+        var avisoTxt = `<strong>No es obligatorio.</strong> Un asimilado no tiene ${NOMBRE} por ley. Si la empresa decide pagárselo, es un pago más de asimilados: se timbra en el CFDI de nómina y todo es gravado.${n(v.mens)?"":" Captura el pago mensual en «Sueldo mensual» para ver el ISR."}`;
+      } else {
+        const iva = r2(imp*0.16), rIsr = r2(imp*0.10), rIva = r2(imp*0.16*2/3);
+        add("IVA 16%", iva); add("Retención de ISR 10%", -rIsr, "si es RESICO, 1.25%"); add("Retención de IVA (2/3)", -rIva); add("Neto a pagar", r2(imp + iva - rIsr - rIva), "", true);
+        var avisoTxt = `<strong>No aplica.</strong> Alguien sin relación laboral no tiene ${NOMBRE}. Si se le quiere dar un pago extra, debe facturarlo como honorarios (con IVA y retenciones si es persona física). Este es el ejemplo de ese pago.`;
+      }
+      L.forEach(x=>{ if(x[0]==="Aguinaldo"||x[0]==="Prima vacacional"||x[0]==="Importe") x[0] = `${x[0]} (si se decide pagar)`; });
+      }
+    }
     const esNum = c => /^(Días|Factor|Antigüedad)/.test(c);
-    out.innerHTML = `<table class="decl" style="width:100%;max-width:720px"><tbody>${L.map(([c, imp, nt, fu])=>`<tr${fu?' style="background:var(--group)"':""}><td>${fu?`<strong>${esc(c)}</strong>`:esc(c)}${nt?`<div class="fsub" style="max-width:none;white-space:normal">${esc(nt)}</div>`:""}</td><td class="num ${imp<0?"late":""}" style="white-space:nowrap">${fu?"<strong>":""}${esNum(c) ? imp : f(imp)}${fu?"</strong>":""}</td></tr>`).join("")}</tbody></table>${nota?`<div class="fsub" style="max-width:720px;white-space:normal;margin-top:6px">${esc(nota)}</div>`:""}`;
+    out.innerHTML = (tipoT!=="imss" && typeof avisoTxt!=="undefined" ? `<div style="border-left:4px solid ${tipoT==="ext"?"#c62828":"#e0a800"};background:${tipoT==="ext"?"rgba(198,40,40,.07)":"rgba(224,168,0,.10)"};padding:8px 10px;border-radius:6px;max-width:720px;font-size:13.5px;margin-bottom:8px">${avisoTxt}</div>` : "") + `<table class="decl" style="width:100%;max-width:720px"><tbody>${L.map(([c, imp, nt, fu])=>`<tr${fu?' style="background:var(--group)"':""}><td>${fu?`<strong>${esc(c)}</strong>`:esc(c)}${nt?`<div class="fsub" style="max-width:none;white-space:normal">${esc(nt)}</div>`:""}</td><td class="num ${imp<0?"late":""}" style="white-space:nowrap">${fu?"<strong>":""}${esNum(c) ? imp : f(imp)}${fu?"</strong>":""}</td></tr>`).join("")}</tbody></table>${nota?`<div class="fsub" style="max-width:720px;white-space:normal;margin-top:6px">${esc(nota)}</div>`:""}`;
   }
   // ---------- Prestaciones, exenciones y finiquitos (referencia rápida + calculadora) ----------
   const PREST_DEF = {uma: 117.31, umaAnt: 113.14, smg: 315.04, zlfn: 440.87, anio: 2026};
@@ -11649,7 +11685,8 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     if(e.target.dataset.pc) calcPC(e.target.dataset.pc);
   });
   $("prestbody").addEventListener("change", e => { if(/^fq/.test(e.target.id)) calcFiniquito(); if(e.target.dataset.cn) calcNomina(); if(e.target.dataset.pc) calcPC(e.target.dataset.pc); });
-  $("prestbody").addEventListener("click", e => { const pc = e.target.closest("[data-pcalc]"); if(pc){ const k = pc.dataset.pcalc; pcAbiertos.has(k) ? pcAbiertos.delete(k) : pcAbiertos.add(k); renderPrestaciones(); if(pcAbiertos.has(k)){ const r = document.querySelector(`[data-pcres="${k}"]`); if(r) r.closest(".pcBox").scrollIntoView({block:"nearest", behavior:"smooth"}); } return; }
+  $("prestbody").addEventListener("click", e => { const pt = e.target.closest("[data-pctipo]"); if(pt){ pcVal.__tipo = pt.dataset.pctipo; try{ localStorage.setItem("pcVal", JSON.stringify(pcVal)); }catch(_){} document.querySelectorAll("[data-pctipo]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.pctipo===pcVal.__tipo)); pcAbiertos.forEach(calcPC); return; }
+    const pc = e.target.closest("[data-pcalc]"); if(pc){ const k = pc.dataset.pcalc; pcAbiertos.has(k) ? pcAbiertos.delete(k) : pcAbiertos.add(k); renderPrestaciones(); if(pcAbiertos.has(k)){ const r = document.querySelector(`[data-pcres="${k}"]`); if(r) r.closest(".pcBox").scrollIntoView({block:"nearest", behavior:"smooth"}); } return; }
     const t = e.target.closest("[data-cntipo]"); if(t){ cnTipo = t.dataset.cntipo; renderPrestaciones(); return; } if(e.target.closest("#prestReset")){ prestV = {...PREST_DEF}; try{ localStorage.removeItem("prestV"); }catch(_){} renderPrestaciones(); } });
 
   // ---------- Leyes: tus PDF y los artículos más usados ----------
