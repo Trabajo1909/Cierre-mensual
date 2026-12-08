@@ -451,7 +451,7 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 199 · Semáforo completo</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 200 · Calculadora en cada prestación</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button>
         <span class="year-nav">
@@ -11409,6 +11409,154 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   const tablaCN = (L, extras, nota) => { const f = money.format; return `<table class="decl" style="width:100%"><tbody>${L.map(([c, v, n])=>`<tr><td>${esc(c)}${n?`<div class="fsub" style="max-width:none;white-space:normal">${esc(n)}</div>`:""}</td><td class="num ${v<0?"late":""}">${f(v)}</td></tr>`).join("")}
     ${extras.map(([c,v,n])=>`<tr style="background:var(--group)"><td><strong>${c}</strong>${n?`<div class="fsub" style="max-width:none;white-space:normal">${esc(n)}</div>`:""}</td><td class="num"><strong>${f(v)}</strong></td></tr>`).join("")}</tbody></table>${nota?`<div class="fsub" style="max-width:none;white-space:normal;margin-top:6px">${esc(nota)}</div>`:""}`; };
 
+  // ---------- Calculadoras por prestación (botón «Calcular» en cada concepto) ----------
+  const PC_KEY = {"Aguinaldo":"agui", "Vacaciones":"vac", "Prima vacacional":"pvac", "Prima dominical":"pdom", "Horas extra":"hext", "Descanso semanal o festivo trabajado":"fest", "PTU":"ptu", "Vales de despensa":"vales", "Fondo de ahorro":"fahorro", "Premios de asistencia y puntualidad":"premios", "Alimentación y habitación":"alim", "Prima de antigüedad":"pant", "Indemnización por despido injustificado":"indem", "Factor de integración (SDI)":"factor"};
+  const pcAbiertos = new Set();
+  let pcVal = {}; try{ pcVal = JSON.parse(localStorage.getItem("pcVal")||"{}"); }catch(_){}
+  const PC_CAMPOS = () => { const a = +prestV.anio || 2026, MODO = ["modo","Cálculo","prop","sel",[["prop","Proporcional (días trabajados)"],["comp","Año completo"]]]; return {
+    agui: [MODO,["sal","Salario diario",500],["dias","Días de aguinaldo",15],["ing","Fecha de ingreso",`${a}-03-01`,"date"],["hasta","Hasta (fecha de baja o 31 dic)",`${a}-12-31`,"date"],["faltas","Faltas o incapacidades (días)",0],["mens","Sueldo mensual (para el ISR)",""]],
+    vac: [MODO,["sal","Salario diario",500],["ing","Fecha de ingreso",`${a-2}-03-01`,"date"],["corte","Fecha de corte (baja o hoy)",hoyISO,"date"],["tom","Días ya tomados de este periodo",0]],
+    pvac: [MODO,["sal","Salario diario",500],["ing","Fecha de ingreso",`${a-2}-03-01`,"date"],["corte","Fecha de corte (baja o hoy)",hoyISO,"date"],["pct","Prima vacacional %",25],["mens","Sueldo mensual (para el ISR)",""]],
+    pdom: [["sal","Salario diario",500],["dom","Domingos trabajados en el periodo",1]],
+    hext: [["sal","Salario diario",500],["horas","Horas extra en la semana",6],["sm","¿Gana el salario mínimo? (1 = sí, 0 = no)",0]],
+    fest: [["sal","Salario diario",500],["dias","Días de descanso o festivos trabajados",1],["sm","¿Gana el salario mínimo? (1 = sí, 0 = no)",0]],
+    ptu: [["util","Utilidad fiscal de la empresa",500000],["totDias","Días trabajados de TODOS los trabajadores",3650],["totSal","Salarios pagados a TODOS en el año",1500000],["dias","Días trabajados del trabajador",365],["salAnual","Salario del trabajador en el año",150000],["sal","Salario diario del trabajador",410],["prom","Promedio de PTU de los últimos 3 años (si lo hay)",0],["mens","Sueldo mensual (para el ISR)",""]],
+    vales: [["vales","Vales al mes",1500],["mens","Sueldo mensual",15000],["dias","Días del mes",30.4]],
+    fahorro: [["mens","Sueldo mensual",15000],["pct","Aportación de la empresa %",13],["igual","¿El trabajador aporta igual? (1 = sí, 0 = no)",1]],
+    premios: [["sbc","Salario base de cotización diario",525],["dias","Días del periodo",30.4],["asis","Premio de asistencia del periodo",500],["punt","Premio de puntualidad del periodo",500]],
+    alim: [["paga","¿Cuánto paga el trabajador al día por cada una?",0],["cuantas","Cuántas da (1 = alimentación o habitación, 2 = ambas)",1],["dias","Días del periodo",30.4]],
+    pant: [["sal","Salario diario",500],["ing","Fecha de ingreso",`${a-5}-03-01`,"date"],["baja","Fecha de baja",hoyISO,"date"]],
+    indem: [["sal","Salario diario",500],["fac","Factor de integración",1.0493],["ing","Fecha de ingreso",`${a-5}-03-01`,"date"],["baja","Fecha de baja",hoyISO,"date"],["v20","¿Incluir 20 días por año? (1 = sí, 0 = no)",0]],
+    factor: [["sal","Salario diario",500],["anios","Años cumplidos de antigüedad",1],["agui","Días de aguinaldo",15],["pct","Prima vacacional %",25]] }; };
+  function htmlPCalc(k){
+    const cs = PC_CAMPOS()[k] || [], v = pcVal[k] || {};
+    return `<div class="pcBox" style="border:1px solid var(--line);border-radius:10px;background:var(--card,#fff);padding:10px 12px;margin-top:4px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px">${cs.map(([id, lab, d, tipo, ops])=>`<div><label style="margin:0 0 2px;font-size:12px">${esc(lab)}</label>${tipo==="sel" ? `<select data-pc="${k}" data-pcf="${id}">${ops.map(([ov,ot])=>`<option value="${ov}" ${(v[id] ?? d)===ov?"selected":""}>${esc(ot)}</option>`).join("")}</select>` : `<input data-pc="${k}" data-pcf="${id}" type="${tipo||"number"}" ${tipo?"":'step="any"'} value="${esc(String(v[id] ?? d))}" ${id==="mens" && !(v[id]??"") ? 'placeholder="opcional"' : ""}>`}</div>`).join("")}</div>
+      <div data-pcres="${k}" style="margin-top:10px"></div></div>`;
+  }
+  function calcPC(k){
+    const out = document.querySelector(`[data-pcres="${k}"]`); if(!out) return;
+    const v = {}; document.querySelectorAll(`[data-pc="${k}"]`).forEach(i=>{ v[i.dataset.pcf] = i.type==="date" ? i.value : i.value; });
+    pcVal[k] = v; try{ localStorage.setItem("pcVal", JSON.stringify(pcVal)); }catch(_){}
+    const n = x => +String(x||"").replace(/[$,\s]/g,"") || 0, f = money.format, U = +prestV.uma, S = +prestV.smg, UA = r2(U*30.4*12), A = +prestV.anio || 2026;
+    const L = [], add = (c, imp, nota="", fuerte=false) => L.push([c, imp, nota, fuerte]);
+    let nota = "";
+    const isrExtra = (grav, mens) => { if(!(grav>0)) return null; const m = n(mens); if(!m) return null; const sin = isrMensual(m).isr, con = isrMensual(m + grav).isr; return r2(con - sin); };
+    const exGr = (imp, ex) => { const e = Math.min(imp, ex); add("Exento de ISR", r2(e)); add("Gravado de ISR", r2(imp - e)); return r2(imp - e); };
+    const anios = (ing, baja) => ing && baja && baja >= ing ? ((deIso(baja) - deIso(ing))/86400000 + 1)/365 : 0;
+    if(k==="agui"){
+      const sal = n(v.sal), d = n(v.dias)||15, comp = v.modo==="comp", fin = v.hasta || `${A}-12-31`, ini = v.ing && v.ing > `${A}-01-01` ? v.ing : `${A}-01-01`;
+      const diasAnio = comp ? 365 : Math.max(0, Math.min(365, Math.round((deIso(fin) - deIso(ini))/86400000 + 1) - n(v.faltas)));
+      const diasAg = comp ? d : r2(d * diasAnio / 365), imp = r2(sal * diasAg);
+      if(comp) add("Días de aguinaldo", d, "año completo trabajado");
+      else { add("Días trabajados en el año", diasAnio, `del ${fechaCorta(ini)} al ${fechaCorta(fin)}${n(v.faltas)?` menos ${n(v.faltas)} faltas`:""}`); add("Días de aguinaldo que le tocan", diasAg, `${d} × ${diasAnio} ÷ 365`); }
+      add("Aguinaldo", imp, `${f(sal)} × ${diasAg} días`, true);
+      const g = exGr(imp, r2(U*30)); L[L.length-2][2] = `hasta 30 UMA: ${f(r2(U*30))}`;
+      const isr = isrExtra(g, v.mens); if(isr!=null){ add("ISR estimado a retener", -isr, `tarifa art. 96 sobre sueldo + parte gravada, menos el ISR del sueldo solo`); add("Neto a pagar", r2(imp - isr), "", true); }
+      nota = "Se paga a más tardar el 20 de diciembre. Si no capturas el sueldo mensual, no calculo el ISR. También puedes usar el procedimiento del art. 174 del Reglamento de la LISR, que a veces da menos ISR.";
+    }
+    // Vacaciones: completo = días del año de servicio; proporcional = parte desde el último aniversario
+    const vacDe = (ing, corte, comp) => { if(!ing || !corte || corte < ing) return null;
+      const i = deIso(ing), c = deIso(corte), an = ((c - i)/86400000 + 1)/365, ac = Math.floor(an);
+      let av = new Date(c.getFullYear(), i.getMonth(), i.getDate()); if(av > c) av = new Date(c.getFullYear()-1, i.getMonth(), i.getDate()); if(av < i) av = i;
+      const desde = Math.round((c - av)/86400000) + 1;
+      if(comp){ const dv = diasVacaciones(Math.max(1, ac)); return {dias: dv, dv, txt: `${Math.max(1,ac)} año${Math.max(1,ac)===1?"":"s"} cumplido${Math.max(1,ac)===1?"":"s"}: ${dv} días (LFT art. 76)`, an}; }
+      const dv = diasVacaciones(ac + 1), dias = r2(dv * desde / 365); return {dias, dv, txt: `${dv} días del año de servicio ${ac+1} × ${desde} días desde el ${av.getDate()} ${ABR[av.getMonth()].toLowerCase()} ${av.getFullYear()} ÷ 365`, an}; };
+    if(k==="vac"){
+      const sal = n(v.sal), r = vacDe(v.ing, v.corte, v.modo==="comp");
+      if(!r){ out.innerHTML = '<div class="fsub">Captura la fecha de ingreso y la de corte.</div>'; return; }
+      const pend = Math.max(0, r2(r.dias - n(v.tom)));
+      add("Antigüedad (años)", r2(r.an)); add("Días de vacaciones", r.dias, r.txt);
+      if(n(v.tom)) add("Días pendientes", pend, `${r.dias} − ${n(v.tom)} tomados`);
+      add("Importe", r2(pend*sal), `${pend} días × ${f(sal)}`, true);
+      add("Prima vacacional mínima (25%)", r2(pend*sal*0.25), "abre «Prima vacacional» para el detalle");
+      nota = "Proporcional: lo que se ha generado desde el último aniversario (para finiquitos). Año completo: lo que le toca al cumplir el año. Se pagan como salario (gravado).";
+    }
+    if(k==="pvac"){
+      const sal = n(v.sal), r = vacDe(v.ing, v.corte, v.modo==="comp"), pct = (n(v.pct)||25)/100;
+      if(!r){ out.innerHTML = '<div class="fsub">Captura la fecha de ingreso y la de corte.</div>'; return; }
+      const imp = r2(sal*r.dias*pct);
+      add("Días de vacaciones", r.dias, r.txt); add("Prima vacacional", imp, `${f(sal)} × ${r.dias} días × ${Math.round(pct*100)}%`, true);
+      const g = exGr(imp, r2(U*15)); L[L.length-2][2] = `hasta 15 UMA al año: ${f(r2(U*15))}`;
+      const isr = isrExtra(g, v.mens); if(isr!=null){ add("ISR estimado a retener", -isr); add("Neto a pagar", r2(imp - isr), "", true); }
+      nota = "La exención de 15 UMA es por todo el año: si ya pagaste prima vacacional antes en el año, descuéntala.";
+    }
+    if(k==="pdom"){
+      const sal = n(v.sal), dom = n(v.dom), imp = r2(sal*0.25*dom);
+      add("Prima dominical", imp, `${f(sal)} × 25% × ${dom} domingo${dom===1?"":"s"}`, true);
+      exGr(imp, r2(U*dom)); L[L.length-2][2] = `1 UMA por domingo: ${f(r2(U*dom))}`;
+      nota = "Se paga además del salario del domingo. Integra al SBC.";
+    }
+    if(k==="hext"){
+      const sal = n(v.sal), h = n(v.horas), sh = sal/8, dob = Math.min(9, h), tri = Math.max(0, h-9), sm = n(v.sm)===1;
+      const iD = r2(sh*2*dob), iT = r2(sh*3*tri), imp = r2(iD+iT);
+      add("Salario por hora", r2(sh), `${f(sal)} ÷ 8`); add(`Horas dobles (${dob})`, iD, `${f(r2(sh))} × 2 × ${dob}`); if(tri) add(`Horas triples (${tri})`, iT, `${f(r2(sh))} × 3 × ${tri} (las que pasan de 9 a la semana)`);
+      add("Total horas extra", imp, "", true);
+      const ex = sm ? iD : Math.min(r2(iD*0.5), r2(U*5)); add("Exento de ISR", r2(ex), sm ? "salario mínimo: las dobles son exentas" : `50% de las dobles, sin pasar de 5 UMA a la semana (${f(r2(U*5))})`); add("Gravado de ISR", r2(imp-ex));
+      nota = `IMSS: no integran mientras no pasen de 3 horas diarias ni 3 veces por semana.${h>9?" Ojo: más de 9 horas a la semana excede el límite de ley.":""}`;
+    }
+    if(k==="fest"){
+      const sal = n(v.sal), d = n(v.dias), imp = r2(sal*2*d), sm = n(v.sm)===1;
+      add("Pago adicional (doble)", imp, `${f(sal)} × 2 × ${d} día${d===1?"":"s"} (además del salario normal del día)`, true);
+      const ex = sm ? imp : Math.min(r2(imp*0.5), r2(U*5)); add("Exento de ISR", r2(ex), sm ? "salario mínimo" : `50%, sin pasar de 5 UMA por semana (${f(r2(U*5))})`); add("Gravado de ISR", r2(imp-ex));
+      nota = "LISR art. 93 fr. I da la misma exención que a las horas extra a los días de descanso trabajados sin otro en sustitución. Revisa con tu contador si aplica a tu caso.";
+    }
+    if(k==="ptu"){
+      const util = n(v.util), rep = r2(util*0.10), mitad = r2(rep/2), td = n(v.totDias), ts = n(v.totSal), d = n(v.dias), sa = n(v.salAnual);
+      const porDias = td ? r2(mitad * d / td) : 0, porSal = ts ? r2(mitad * sa / ts) : 0, bruto = r2(porDias + porSal);
+      const tope = Math.max(r2(n(v.sal)*90), n(v.prom)), imp = tope ? Math.min(bruto, tope) : bruto;
+      add("PTU a repartir (10%)", rep, `${f(util)} × 10%`); add("Parte por días trabajados", porDias, `${f(mitad)} × ${d} ÷ ${td}`); add("Parte por salarios", porSal, `${f(mitad)} × ${f(sa)} ÷ ${f(ts)}`);
+      if(tope && bruto > tope) add("Tope aplicado", tope, `el mayor de 3 meses de salario (${f(r2(n(v.sal)*90))}) o el promedio de 3 años (${f(n(v.prom))})`);
+      add("PTU del trabajador", r2(imp), "", true);
+      const g = exGr(r2(imp), r2(U*15)); L[L.length-2][2] = `hasta 15 UMA: ${f(r2(U*15))}`;
+      const isr = isrExtra(g, v.mens); if(isr!=null){ add("ISR estimado a retener", -isr); add("Neto a pagar", r2(imp - isr), "", true); }
+      nota = "El salario para el reparto es el salario por cuota diaria (sin horas extra ni otras prestaciones). Lo que sobra por el tope se reparte entre los trabajadores que no llegaron a él. Personas morales: a más tardar el 30 de mayo.";
+    }
+    if(k==="vales"){
+      const va = n(v.vales), m = n(v.mens), dd = n(v.dias)||30.4, salA = m*12, prevA = va*12;
+      let exA = prevA; if(salA + prevA > UA*7) exA = Math.min(prevA, Math.max(UA, r2(UA*7 - salA)));
+      add("Vales al año", r2(prevA)); add("Exento de ISR al año", r2(exA), salA + prevA > UA*7 ? `sueldo + vales pasan de 7 UMA anuales (${f(r2(UA*7))}): exento limitado a lo que falte para 7 UMA, mínimo 1 UMA anual (${f(UA)})` : "sueldo + vales no pasan de 7 UMA anuales: todo exento"); add("Gravado de ISR al año", r2(prevA - exA));
+      const tope = r2(U*0.4*dd), integra = Math.max(0, r2(va - tope)); add("Tope que no integra al SBC (periodo)", tope, `40% de la UMA × ${dd} días`); add("Integra al SBC", integra, integra ? `${f(integra)} ÷ ${dd} = ${f(r2(integra/dd))} diarios` : "nada", true);
+      nota = "Para que sean deducibles deben darse en monedero electrónico autorizado.";
+    }
+    if(k==="fahorro"){
+      const m = n(v.mens), pct = n(v.pct)/100, ap = r2(m*pct), apA = r2(ap*12), lim = Math.min(r2(m*12*0.13), r2(UA*1.3)), ex = Math.min(apA, lim);
+      add("Aportación de la empresa al mes", ap, `${f(m)} × ${Math.round(pct*1000)/10}%`, true); add("Al año", apA);
+      add("Exento de ISR al año", r2(ex), `máximo 13% del salario (${f(r2(m*12*0.13))}) y 1.3 UMA anuales (${f(r2(UA*1.3))})`); add("Gravado de ISR al año", r2(apA - ex));
+      add("Integra al SBC", n(v.igual)===1 ? 0 : ap, n(v.igual)===1 ? "no integra: aportan igual empresa y trabajador (y se retira máx. 2 veces al año)" : "integra porque el trabajador no aporta igual");
+      nota = pct > 0.13 ? "Ojo: la aportación pasa del 13%; lo que exceda es gravado." : "";
+    }
+    if(k==="premios"){
+      const sbc = n(v.sbc), dd = n(v.dias)||30.4, top = r2(sbc*dd*0.10), ia = Math.max(0, r2(n(v.asis)-top)), ip = Math.max(0, r2(n(v.punt)-top));
+      add("Tope que no integra (cada premio)", top, `10% del SBC × ${dd} días`); add("Asistencia: integra", ia); add("Puntualidad: integra", ip); add("Total que integra al SBC", r2(ia+ip), ia+ip ? `${f(r2((ia+ip)/dd))} diarios` : "nada", true);
+      add("Gravado de ISR", r2(n(v.asis)+n(v.punt)), "los premios son gravados completos");
+    }
+    if(k==="alim"){
+      const c = Math.max(1, Math.min(2, n(v.cuantas)||1)), dd = n(v.dias)||30.4, min = r2(S*0.20), paga = n(v.paga);
+      add("Mínimo que debe pagar el trabajador (por cada una)", min, `20% del salario mínimo (${f(S)})`);
+      const integ = paga >= min ? 0 : r2(min * c * dd); add("Integra al SBC en el periodo", integ, paga >= min ? "no integra: el trabajador paga al menos el 20%" : `20% del salario mínimo × ${c} × ${dd} días = ${f(r2(min*c))} diarios`, true);
+    }
+    if(k==="pant"){
+      const sal = n(v.sal), an = anios(v.ing, v.baja), sp = Math.min(sal, r2(S*2)), imp = r2(12*an*sp), aEx = Math.max(1, Math.floor(an) + ((an - Math.floor(an)) > 0.5 ? 1 : 0));
+      add("Antigüedad", r2(an), "años con fracción"); add("Prima de antigüedad", imp, `12 × ${an.toFixed(2)} × ${f(sp)}${sal > S*2 ? " (tope 2 salarios mínimos)" : ""}`, true);
+      exGr(imp, r2(U*90*aEx)); L[L.length-2][2] = `90 UMA × ${aEx} año${aEx===1?"":"s"} = ${f(r2(U*90*aEx))} (junto con indemnizaciones)`;
+      nota = "Se paga en despido (justificado o no), muerte o incapacidad; en renuncia solo con 15 años o más.";
+      L[0][4] = "n";
+    }
+    if(k==="indem"){
+      const sal = n(v.sal), fac = n(v.fac)||1.0493, sdi = r2(sal*fac), an = anios(v.ing, v.baja), i90 = r2(sdi*90), i20 = n(v.v20)===1 ? r2(sdi*20*an) : 0, imp = r2(i90+i20), aEx = Math.max(1, Math.floor(an) + ((an - Math.floor(an)) > 0.5 ? 1 : 0));
+      add("Salario diario integrado", sdi, `${f(sal)} × ${fac}`); add("3 meses (90 días)", i90, `${f(sdi)} × 90`); if(i20) add("20 días por año", i20, `${f(sdi)} × 20 × ${an.toFixed(2)} años`); add("Total indemnización", imp, "", true);
+      exGr(imp, r2(U*90*aEx)); L[L.length-2][2] = `90 UMA × ${aEx} año${aEx===1?"":"s"} = ${f(r2(U*90*aEx))} (junto con la prima de antigüedad)`;
+      nota = "No incluye salarios caídos ni el finiquito (usa la calculadora de finiquito y liquidación de abajo para todo junto).";
+    }
+    if(k==="factor"){
+      const sal = n(v.sal), dv = diasVacaciones(Math.max(1, Math.floor(n(v.anios)))), ag = n(v.agui)||15, pct = (n(v.pct)||25)/100, fac = 1 + (ag + dv*pct)/365, sdi = Math.min(r2(sal*fac), r2(U*25));
+      add("Días de vacaciones", dv, "", false, "n"); add("Factor de integración", Math.round(fac*10000)/10000, `1 + (${ag} + ${dv} × ${Math.round(pct*100)}%) ÷ 365`, false, "n"); add("Salario diario integrado (SDI)", sdi, `${f(sal)} × ${fac.toFixed(4)}${r2(sal*fac) > r2(U*25) ? " (tope 25 UMA)" : ""}`, true);
+      nota = "Si das vales, premios u otras prestaciones que integran, súmalas al SDI (ver su calculadora).";
+    }
+    const esNum = c => /^(Días|Factor|Antigüedad)/.test(c);
+    out.innerHTML = `<table class="decl" style="width:100%;max-width:720px"><tbody>${L.map(([c, imp, nt, fu])=>`<tr${fu?' style="background:var(--group)"':""}><td>${fu?`<strong>${esc(c)}</strong>`:esc(c)}${nt?`<div class="fsub" style="max-width:none;white-space:normal">${esc(nt)}</div>`:""}</td><td class="num ${imp<0?"late":""}" style="white-space:nowrap">${fu?"<strong>":""}${esNum(c) ? imp : f(imp)}${fu?"</strong>":""}</td></tr>`).join("")}</tbody></table>${nota?`<div class="fsub" style="max-width:720px;white-space:normal;margin-top:6px">${esc(nota)}</div>`:""}`;
+  }
   // ---------- Prestaciones, exenciones y finiquitos (referencia rápida + calculadora) ----------
   const PREST_DEF = {uma: 117.31, umaAnt: 113.14, smg: 315.04, zlfn: 440.87, anio: 2026};
   let prestV = {...PREST_DEF}; try{ prestV = {...PREST_DEF, ...JSON.parse(localStorage.getItem("prestV")||"{}")}; }catch(_){}
@@ -11417,7 +11565,8 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     $("yearLabel").textContent = prestV.anio;
     const f = money.format, U = +prestV.uma, S = +prestV.smg, UA = r2(U*30.4*12);
     $("statusLine").innerHTML = `Valores ${prestV.anio}: UMA <strong>${f(U)}</strong> diaria · salario mínimo <strong>${f(S)}</strong> (frontera ${f(+prestV.zlfn)}). Revísalos cada año.`;
-    const fila = (c, pct, como, isr, imss, ley) => `<tr><td><strong>${c}</strong><div class="fsub" style="max-width:none;white-space:normal">${ley}</div></td><td>${pct}</td><td style="white-space:normal">${como}</td><td style="white-space:normal">${isr}</td><td style="white-space:normal">${imss}</td></tr>`;
+    const fila = (c, pct, como, isr, imss, ley) => { const k = PC_KEY[c], ab = k && pcAbiertos.has(k);
+      return `<tr${ab?' style="background:var(--group)"':""}><td><strong>${c}</strong><div class="fsub" style="max-width:none;white-space:normal">${ley}</div>${k?`<button class="btn sm${ab?" primary":""}" data-pcalc="${k}" style="margin-top:6px">🧮 ${ab?"Cerrar":"Calcular"}</button>`:""}</td><td>${pct}</td><td style="white-space:normal">${como}</td><td style="white-space:normal">${isr}</td><td style="white-space:normal">${imss}</td></tr>${ab?`<tr class="pcRow"><td colspan="5" style="padding:0 10px 14px;background:var(--group)">${htmlPCalc(k)}</td></tr>`:""}`; };
     let h = `<div class="kpis">
       <div class="kpi"><span>UMA diaria</span><b>${f(U)}</b><small>mensual ${f(r2(U*30.4))} · anual ${f(UA)} (vigente desde el 1 de febrero; en enero aplica ${f(+prestV.umaAnt)})</small></div>
       <div class="kpi"><span>Salario mínimo general</span><b>${f(S)}</b><small>mensual ${f(r2(S*30.4))} · zona frontera ${f(+prestV.zlfn)}</small></div>
@@ -11462,7 +11611,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
         <div><label style="margin:0 0 2px">Tipo de separación</label><select id="fqTipo">${[["renuncia","Renuncia voluntaria"],["despido","Despido injustificado"],["despidoJ","Despido justificado"]].map(([v,t])=>`<option value="${v}" ${(window.__fq||{}).tipo===v?"selected":""}>${t}</option>`).join("")}</select></div>
         <div><label class="check inline" style="margin:22px 0 0"><input type="checkbox" id="fq20" ${(window.__fq||{}).v20?"checked":""}> Incluir 20 días por año</label></div>
       </div><div id="fqRes" style="padding:0 14px 14px"></div></div></div>`;
-    $("prestbody").innerHTML = h; calcFiniquito(); calcNomina();
+    $("prestbody").innerHTML = h; calcFiniquito(); calcNomina(); pcAbiertos.forEach(calcPC);
   }
   function calcFiniquito(){
     const g = id => $(id) ? $(id).value : "", f = money.format, U = +prestV.uma, S = +prestV.smg;
@@ -11497,9 +11646,11 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     const k = e.target.dataset.prest; if(k){ prestV[k] = e.target.value; try{ localStorage.setItem("prestV", JSON.stringify(prestV)); }catch(_){} clearTimeout(window.__prT); window.__prT = setTimeout(renderPrestaciones, 500); return; }
     if(/^fq/.test(e.target.id)) calcFiniquito();
     if(e.target.dataset.cn) calcNomina();
+    if(e.target.dataset.pc) calcPC(e.target.dataset.pc);
   });
-  $("prestbody").addEventListener("change", e => { if(/^fq/.test(e.target.id)) calcFiniquito(); if(e.target.dataset.cn) calcNomina(); });
-  $("prestbody").addEventListener("click", e => { const t = e.target.closest("[data-cntipo]"); if(t){ cnTipo = t.dataset.cntipo; renderPrestaciones(); return; } if(e.target.closest("#prestReset")){ prestV = {...PREST_DEF}; try{ localStorage.removeItem("prestV"); }catch(_){} renderPrestaciones(); } });
+  $("prestbody").addEventListener("change", e => { if(/^fq/.test(e.target.id)) calcFiniquito(); if(e.target.dataset.cn) calcNomina(); if(e.target.dataset.pc) calcPC(e.target.dataset.pc); });
+  $("prestbody").addEventListener("click", e => { const pc = e.target.closest("[data-pcalc]"); if(pc){ const k = pc.dataset.pcalc; pcAbiertos.has(k) ? pcAbiertos.delete(k) : pcAbiertos.add(k); renderPrestaciones(); if(pcAbiertos.has(k)){ const r = document.querySelector(`[data-pcres="${k}"]`); if(r) r.closest(".pcBox").scrollIntoView({block:"nearest", behavior:"smooth"}); } return; }
+    const t = e.target.closest("[data-cntipo]"); if(t){ cnTipo = t.dataset.cntipo; renderPrestaciones(); return; } if(e.target.closest("#prestReset")){ prestV = {...PREST_DEF}; try{ localStorage.removeItem("prestV"); }catch(_){} renderPrestaciones(); } });
 
   // ---------- Leyes: tus PDF y los artículos más usados ----------
   const LEYES = [
