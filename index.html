@@ -466,7 +466,7 @@ body.con-panel .wrap{padding-left:20px;padding-right:20px}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 211 · Ver dos secciones al mismo tiempo</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 213 · Subir XML o PDF sueltos</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button><button class="guia" id="otraVentanaBtn" type="button" title="Abre otra sección al lado, para ver dos al mismo tiempo">◫ Al lado</button>
         <span class="year-nav">
@@ -512,7 +512,7 @@ body.con-panel .wrap{padding-left:20px;padding-right:20px}
       <label class="check inline" style="display:none"><input type="checkbox" id="soloPend"> Mostrar solo pendientes</label>
       <div class="seg" aria-label="Vista"><button data-fvista="lista" aria-pressed="true">Lista</button><button data-fvista="tercero" aria-pressed="false">Por cliente o proveedor</button><button data-fvista="concppd" aria-pressed="false">PPD vs complementos</button></div>
       <input id="fBuscar" type="search" placeholder="Buscar proveedor o cliente, RFC o folio" style="max-width:280px" aria-label="Buscar factura">
-      <button class="btn sm" id="folderBtn" type="button" title="Sube la carpeta de AdminXML con los XML y PDF">Subir carpeta de XML y PDF</button><input type="file" id="folderFile" webkitdirectory multiple hidden>
+      <button class="btn sm" id="folderBtn" type="button" title="Sube la carpeta de AdminXML con los XML y PDF">Subir carpeta de XML y PDF</button><input type="file" id="folderFile" webkitdirectory multiple hidden><button class="btn sm" id="sueltosBtn" type="button" title="Elige uno o varios XML o PDF sin subir toda la carpeta">Subir XML o PDF sueltos</button><input type="file" id="sueltosFile" accept=".xml,.pdf,.zip,application/pdf" multiple hidden>
       <button class="btn sm" id="cxcxpPdf" type="button" title="Resumen de cuentas por cobrar y por pagar al cierre del mes elegido">Resumen CxC y CxP (PDF)</button>
     </div>
     <div id="fFiltros" class="ftools" style="margin-top:4px"></div>
@@ -2263,6 +2263,8 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
         }
         if(/\.pdf$/i.test(file.name) || file.type==="application/pdf" || /^image\//.test(file.type||"") || /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name)){
           const L = await leerPdf(file); if(!L) continue;
+          // PDF de una factura o complemento (trae su folio fiscal): se guarda ligado a su UUID
+          if(/folio\s*fiscal[^0-9A-Fa-f]{0,40}[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}/i.test(L.todo) && /(efecto de comprobante|tipo de comprobante|comprobante fiscal|CFDI)/i.test(L.todo) && !/Estado de cuenta|Saldo inicial|cancelaci[oó]n/i.test(L.todo)){ xmlFiles.push(file); continue; }
           if(/Balanza de comprobaci/i.test(L.todo)){ balPdfs.push({L, file}); continue; }
           if(/(acuse|solicitud|estatus|fecha y hora|fecha)\s+de\s+(la\s+)?cancelaci[oó]n/i.test(L.todo) && !/Estado de cuenta|Movimientos|Saldo inicial/i.test(L.todo) && /[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}/i.test(L.todo) && !/IMPUESTOS FEDERALES|OPERACIONES CON TERCEROS/i.test(L.todo)){ acusesCan.push({L, file}); continue; }
           if(/Auxiliares del Cat/i.test(L.todo)){ bancoFiles.push({kind:"aux", arr: auxPdfAFilas(L), name:file.name, file}); continue; }
@@ -8113,15 +8115,19 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       // El PDF se liga por el UUID de su nombre; si el nombre no lo trae, se lee el PDF y se toma su folio fiscal
       const RE_U = /[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}/g;
       const propios = new Set(xs.map(d=>at(el("TimbreFiscalDigital", d),"UUID").toUpperCase()).filter(Boolean));
+      // Complementos de pago (del lote o ya guardados): su PDF también trae el UUID de la factura que pagan, así que se les da prioridad
+      const esPago = new Set([...complementos.map(c=>String(c.uuid).toUpperCase()), ...xs.filter(d=>/^P$/i.test(at(el("Comprobante", d) || d.documentElement || d, "TipoDeComprobante"))).map(d=>at(el("TimbreFiscalDigital", d),"UUID").toUpperCase())]);
       const conocidos = new Set([...complementos.map(c=>String(c.uuid).toUpperCase()), ...facturas.map(f=>String(f.uuid).toUpperCase()), ...nominas.map(n=>String(n.uuid).toUpperCase())]);
       let leidos = 0;
       for(const p of pdfs){
         let u = (p.nombre.match(RE_U)||[])[0];
+        // Si el nombre trae un UUID que ya tiene PDF (por ejemplo el de la factura), se lee el PDF por si es de un complemento
+        if(u && (cfdiMap[u.toUpperCase()]||{}).pdf && !esPago.has(u.toUpperCase())) u = null;
         if(!u && leidos < 5000){ try{ leidos++; setSaving(`Leyendo PDF ${leidos}…`); const bl = await p.blob(); const L = await leerPdf(new File([bl], p.nombre, {type:"application/pdf"}));
             const T = L ? L.todo : "", todos = [...T.matchAll(RE_U)].map(x=>x[0].toUpperCase());
             // Primero el folio fiscal rotulado; si no, el primero que sea de un XML de este lote, un complemento o una factura conocida
             const rot = (T.match(/folio\s*fiscal[^0-9A-Fa-f]{0,40}([0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})/i)||[])[1];
-            u = rot || todos.find(x=>propios.has(x)) || todos.find(x=>complementos.some(c=>String(c.uuid).toUpperCase()===x)) || todos.find(x=>conocidos.has(x)) || todos[0];
+            u = todos.find(x=>esPago.has(x)) || rot || todos.find(x=>propios.has(x)) || todos.find(x=>complementos.some(c=>String(c.uuid).toUpperCase()===x)) || todos.find(x=>conocidos.has(x)) || todos[0];
           }catch(_){} }
         if(u){ u = u.toUpperCase(); if(!(cfdiMap[u]||{}).pdf) pend.push({u, tipo:"pdf", nombre: p.nombre, blob: p.blob}); }
       }
@@ -8401,7 +8407,14 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   document.addEventListener("click", async e => { const b = e.target.closest("[data-copiar]"); if(!b) return; e.stopPropagation(); try{ await navigator.clipboard.writeText(b.dataset.copiar); toast("UUID copiado."); }catch(_){ toast(b.dataset.copiar); } }, true);
   // Complementos de pago de una factura, con su UUID y sus archivos
   const complementosHTML = f => { const cs = complementos.filter(c=>c.doc===f.uuid).sort((a,b)=>String(a.fechaPago).localeCompare(String(b.fechaPago))); if(!cs.length) return "";
-    return `<div style="margin-top:4px">${cs.map(c=>`<div class="fsub" style="max-width:none;white-space:normal;margin-top:3px">${/cancel/i.test(c.estadoSAT||"")?"<s>":""}Complemento P${c.parcialidad||1} · ${fechaCorta(String(c.fechaPago).slice(0,10))} · ${money.format(+c.impPagado||0)}${/cancel/i.test(c.estadoSAT||"")?"</s> (cancelado)":""}</div>${uuidHTML(c.uuid)}${botonesCfdi(c.uuid)?`<div style="display:flex;gap:4px;margin-top:2px">${botonesCfdi(c.uuid)}</div>`:""}`).join("")}</div>`; };
+    return `<div style="margin-top:4px">${cs.map(c=>`<div class="fsub" style="max-width:none;white-space:normal;margin-top:3px">${/cancel/i.test(c.estadoSAT||"")?"<s>":""}Complemento P${c.parcialidad||1} · ${fechaCorta(String(c.fechaPago).slice(0,10))} · ${money.format(+c.impPagado||0)}${/cancel/i.test(c.estadoSAT||"")?"</s> (cancelado)":""}</div>${uuidHTML(c.uuid)}${botonesCfdi(c.uuid)||canWrite?`<div style="display:flex;gap:4px;margin-top:2px;align-items:center">${botonesCfdi(c.uuid)}${canWrite && !(cfdiMap[String(c.uuid).toUpperCase()]||{}).pdf ? `<button class="linkbtn" data-comppdf="${esc(c.uuid)}" style="font-size:11.5px" title="Subir o pegar el PDF de este complemento">+ PDF</button>` : ""}</div>`:""}`).join("")}</div>`; };
+  // Subir a mano el PDF de un complemento de pago (también acepta un recorte pegado, que se vuelve PDF)
+  document.addEventListener("click", e => { const b = e.target.closest("[data-comppdf]"); if(!b) return; e.stopPropagation(); const u = String(b.dataset.comppdf).toUpperCase();
+    const i = document.createElement("input"); i.type = "file"; i.accept = "application/pdf,.pdf,image/*"; i.style.display = "none"; document.body.appendChild(i);
+    i.onchange = async () => { let f = i.files[0]; i.remove(); if(!f || !assets) return;
+      try{ if(/^image\//.test(f.type)) f = await imagenAPdf(f); setSaving("Subiendo…"); const up = await assets.upload(f); const prev = cfdiMap[u] || {}, d = {...prev, pdf: {id: up.id, nombre: f.name}}; await db.doc(`empresas/${empresa}/cfdi/${u}`).set(d); cfdiMap = {...cfdiMap, [u]: d}; setSaving("Guardado"); toast("PDF guardado con su complemento."); rerenderDatos(); }
+      catch(err){ console.error(err); setSaving(""); toast("No se pudo guardar el PDF."); } };
+    i.click(); }, true);
 
   // ---------- XML y PDF de cada CFDI ----------
   let cfdiMap = {}, unsubCfdi = null;
@@ -8426,6 +8439,8 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   document.addEventListener("click", e => { const b = e.target.closest("[data-cfdl]"); if(!b) return; e.stopPropagation(); const c = cfdiMap[String(b.dataset.cfdl).toUpperCase()]; const a = c && c[b.dataset.t]; if(a) descargarAsset(a, true); }, true);
   $("folderBtn").onclick = () => { if(/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1)){ toast("En el iPad: en Archivos mantén presionada la carpeta → Comprimir, y sube el .zip con 'Subir reporte'."); return; } $("folderFile").click(); };
   // Subir una carpeta completa (en computadora)
+  $("sueltosBtn").onclick = () => $("sueltosFile").click();
+  $("sueltosFile").addEventListener("change", e => { const fs = [...e.target.files]; e.target.value = ""; if(!fs.length) return; importar(fs); });
   if($("folderFile")) $("folderFile").addEventListener("change", e => { const fs = [...e.target.files].filter(f=>/\.(xml|pdf)$/i.test(f.name)); e.target.value = ""; if(fs.length) importar(fs); });
 
   // ---------- Pólizas capturadas a mano ----------
