@@ -446,7 +446,7 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 193 · Tarjetas CEDI: saldo inicial del encabezado</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 194 · Capturar INPC desde Conciliación fiscal</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button>
         <span class="year-nav">
@@ -9856,12 +9856,12 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
         ${fila("ISR estimado al 30%", C.isr)}</tbody></table>
         ${canWrite ? `<div class="pairbar" style="padding:10px 14px;flex-wrap:wrap;gap:8px"><input id="fisConc" placeholder="Otra partida (por ejemplo: anticipos de clientes)" style="max-width:300px"><input id="fisMonto" type="number" step="0.01" placeholder="Monto" style="max-width:120px"><select id="fisSigno" style="width:auto"><option value="+">Se suma</option><option value="-">Se resta</option></select><button class="btn sm" id="fisAdd">Agregar</button>
           <label style="margin:0;font-size:13px">Pérdidas fiscales anteriores <input id="fisPerd" type="number" step="0.01" value="${+A.perdidas||""}" style="max-width:120px"></label></div>` : ""}</div>
-        ${C.AJ.faltaInpc.length ? `<div class="fsub" style="max-width:none;color:var(--bad,#A3283F)">⚠️ Falta el INPC de ${C.AJ.faltaInpc.join(" y ")}: el ajuste por inflación no está incluido. Captúralo en Impuestos → Recargos.</div>` : ""}
+        ${C.AJ.faltaInpc.length ? `<div class="fsub" style="max-width:none;color:var(--bad,#A3283F)">⚠️ Falta el INPC de ${C.AJ.faltaInpc.join(" y ")}: el ajuste por inflación no está incluido. <button class="linkbtn" data-fisinpc="1">Capturar INPC</button></div>` : ""}
         <p class="fsub" style="max-width:none;margin-top:6px">No deducibles y depreciación contable salen de tus subcuentas de gastos (las que dicen "no deducible", "sin requisitos", "multa", "recargo", "depreciación"). La deducción fiscal sale de Activo fijo. Antes de diciembre es una estimación a la fecha.</p>`;
       $("statusLine").innerHTML = `${esc(per.charAt(0).toUpperCase()+per.slice(1))}: ${C.contable>=0?"utilidad":"pérdida"} contable <strong>${f(C.contable)}</strong> → ${C.resFiscal>=0?"utilidad":"pérdida"} fiscal <strong>${f(C.resFiscal)}</strong>.`;
     } else if(fisTab==="aj"){
       const J = ajusteInflacion(year, fisMes), tipoTxt = {c:"Crédito", d:"Deuda", n:"No se considera"};
-      h += `<div class="kpis" style="margin-bottom:12px"><div class="kpi"><span>Promedio de deudas</span><b>${f(J.promD)}</b></div><div class="kpi"><span>Promedio de créditos</span><b>${f(J.promC)}</b></div><div class="kpi"><span>Factor de inflación</span><b>${J.factor==null ? "Falta INPC" : J.factor.toFixed(4)}</b></div><div class="kpi"><span>Ajuste ${J.ajuste==null ? "" : J.ajuste >= 0 ? "acumulable" : "deducible"}</span><b>${J.ajuste==null ? "—" : f(Math.abs(J.ajuste))}</b></div></div>
+      h += `<div class="kpis" style="margin-bottom:12px"><div class="kpi"><span>Promedio de deudas</span><b>${f(J.promD)}</b></div><div class="kpi"><span>Promedio de créditos</span><b>${f(J.promC)}</b></div><div class="kpi"><span>Factor de inflación</span><b>${J.factor==null ? "Falta INPC" : J.factor.toFixed(4)}</b>${canWrite ? `<button class="linkbtn" data-fisinpc="1" style="display:block;margin-top:4px">${J.factor==null ? "Capturar INPC" : "Ver o cambiar INPC"}</button>` : ""}</div><div class="kpi"><span>Ajuste ${J.ajuste==null ? "" : J.ajuste >= 0 ? "acumulable" : "deducible"}</span><b>${J.ajuste==null ? "—" : f(Math.abs(J.ajuste))}</b></div></div>
         <div class="bpanel"><h3>Cuentas del ajuste · promedio de ${J.meses.length} ${J.meses.length===1?"mes":"meses"} (${J.meses.map(m=>ABR[m-1]).join(", ")})<small>Saldo al cierre de cada mes, sumado y dividido entre los meses. Cambia la clasificación si alguna no va.${J.completo ? "" : " Faltan balanzas de algunos meses: el promedio usa solo los que hay."}</small></h3>
         <div class="sheet"><table class="ft" style="min-width:760px"><thead><tr><th>Cuenta</th><th>Nombre</th><th class="num">Saldo promedio</th><th>Se considera</th><th>Por qué</th></tr></thead><tbody>
         ${J.filas.map(x=>`<tr><td class="uuid">${esc(x.cuenta)}</td><td>${esc(x.nombre)}</td><td class="num">${f(x.prom)}</td><td><select data-fisclas="${esc(x.cuenta)}" style="width:auto" ${canWrite?"":"disabled"}>${["c","d","n"].map(t=>`<option value="${t}" ${x.tipo===t?"selected":""}>${tipoTxt[t]}</option>`).join("")}</select></td><td class="fsub">${esc((fisCfg.clasif||{})[x.cuenta] ? "Elegido por ti" : x.motivo)}</td></tr>`).join("")}</tbody></table></div></div>
@@ -9875,7 +9875,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
         ${!cands.length ? `<div class="empty">No encontré pólizas con abonos a capital ni con nombres de socios. Sube tus pólizas de CONTPAQi desde la constitución de la empresa.</div>` : `<div class="sheet"><table class="ft" style="min-width:820px"><thead><tr><th>Fecha</th><th>Póliza</th><th>Concepto</th><th>Socio</th><th class="num">Monto</th><th>¿Es aportación de capital?</th></tr></thead><tbody>
         ${cands.map(c=>`<tr style="${!resp[c.key]?"background:var(--wip-bg,#F5ECD9)":""}"><td>${esc(String(c.fecha).slice(0,10))}</td><td>${esc(c.poliza)}<div class="fsub">${esc(c.como)} · ${esc(c.cuentas)}</div>${!resp[c.key] && c.sugerido ? `<div class="fsub">Sugerido: ${c.sugerido==="si" ? "aportación" : "no contarla (es la suscripción)"}</div>` : ""}</td><td>${esc(c.concepto)}</td><td>${esc(c.quien)}</td><td class="num">${f(c.monto)}</td>
           <td><div class="chips">${[["si","Sí, aportación"],["prestamo","Préstamo del socio"],["no","Otra cosa"]].map(([v,l])=>`<button class="chip" data-fisap="${esc(c.key)}" data-v="${v}" aria-pressed="${resp[c.key]===v}" ${canWrite?"":"disabled"}>${l}</button>`).join("")}</div></td></tr>`).join("")}</tbody></table></div>`}</div>
-        ${U.faltan.length ? `<div class="fsub" style="max-width:none;color:var(--bad,#A3283F)">⚠️ Falta el INPC de ${U.faltan.join(", ")}: esas aportaciones van sin actualizar.</div>` : ""}
+        ${U.faltan.length ? `<div class="fsub" style="max-width:none;color:var(--bad,#A3283F)">⚠️ Falta el INPC de ${U.faltan.join(", ")}: esas aportaciones van sin actualizar. <button class="linkbtn" data-fisinpc="1">Capturar INPC</button></div>` : ""}
         ${canWrite ? `<div class="pairbar" style="margin-top:10px;flex-wrap:wrap;gap:8px"><label style="margin:0;font-size:13px">CUCA al inicio de ${year} (lo que no está en pólizas) <input id="fisCucaIni" type="number" step="0.01" value="${+A.cucaIni||""}" style="max-width:130px"></label><label style="margin:0;font-size:13px">CUFIN al inicio de ${year} <input id="fisCufinIni" type="number" step="0.01" value="${+A.cufinIni||""}" style="max-width:130px"></label></div>` : ""}
         <p class="fsub" style="max-width:none;margin-top:6px">CUCA (art. 78): aportaciones y primas, menos reembolsos, actualizadas con el INPC. CUFIN (art. 77): suma la UFIN de cada año (resultado fiscal − ISR − no deducibles) y resta dividendos pagados. Una UFIN negativa disminuye la CUFIN. Las aportaciones o préstamos en efectivo mayores a $600,000 se informan al SAT (art. 76, fr. XVI).</p>`;
       $("statusLine").innerHTML = porConf.length ? `<strong>${porConf.length}</strong> ${porConf.length===1?"póliza":"pólizas"} por confirmar si son aportación.` : `CUCA actualizada <strong>${f(U.act)}</strong> · CUFIN estimada <strong>${f(C.cufin)}</strong>.`;
@@ -9886,6 +9886,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     if(vista!=="fiscal") return;
     const m = e.target.closest("[data-fismes]"); if(m && !m.disabled){ fisMes = +m.dataset.fismes; renderFiscal(); return; }
     const t = e.target.closest("[data-fistab]"); if(t){ fisTab = t.dataset.fistab; renderFiscal(); return; }
+    if(e.target.closest("[data-fisinpc]")){ abrirCfgRecargos(); return; }
     if(e.target.id==="fisPrePdf"){ e.target.disabled = true; try{ await precierrePdf(year, fisMes); }catch(err){ console.error(err); toast("No se pudo armar el PDF."); } finally{ e.target.disabled = false; } return; }
     const a = e.target.closest("[data-fisap]"); if(a){ await guardarFis(c=>{ c.aport = {...(c.aport||{}), [a.dataset.fisap]: a.dataset.v}; }); return; }
     const d = e.target.closest("[data-fisdel]"); if(d){ await guardarFis(c=>{ const A = c.porAnio[year] ||= {}; A.manual = (A.manual||[]).filter(x=>x.id!==d.dataset.fisdel); }); return; }
@@ -12210,7 +12211,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     document.querySelectorAll("[data-rdia]").forEach(i=>{ if(i.value!=="") dias[i.dataset.rdia] = +i.value; });
     recCfg = {inpc: {...(recCfg.inpc||{}), ...inpc}, tasa, dias};
     try{ await db.doc(`empresas/${empresa}/config/recargos`).set(recCfg); }catch(err){ handleWriteError(err); }
-    $("recCfgDlg").close(); renderImpuestos();
+    $("recCfgDlg").close(); if(vista==="fiscal") renderFiscal(); else if(vista==="anual") renderAnual(); else renderImpuestos();
   };
 
   // ---------- Navegación lateral y tema claro / oscuro ----------
