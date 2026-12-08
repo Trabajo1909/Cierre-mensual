@@ -446,7 +446,7 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 195 · Pegar recortes como comprobante</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 196 · Botón Pegar recorte</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button>
         <span class="year-nav">
@@ -12229,24 +12229,51 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       return new File([doc.output("blob")], file.name.replace(/\.\w+$/, ".pdf"), {type: "application/pdf"});
     } finally { URL.revokeObjectURL(url); }
   }
-  document.addEventListener("paste", async e => {
-    const ae = document.activeElement; if(ae && (ae.tagName==="TEXTAREA" || ae.isContentEditable || (ae.tagName==="INPUT" && !/^(file|checkbox|radio|button|submit)$/.test(ae.type)))) return;
-    const items = [...((e.clipboardData && e.clipboardData.items) || [])].filter(i=>i.kind==="file" && /^image\//.test(i.type)); if(!items.length) return;
-    e.preventDefault();
+  const aceptaImg = i => !i.accept || /image/.test(i.accept);
+  async function pegarEnInput(target, blobs){
     const ahora = new Date(), hh = String(ahora.getHours()).padStart(2,"0") + String(ahora.getMinutes()).padStart(2,"0") + String(ahora.getSeconds()).padStart(2,"0");
-    const files = items.map((it, k)=>{ const b = it.getAsFile(); const ext = ((b.type||"image/png").split("/")[1]||"png").replace("jpeg","jpg"); return new File([b], `Recorte ${hoyISO} ${hh}${k ? "-"+k : ""}.${ext}`, {type: b.type||"image/png"}); });
-    const acepta = i => !i.accept || /image/.test(i.accept);
-    const dlg = [...document.querySelectorAll("dialog[open]")].pop();
-    let target = dlg ? [...dlg.querySelectorAll('input[type="file"]:not([disabled])')].find(acepta) : null;
-    if(!target && ultimoInputArchivo && Date.now() - ultimoInputT < 180000 && document.contains(ultimoInputArchivo) && acepta(ultimoInputArchivo)) target = ultimoInputArchivo;
-    if(!target){ const enVista = [...document.querySelectorAll('section:not([hidden]) input[type="file"]')].filter(acepta); target = enVista[0] || (!$("importBtn").hidden && acepta($("importFile")) ? $("importFile") : null); }
-    if(!target){ toast("Pegaste una imagen, pero aquí no hay dónde subirla. Abre primero donde va (por ejemplo, Adjuntar comprobante), cierra la ventana de archivos y vuelve a pegar."); return; }
+    const files = blobs.map((b, k)=>{ const ext = ((b.type||"image/png").split("/")[1]||"png").replace("jpeg","jpg"); return new File([b], `Recorte ${hoyISO} ${hh}${k ? "-"+k : ""}.${ext}`, {type: b.type||"image/png"}); });
     const aceptaPdf = !target.accept || /pdf/i.test(target.accept);
     let listos = target.multiple ? files : files.slice(0,1);
     if(aceptaPdf){ try{ listos = await Promise.all(listos.map(imagenAPdf)); }catch(err){ console.error(err); } }
-    try{ const dt = new DataTransfer(); listos.forEach(f=>dt.items.add(f)); target.files = dt.files; target.dispatchEvent(new Event("change", {bubbles: true})); toast(`${listos.length > 1 ? `${listos.length} recortes pegados` : "Recorte pegado"}${aceptaPdf ? " y guardado como PDF" : ""}.`); }
+    try{ const dt = new DataTransfer(); listos.forEach(f=>dt.items.add(f)); target.files = dt.files; target.dispatchEvent(new Event("change", {bubbles: true}));
+      const cont = target.parentElement; let et = cont && cont.querySelector(".pegadoOk"); if(cont && !et){ et = document.createElement("span"); et.className = "pegadoOk fsub"; et.style.cssText = "max-width:none;color:#2e7d32;font-weight:600"; target.insertAdjacentElement("afterend", et); }
+      if(et) et.textContent = `✓ ${listos.map(f=>f.name).join(", ")}`;
+      toast(`${listos.length > 1 ? `${listos.length} recortes pegados` : "Recorte pegado"}${aceptaPdf ? " y guardado como PDF" : ""}.`); }
     catch(err){ console.error(err); toast("No pude pegar la imagen en este navegador. Guárdala y súbela como archivo."); }
+  }
+  document.addEventListener("paste", async e => {
+    const cd = e.clipboardData; const items = [...((cd && cd.items) || [])].filter(i=>i.kind==="file" && /^image\//.test(i.type)); if(!items.length) return;
+    // Si estás en un campo de texto y lo copiado también trae texto, se pega el texto normal; si solo es imagen, va como archivo
+    const ae = document.activeElement, enTexto = ae && (ae.tagName==="TEXTAREA" || ae.isContentEditable || (ae.tagName==="INPUT" && !/^(file|checkbox|radio|button|submit)$/.test(ae.type)));
+    if(enTexto && cd.getData && cd.getData("text/plain")) return;
+    e.preventDefault();
+    const blobs = items.map(it=>it.getAsFile()).filter(Boolean);
+    const dlg = [...document.querySelectorAll("dialog[open]")].pop();
+    let target = dlg ? [...dlg.querySelectorAll('input[type="file"]:not([disabled])')].find(aceptaImg) : null;
+    if(!target && ultimoInputArchivo && Date.now() - ultimoInputT < 180000 && document.contains(ultimoInputArchivo) && aceptaImg(ultimoInputArchivo)) target = ultimoInputArchivo;
+    if(!target){ const enVista = [...document.querySelectorAll('section:not([hidden]) input[type="file"]')].filter(aceptaImg); target = enVista[0] || (!$("importBtn").hidden && aceptaImg($("importFile")) ? $("importFile") : null); }
+    if(!target){ toast("Pegaste una imagen, pero aquí no hay dónde subirla. Abre primero donde va (por ejemplo, Adjuntar comprobante) y vuelve a pegar."); return; }
+    pegarEnInput(target, blobs);
   });
+  // Botón "Pegar recorte" junto a cada lugar donde se sube una imagen (sirve también en iPad sin teclado)
+  function ponerBotonPegar(i){
+    if(!i || i.dataset.pegarListo || !aceptaImg(i) || i.id==="importFile") return; i.dataset.pegarListo = "1";
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn sm"; b.textContent = "📋 Pegar recorte"; b.title = "Pega la imagen que copiaste (recorte, captura o imagen copiada)";
+    b.onclick = async ev => { ev.preventDefault(); ev.stopPropagation();
+      if(!navigator.clipboard || !navigator.clipboard.read){ toast("Haz clic aquí y presiona Ctrl+V (Cmd+V en iPad/Mac)."); ultimoInputArchivo = i; ultimoInputT = Date.now(); b.focus(); return; }
+      try{ const its = await navigator.clipboard.read(), blobs = [];
+        for(const it of its){ const t = it.types.find(x=>/^image\//.test(x)); if(t) blobs.push(await it.getType(t)); }
+        if(!blobs.length){ toast("No hay ninguna imagen copiada. Haz el recorte (Win+Shift+S) o copia la imagen y vuelve a intentar."); return; }
+        pegarEnInput(i, blobs);
+      }catch(err){ ultimoInputArchivo = i; ultimoInputT = Date.now(); b.focus(); toast("El navegador no dejó leer el portapapeles. Presiona Ctrl+V (Cmd+V en iPad) ahora."); }
+    };
+    i.insertAdjacentElement("afterend", b);
+  }
+  document.querySelectorAll('input[type="file"]').forEach(ponerBotonPegar);
+  { const sm = HTMLDialogElement.prototype.showModal; HTMLDialogElement.prototype.showModal = function(){ this.querySelectorAll(".pegadoOk").forEach(x=>x.textContent=""); return sm.apply(this, arguments); }; }
+  new MutationObserver(ms=>{ for(const m of ms) for(const n of m.addedNodes){ if(n.nodeType!==1) continue; if(n.matches && n.matches('input[type="file"]')) ponerBotonPegar(n); else if(n.querySelectorAll) n.querySelectorAll('input[type="file"]').forEach(ponerBotonPegar); } }).observe(document.body, {childList:true, subtree:true});
+  document.addEventListener("change", e => { const i = e.target; if(i && i.type==="file" && !e.isTrusted) return; if(i && i.type==="file"){ const et = i.parentElement && i.parentElement.querySelector(".pegadoOk"); if(et) et.textContent = ""; } }, true);
 
   // ---------- Navegación lateral y tema claro / oscuro ----------
   (function armarNavegacion(){
