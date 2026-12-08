@@ -451,7 +451,7 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 207 · Pagos desde el banco, tablero automático y resumen semanal</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 208 · Resumen de la semana al abrir</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button>
         <span class="year-nav">
@@ -6189,10 +6189,11 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   }
   // Foto del resumen general que se guarda sola (máximo cada hora) para el aviso semanal
   let resSemGuardado = {};
-  setTimeout(()=>{ try{ guardarResumenSemanal(); }catch(_){} }, 8000); setInterval(()=>{ try{ guardarResumenSemanal(); }catch(_){} }, 600000);
+  setTimeout(()=>{ try{ guardarResumenSemanal(); }catch(_){} }, 8000); setInterval(()=>{ try{ guardarResumenSemanal(); }catch(_){} }, 20000);
   async function guardarResumenSemanal(){
     if(!db || !canWrite || !empresa || !facLoaded || !abLoaded || !bkLoaded) return;
-    const k0 = `${empresa}`; if(resSemGuardado[k0] && Date.now() - resSemGuardado[k0] < 3600000) return;
+    const k0 = `${empresa}`, semana = semanaISO(new Date()); let visto = false; try{ visto = localStorage.getItem(`resSemVisto-${empresa}`)===semana; }catch(_){}
+    const toca = !(resSemGuardado[k0] && Date.now() - resSemGuardado[k0] < 3600000); if(visto && !toca) return;
     const cache = {imp:{}, imss:{}}, idx = indices(), f = money.format, cy = now.getFullYear(), cm = now.getMonth()+1;
     const meses = [[cm===1?cy-1:cy, cm===1?12:cm-1], [cy, cm]];
     const R = {}, ab = t => facturas.filter(x=>x.tipo===t && vigente(x)).map(x=>({x, r: semFactura(x, estadoContable(x, null, idx))}));
@@ -6204,8 +6205,31 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       porCobrar: sal(Re), facturasPorCobrar: Re.filter(z=>z.r.saldo>0).length, vencidasPorCobrar: Re.filter(z=>z.r.vencida).length,
       pagadasConFaltantes: Rr.concat(Re).filter(z=>z.r.saldo===0 && z.r.sem==="amarillo").length,
       impuestosPendientes: imp.slice(0,40), meses: R};
+    if(!visto){ try{ localStorage.setItem(`resSemVisto-${empresa}`, semana); }catch(_){} mostrarResumenSemana(doc); }
+    if(!toca) return;
     resSemGuardado[k0] = Date.now();
     try{ await db.doc(`empresas/${empresa}/config/resumenSemanal`).set(doc); }catch(e){ console.error(e); }
+  }
+  function semanaISO(d){ const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), dia = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - dia); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return `${t.getUTCFullYear()}-S${Math.ceil(((t - y0) / 864e5 + 1) / 7)}`; }
+  // Ventana con el resumen de la semana: sale la primera vez que abres cada empresa en la semana
+  function mostrarResumenSemana(d){
+    const f = money.format; let dlg = $("resSemDlg");
+    if(!dlg){ dlg = document.createElement("dialog"); dlg.id = "resSemDlg"; dlg.style.cssText = "max-width:640px;width:94vw"; document.body.appendChild(dlg);
+      dlg.addEventListener("click", e => { if(e.target.closest("[data-rscerrar]")) dlg.close();
+        if(e.target.closest("[data-rsver]")){ dlg.close(); egModo = "mes"; egMes = null; egAnio = null; tabModo = "estado"; try{ localStorage.setItem("tabModo","estado"); localStorage.setItem("egModo","mes"); }catch(_){} const b = document.querySelector('.view[data-view="tablero"]'); if(b) b.click(); render(); } }); }
+    const venc = (d.impuestosPendientes||[]).filter(x=>x.vence < hoyISO), prox = (d.impuestosPendientes||[]).filter(x=>x.vence >= hoyISO && diasEntre(hoyISO, x.vence) <= 10);
+    const mesesK = Object.keys(d.meses||{}).sort(), mAnt = mesesK[0], areas = (d.meses||{})[mAnt] || [];
+    const nomMes = k => k ? `${MESES[+k.slice(5,7)-1].toLowerCase()} ${k.slice(0,4)}` : "";
+    const kpi = (t, v, sub, col) => `<div style="border:1px solid var(--line);border-left:5px solid ${col};border-radius:10px;padding:8px 12px"><div class="fsub">${t}</div><div style="font-size:20px;font-weight:700">${v}</div><div class="fsub" style="max-width:none">${sub}</div></div>`;
+    dlg.innerHTML = `<h2 style="margin:0 0 2px">Tu semana en ${esc(d.empresa)}</h2><p class="fsub" style="max-width:none;margin:0 0 12px">Lo que falta, para empezar la semana. Sale una vez por semana en cada empresa.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:12px">
+        ${kpi("Por pagar", f(d.porPagar), `${d.facturasPorPagar} facturas · ${d.vencidasPorPagar} vencidas`, d.vencidasPorPagar ? "#C62828" : "#B98A1E")}
+        ${kpi("Por cobrar", f(d.porCobrar), `${d.facturasPorCobrar} facturas · ${d.vencidasPorCobrar} vencidas`, d.vencidasPorCobrar ? "#C62828" : "#B98A1E")}
+        ${kpi("Pagadas con faltantes", d.pagadasConFaltantes, "sin comprobante, póliza o complemento", d.pagadasConFaltantes ? "#B98A1E" : "#2E7D32")}</div>
+      ${venc.length || prox.length ? `<div style="margin-bottom:10px"><strong>Impuestos</strong>${venc.slice(0,6).map(x=>`<div style="font-size:13.5px;margin-top:3px"><span style="color:#C62828;font-weight:700">Vencido</span> · ${esc(x.nombre)} de ${nomMes(x.mes)}${x.total?` · ${f(x.total)}`:""}</div>`).join("")}${venc.length > 6 ? `<div class="fsub">y ${venc.length-6} más</div>` : ""}${prox.map(x=>`<div style="font-size:13.5px;margin-top:3px"><span style="color:#B98A1E;font-weight:700">Vence el ${fechaCorta(x.vence)}</span> · ${esc(x.nombre)} de ${nomMes(x.mes)}${x.total?` · ${f(x.total)}`:""}</div>`).join("")}</div>` : `<div style="margin-bottom:10px;color:#2E7D32;font-weight:600">✓ Sin impuestos vencidos ni por vencer en 10 días.</div>`}
+      <div><strong>Lo que falta de ${nomMes(mAnt)}</strong>${areas.length ? areas.map(a=>`<div style="font-size:13.5px;margin-top:4px;padding-left:8px;border-left:3px solid ${a.estado==="mal"?"#C62828":"#B98A1E"}"><strong>${esc(a.area)}:</strong> ${esc(a.det)}</div>`).join("") : `<div style="color:#2E7D32;font-weight:600;margin-top:3px">✓ Todo listo.</div>`}</div>
+      <div class="dlg-actions" style="margin-top:14px"><button class="btn" data-rscerrar="1">Cerrar</button><button class="btn primary" data-rsver="1">Ver resumen general</button></div>`;
+    if(!dlg.open) dlg.showModal();
   }
 
   // ---------- Notas y pendientes ----------
