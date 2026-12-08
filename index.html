@@ -446,7 +446,7 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 194 · Capturar INPC desde Conciliación fiscal</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 195 · Pegar recortes como comprobante</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button>
         <span class="year-nav">
@@ -12213,6 +12213,40 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     try{ await db.doc(`empresas/${empresa}/config/recargos`).set(recCfg); }catch(err){ handleWriteError(err); }
     $("recCfgDlg").close(); if(vista==="fiscal") renderFiscal(); else if(vista==="anual") renderAnual(); else renderImpuestos();
   };
+
+  // ---------- Pegar un recorte (Ctrl+V / Cmd+V) como archivo: va al último lugar donde ibas a subir algo ----------
+  let ultimoInputArchivo = null, ultimoInputT = 0, tipPegarVisto = false;
+  document.addEventListener("click", e => { const i = e.target && e.target.closest ? e.target.closest('input[type="file"]') : null;
+    if(i){ ultimoInputArchivo = i; ultimoInputT = Date.now(); if(!tipPegarVisto && (/image/.test(i.accept||"") || !i.accept)){ tipPegarVisto = true; setTimeout(()=>toast("Tip: también puedes cerrar esta ventana y pegar un recorte con Ctrl+V (Cmd+V en Mac)."), 400); } } }, true);
+  // Una imagen pegada se convierte en PDF tamaño carta (lista para imprimir) cuando el lugar acepta PDF
+  async function imagenAPdf(file){
+    await loadLibs("pdf"); const url = URL.createObjectURL(file);
+    try{ const img = await new Promise((ok, mal)=>{ const i = new Image(); i.onload = ()=>ok(i); i.onerror = mal; i.src = url; });
+      const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(img, 0, 0);
+      const {jsPDF} = window.jspdf, horiz = img.naturalWidth > img.naturalHeight * 1.15, doc = new jsPDF({unit:"pt", format:"letter", orientation: horiz ? "landscape" : "portrait"});
+      const PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight(), M = 36, k = Math.min((PW-2*M)/img.naturalWidth, (PH-2*M)/img.naturalHeight, 1.5), w = img.naturalWidth*k, h = img.naturalHeight*k;
+      doc.addImage(c.toDataURL("image/jpeg", 0.92), "JPEG", (PW-w)/2, M, w, h);
+      return new File([doc.output("blob")], file.name.replace(/\.\w+$/, ".pdf"), {type: "application/pdf"});
+    } finally { URL.revokeObjectURL(url); }
+  }
+  document.addEventListener("paste", async e => {
+    const ae = document.activeElement; if(ae && (ae.tagName==="TEXTAREA" || ae.isContentEditable || (ae.tagName==="INPUT" && !/^(file|checkbox|radio|button|submit)$/.test(ae.type)))) return;
+    const items = [...((e.clipboardData && e.clipboardData.items) || [])].filter(i=>i.kind==="file" && /^image\//.test(i.type)); if(!items.length) return;
+    e.preventDefault();
+    const ahora = new Date(), hh = String(ahora.getHours()).padStart(2,"0") + String(ahora.getMinutes()).padStart(2,"0") + String(ahora.getSeconds()).padStart(2,"0");
+    const files = items.map((it, k)=>{ const b = it.getAsFile(); const ext = ((b.type||"image/png").split("/")[1]||"png").replace("jpeg","jpg"); return new File([b], `Recorte ${hoyISO} ${hh}${k ? "-"+k : ""}.${ext}`, {type: b.type||"image/png"}); });
+    const acepta = i => !i.accept || /image/.test(i.accept);
+    const dlg = [...document.querySelectorAll("dialog[open]")].pop();
+    let target = dlg ? [...dlg.querySelectorAll('input[type="file"]:not([disabled])')].find(acepta) : null;
+    if(!target && ultimoInputArchivo && Date.now() - ultimoInputT < 180000 && document.contains(ultimoInputArchivo) && acepta(ultimoInputArchivo)) target = ultimoInputArchivo;
+    if(!target){ const enVista = [...document.querySelectorAll('section:not([hidden]) input[type="file"]')].filter(acepta); target = enVista[0] || (!$("importBtn").hidden && acepta($("importFile")) ? $("importFile") : null); }
+    if(!target){ toast("Pegaste una imagen, pero aquí no hay dónde subirla. Abre primero donde va (por ejemplo, Adjuntar comprobante), cierra la ventana de archivos y vuelve a pegar."); return; }
+    const aceptaPdf = !target.accept || /pdf/i.test(target.accept);
+    let listos = target.multiple ? files : files.slice(0,1);
+    if(aceptaPdf){ try{ listos = await Promise.all(listos.map(imagenAPdf)); }catch(err){ console.error(err); } }
+    try{ const dt = new DataTransfer(); listos.forEach(f=>dt.items.add(f)); target.files = dt.files; target.dispatchEvent(new Event("change", {bubbles: true})); toast(`${listos.length > 1 ? `${listos.length} recortes pegados` : "Recorte pegado"}${aceptaPdf ? " y guardado como PDF" : ""}.`); }
+    catch(err){ console.error(err); toast("No pude pegar la imagen en este navegador. Guárdala y súbela como archivo."); }
+  });
 
   // ---------- Navegación lateral y tema claro / oscuro ----------
   (function armarNavegacion(){
