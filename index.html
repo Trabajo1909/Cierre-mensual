@@ -451,9 +451,9 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 209 · Respeta «No aplica» del tablero en bancos</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 210 · Abrir otra sección en otra ventana</p>
       <h1>
-        <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button>
+        <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button><button class="guia" id="otraVentanaBtn" type="button" title="Abre otra sección en una ventana aparte, para ver dos al mismo tiempo">⧉ Otra ventana</button>
         <span class="year-nav">
           <button id="prevYear" aria-label="Año anterior">‹</button>
           <button id="nextYear" aria-label="Año siguiente">›</button>
@@ -1380,6 +1380,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   const now = new Date();
 
   let year = now.getFullYear();
+  try{ const t = JSON.parse(localStorage.getItem("cierre-abrir")||"null"); if(t && Date.now() - t.t < 30000){ year = t.y; localStorage.removeItem("cierre-abrir"); } }catch(_){}
   let actividades = [];      // [{id, nombre, grupo}]
   let grupos = [];           // orden de grupos
   let estados = {};          // {actId: {"1":"done", ...}}
@@ -12511,6 +12512,17 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     const an = e.target.closest("[data-eganio]"); if(an){ egAnio = +an.dataset.eganio; if(an.dataset.egir){ egModo = "anio"; } egMes = null; renderEstadoGen(); return; }
     const ms = e.target.closest("[data-egmes]"); if(ms){ egMes = +ms.dataset.egmes; if(ms.dataset.egir) egModo = "mes"; renderEstadoGen(); return; }
   });
+  // Abrir otra sección en una ventana aparte (para ver dos al mismo tiempo, por ejemplo Bancos y Facturas)
+  $("otraVentanaBtn").onclick = () => {
+    const opciones = [["facturas","Facturas y cuentas"],["bancos","Bancos"],["impuestos","Impuestos"],["conta","Contabilidad"],["balanza","Balanza"],["nominas","Nóminas"],["metadata","Metadata y cruces"],["auxiliares","Auxiliares"],["notas","Notas"],["tablero","Cierre del mes"]];
+    let dlg = $("otraVDlg"); if(!dlg){ dlg = document.createElement("dialog"); dlg.id = "otraVDlg"; dlg.style.cssText = "max-width:460px;width:92vw"; document.body.appendChild(dlg);
+      dlg.addEventListener("click", e => { const b = e.target.closest("[data-otrav]"); if(b){ try{ localStorage.setItem("cierre-abrir", JSON.stringify({y: year, t: Date.now()})); }catch(_){} const w = window.open(`${location.href.split("#")[0]}#${b.dataset.otrav}`, `_blank`, "popup=no"); if(!w) toast("El navegador bloqueó la ventana: permite ventanas emergentes para esta página."); dlg.close(); } if(e.target.closest("[data-otravx]")) dlg.close(); }); }
+    dlg.innerHTML = `<h2 style="margin:0 0 4px">¿Qué sección abro en otra ventana?</h2><p class="fsub" style="max-width:none;margin:0 0 12px">Se abre en una pestaña nueva con la misma empresa y el mismo año. Lo que cambies en una se ve en la otra.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${opciones.filter(([v])=>v!==vista).map(([v,t])=>`<button class="btn" data-otrav="${v}">${t}</button>`).join("")}</div>
+      <p class="fsub" style="max-width:none;margin:12px 0 0">Tip en Windows: arrastra la pestaña fuera del navegador para hacerla ventana, y usa <strong>Win + ←</strong> y <strong>Win + →</strong> para ponerlas lado a lado.</p>
+      <div class="dlg-actions"><button class="btn" data-otravx="1">Cancelar</button></div>`;
+    dlg.showModal();
+  };
   // ---------- Lista de cierre recomendada (en el tablero y en PDF editable) ----------
   const LISTA_CIERRE = [
     ["1. Juntar la información (días 1 a 5)", [
