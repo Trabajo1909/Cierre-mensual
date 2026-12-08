@@ -466,7 +466,7 @@ body.con-panel .wrap{padding-left:20px;padding-right:20px}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 213 · Subir XML o PDF sueltos</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 214 · Recortes sin logo encima</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button><button class="guia" id="otraVentanaBtn" type="button" title="Abre otra sección al lado, para ver dos al mismo tiempo">◫ Al lado</button>
         <span class="year-nav">
@@ -12755,6 +12755,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       const {jsPDF} = window.jspdf, horiz = img.naturalWidth > img.naturalHeight * 1.15, doc = new jsPDF({unit:"pt", format:"letter", orientation: horiz ? "landscape" : "portrait"});
       const PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight(), M = 36, k = Math.min((PW-2*M)/img.naturalWidth, (PH-2*M)/img.naturalHeight, 1.5), w = img.naturalWidth*k, h = img.naturalHeight*k;
       doc.addImage(c.toDataURL("image/jpeg", 0.92), "JPEG", (PW-w)/2, M, w, h);
+      doc.__estampado = true; // un recorte es una copia fiel: sin logo, pie ni notas de la empresa encima
       return new File([doc.output("blob")], file.name.replace(/\.\w+$/, ".pdf"), {type: "application/pdf"});
     } finally { URL.revokeObjectURL(url); }
   }
