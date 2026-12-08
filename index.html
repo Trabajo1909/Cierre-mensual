@@ -442,6 +442,21 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
 .cal-leyenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 @media (max-width:700px){ .cal-mes .dia{min-height:64px} .ev{font-size:10px;padding:1px 3px} }
 
+/* Ver dos secciones al mismo tiempo: panel a la derecha con otra sección */
+body.con-panel .wrap{margin-right:var(--panelW,48vw)}
+body.con-panel .wrap > *{max-width:none}
+#panelLado{position:fixed;top:0;right:0;bottom:0;width:var(--panelW,48vw);background:var(--bg);border-left:1px solid var(--line-strong);z-index:45;display:flex;flex-direction:column;box-shadow:-6px 0 18px rgba(0,0,0,.08)}
+#panelLado .pl-barra{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--surface,#fff)}
+#panelLado .pl-barra select{width:auto;flex:1;max-width:260px}
+#panelLado iframe{flex:1;border:0;width:100%;background:var(--bg)}
+#panelLado .pl-asa{position:absolute;left:-5px;top:0;bottom:0;width:10px;cursor:col-resize}
+body.arrastrando-panel iframe{pointer-events:none}
+body.modo-panel #sideNav, body.modo-panel #navToggle, body.modo-panel #sideVelo, body.modo-panel .tabs, body.modo-panel #otraVentanaBtn{display:none !important}
+body.modo-panel .wrap{margin-left:0 !important;padding:12px 16px 40px !important}
+body.con-panel h1, body.modo-panel h1{font-size:30px !important;line-height:1.1 !important;flex-wrap:wrap}
+body.con-panel h1 > span, body.modo-panel h1 > span{white-space:nowrap}
+body.con-panel .wrap{padding-left:20px;padding-right:20px}
+@media (max-width:1000px){ body.con-panel .wrap{margin-right:0} #panelLado{width:100vw} }
 </style>
 </head>
 <body>
@@ -451,9 +466,9 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 210 · Abrir otra sección en otra ventana</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 211 · Ver dos secciones al mismo tiempo</p>
       <h1>
-        <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button><button class="guia" id="otraVentanaBtn" type="button" title="Abre otra sección en una ventana aparte, para ver dos al mismo tiempo">⧉ Otra ventana</button>
+        <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button><button class="guia" id="otraVentanaBtn" type="button" title="Abre otra sección al lado, para ver dos al mismo tiempo">◫ Al lado</button>
         <span class="year-nav">
           <button id="prevYear" aria-label="Año anterior">‹</button>
           <button id="nextYear" aria-label="Año siguiente">›</button>
@@ -6214,6 +6229,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   function semanaISO(d){ const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), dia = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - dia); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return `${t.getUTCFullYear()}-S${Math.ceil(((t - y0) / 864e5 + 1) / 7)}`; }
   // Ventana con el resumen de la semana: sale la primera vez que abres cada empresa en la semana
   function mostrarResumenSemana(d){
+    if(document.body.classList.contains("modo-panel")) return;
     const f = money.format; let dlg = $("resSemDlg");
     if(!dlg){ dlg = document.createElement("dialog"); dlg.id = "resSemDlg"; dlg.style.cssText = "max-width:640px;width:94vw"; document.body.appendChild(dlg);
       dlg.addEventListener("click", e => { if(e.target.closest("[data-rscerrar]")) dlg.close();
@@ -12512,17 +12528,38 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     const an = e.target.closest("[data-eganio]"); if(an){ egAnio = +an.dataset.eganio; if(an.dataset.egir){ egModo = "anio"; } egMes = null; renderEstadoGen(); return; }
     const ms = e.target.closest("[data-egmes]"); if(ms){ egMes = +ms.dataset.egmes; if(ms.dataset.egir) egModo = "mes"; renderEstadoGen(); return; }
   });
-  // Abrir otra sección en una ventana aparte (para ver dos al mismo tiempo, por ejemplo Bancos y Facturas)
+  // Ver dos secciones al mismo tiempo: la segunda se abre en un panel a la derecha (o en otra pestaña)
+  const MODO_PANEL = /[?&]panel=1/.test(location.search);
+  if(MODO_PANEL) document.body.classList.add("modo-panel");
+  const SECC_PANEL = [["facturas","Facturas y cuentas"],["bancos","Bancos"],["impuestos","Impuestos"],["conta","Contabilidad"],["balanza","Balanza"],["auxiliares","Auxiliares"],["nominas","Nóminas"],["metadata","Metadata y cruces"],["control","Control de CFDI"],["fiscal","Conciliación fiscal"],["estados","Estados financieros"],["notas","Notas"],["expediente","Expediente"],["tablero","Cierre del mes"]];
+  function abrirPanel(v){
+    try{ localStorage.setItem("cierre-abrir", JSON.stringify({y: year, t: Date.now()})); localStorage.setItem("panelLado", v); }catch(_){}
+    let pl = $("panelLado");
+    if(!pl){ pl = document.createElement("div"); pl.id = "panelLado"; document.body.appendChild(pl);
+      pl.innerHTML = `<div class="pl-asa" title="Arrastra para cambiar el ancho"></div><div class="pl-barra"><strong style="font-size:13px">Al lado:</strong><select id="plSel">${SECC_PANEL.map(([k,t])=>`<option value="${k}">${t}</option>`).join("")}</select><button class="btn sm" id="plTab" title="Abrir esta sección en una pestaña nueva del navegador">↗</button><button class="btn sm" id="plCerrar">✕ Cerrar</button></div><iframe id="plFrame" title="Segunda sección"></iframe>`;
+      $("plSel").onchange = e => abrirPanel(e.target.value);
+      $("plCerrar").onclick = cerrarPanel;
+      $("plTab").onclick = () => { try{ localStorage.setItem("cierre-abrir", JSON.stringify({y: year, t: Date.now()})); }catch(_){} window.open(`${location.pathname}#${$("plSel").value}`, "_blank"); };
+      const asa = pl.querySelector(".pl-asa");
+      asa.addEventListener("pointerdown", ev => { ev.preventDefault(); document.body.classList.add("arrastrando-panel");
+        const mover = e2 => { const w = Math.min(Math.max(320, window.innerWidth - e2.clientX), window.innerWidth - 360); document.body.style.setProperty("--panelW", w + "px"); };
+        const soltar = () => { document.body.classList.remove("arrastrando-panel"); window.removeEventListener("pointermove", mover); window.removeEventListener("pointerup", soltar); try{ localStorage.setItem("panelW", document.body.style.getPropertyValue("--panelW")); }catch(_){} };
+        window.addEventListener("pointermove", mover); window.addEventListener("pointerup", soltar); }); }
+    try{ const w = localStorage.getItem("panelW"); if(w) document.body.style.setProperty("--panelW", w); }catch(_){}
+    $("plSel").value = v; $("plFrame").src = `${location.pathname}?panel=1#${v}`; document.body.classList.add("con-panel");
+  }
+  function cerrarPanel(){ const pl = $("panelLado"); if(pl) pl.remove(); document.body.classList.remove("con-panel"); try{ localStorage.removeItem("panelLado"); }catch(_){} }
+  // Si cambias de empresa, el panel de al lado también cambia
+  window.addEventListener("storage", e => { if(MODO_PANEL && e.key==="cierre-empresa" && e.newValue && e.newValue!==empresa) location.reload(); });
   $("otraVentanaBtn").onclick = () => {
-    const opciones = [["facturas","Facturas y cuentas"],["bancos","Bancos"],["impuestos","Impuestos"],["conta","Contabilidad"],["balanza","Balanza"],["nominas","Nóminas"],["metadata","Metadata y cruces"],["auxiliares","Auxiliares"],["notas","Notas"],["tablero","Cierre del mes"]];
-    let dlg = $("otraVDlg"); if(!dlg){ dlg = document.createElement("dialog"); dlg.id = "otraVDlg"; dlg.style.cssText = "max-width:460px;width:92vw"; document.body.appendChild(dlg);
-      dlg.addEventListener("click", e => { const b = e.target.closest("[data-otrav]"); if(b){ try{ localStorage.setItem("cierre-abrir", JSON.stringify({y: year, t: Date.now()})); }catch(_){} const w = window.open(`${location.href.split("#")[0]}#${b.dataset.otrav}`, `_blank`, "popup=no"); if(!w) toast("El navegador bloqueó la ventana: permite ventanas emergentes para esta página."); dlg.close(); } if(e.target.closest("[data-otravx]")) dlg.close(); }); }
-    dlg.innerHTML = `<h2 style="margin:0 0 4px">¿Qué sección abro en otra ventana?</h2><p class="fsub" style="max-width:none;margin:0 0 12px">Se abre en una pestaña nueva con la misma empresa y el mismo año. Lo que cambies en una se ve en la otra.</p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${opciones.filter(([v])=>v!==vista).map(([v,t])=>`<button class="btn" data-otrav="${v}">${t}</button>`).join("")}</div>
-      <p class="fsub" style="max-width:none;margin:12px 0 0">Tip en Windows: arrastra la pestaña fuera del navegador para hacerla ventana, y usa <strong>Win + ←</strong> y <strong>Win + →</strong> para ponerlas lado a lado.</p>
+    let dlg = $("otraVDlg"); if(!dlg){ dlg = document.createElement("dialog"); dlg.id = "otraVDlg"; dlg.style.cssText = "max-width:480px;width:92vw"; document.body.appendChild(dlg);
+      dlg.addEventListener("click", e => { const b = e.target.closest("[data-otrav]"); if(b){ dlg.close(); abrirPanel(b.dataset.otrav); } if(e.target.closest("[data-otravx]")) dlg.close(); }); }
+    dlg.innerHTML = `<h2 style="margin:0 0 4px">¿Qué sección pongo al lado?</h2><p class="fsub" style="max-width:none;margin:0 0 12px">Se abre a la derecha, en esta misma pantalla, con la misma empresa y el mismo año. Lo que cambies en una se ve en la otra. Arrastra la orilla para hacerla más ancha o angosta.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${SECC_PANEL.filter(([v])=>v!==vista).map(([v,t])=>`<button class="btn" data-otrav="${v}">${t}</button>`).join("")}</div>
       <div class="dlg-actions"><button class="btn" data-otravx="1">Cancelar</button></div>`;
     dlg.showModal();
   };
+  if(!MODO_PANEL){ try{ const v = localStorage.getItem("panelLado"); if(v) setTimeout(()=>abrirPanel(v), 1500); }catch(_){} }
   // ---------- Lista de cierre recomendada (en el tablero y en PDF editable) ----------
   const LISTA_CIERRE = [
     ["1. Juntar la información (días 1 a 5)", [
