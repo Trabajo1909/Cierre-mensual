@@ -466,7 +466,7 @@ body.con-panel .wrap{padding-left:20px;padding-right:20px}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 214 · Recortes sin logo encima</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 215 · Pagos por compensación</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button><button class="guia" id="otraVentanaBtn" type="button" title="Abre otra sección al lado, para ver dos al mismo tiempo">◫ Al lado</button>
         <span class="year-nav">
@@ -1038,9 +1038,12 @@ body.con-panel .wrap{padding-left:20px;padding-right:20px}
   <input id="abMonto" type="number" step="0.01" min="0" inputmode="decimal">
   <label for="abFecha">Fecha</label>
   <input id="abFecha" type="date">
+  <label for="abForma">Cómo se pagó</label>
+  <select id="abForma"><option value="">Transferencia, depósito, cheque o tarjeta</option><option value="efectivo">Efectivo</option><option value="compensacion">Compensación o disminución de una deuda (sin depósito)</option></select>
+  <p class="fsub" id="abFormaNota" style="max-width:none;white-space:normal;display:none;margin-top:4px">Sin movimiento de dinero: no pide comprobante de pago. En el complemento de pago la forma de pago debe ser <strong>17 · Compensación</strong>. Si tienes un convenio, carta o estado de la deuda, súbelo abajo como soporte.</p>
   <label for="abNota">Nota (opcional)</label>
   <input id="abNota" autocomplete="off">
-  <label for="abComp">Comprobante de pago (opcional)</label>
+  <label for="abComp" id="abCompLbl">Comprobante de pago (opcional)</label>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="abComp" type="file" accept="application/pdf,image/*,.pdf,.jpg,.jpeg,.png,.heic" style="width:auto"><span class="fsub" id="abCompActual" style="max-width:none"></span></div>
   <div class="dlg-actions">
     <button class="btn" id="cancelAb">Cancelar</button>
@@ -2143,13 +2146,13 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
         const comp = f.metodo!=="PPD" ? "" : c.comp==="ok" ? chip("pagado","Con complemento") : c.comp==="falta" ? chip("vencido","Falta complemento") : "";
         const diasTxt = c.saldo>0.5 ? (c.dias<0 ? `venció hace ${-c.dias} días` : c.dias===0 ? "vence hoy" : `vence en ${c.dias} días`) : "";
         const ppol = c.saldo>0.5 && !(c.abs||[]).length ? pagoEnPolizas(f) : null;
-        t += `<td>${prov}</td><td>${cont}</td><td>${semFalta.length?`<div class="semFalta" style="margin:0 0 4px">⚠ Falta: ${esc(semFalta.join(", "))}</div>`:""}<div style="display:flex;gap:4px;flex-wrap:wrap">${chip(est[0], tipoSel==="emitida" && est[1]==="Pagada" ? "Cobrada" : est[1])}${comp}</div>${diasTxt?`<div class="fsub">${diasTxt}</div>`:""}${c.abs.filter(a=>a.tercero).map(a=>{ const rr = reembolsos.find(x=>x.id===a.reembolso); const s = rr ? reemSaldo(rr) : 0; return `<div style="margin-top:3px"><span class="st ${s>0.009?"parcial":"pagado"}" style="font-size:11px">Pagada por ${esc(a.tercero)}</span><div class="fsub">${s>0.009?`se le debe ${money.format(s)}`:"ya reembolsado"}</div></div>`; }).join("")}${c.abs.length ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px">${c.abs.filter(x=>x.comprobante).map(x=>`<button class="doc" data-abcomp="${esc(x.id)}" title="Comprobante del ${fechaCorta(x.fecha)}">Comprobante</button>`).join("")}${canWrite && c.abs.some(x=>!x.comprobante) ? `<button class="linkbtn" data-editab="${esc(c.abs.find(x=>!x.comprobante).id)}" style="font-size:12px">+ comprobante de ${verboF}</button>` : ""}</div>` : ""}${canWrite && c.abs.length ? `<div><button class="linkbtn" data-quitarpagos="${esc(f.id)}" style="font-size:12px">${c.estatus==="pagado" ? `no se ha ${verboF==="cobro"?"cobrado":"pagado"}: quitar` : `quitar ${verboF}s registrados`}</button></div>` : ""}${ppol?`<div style="margin-top:3px"><span class="st parcial" style="font-size:11px">En póliza ${esc(ppol.id)}</span>${canWrite?` <button class="linkbtn" data-abpol="${esc(f.id)}" style="font-size:12px">registrar ${verboF} con la póliza</button> · <button class="linkbtn" data-nopol="${esc(f.id)}" style="font-size:12px">no es esta</button>`:""}</div>`:""}${canWrite && c.saldo>0.5 ? `<div style="margin-top:4px"><button class="btn sm" data-abonar="${esc(f.id)}">Registrar ${verboF}</button>${f.tipo==="recibida"?`<div><button class="linkbtn" data-tercero="${esc(f.id)}" style="font-size:12px">la pagó un tercero</button></div>`:""}</div>` : ""}</td>`;
+        t += `<td>${prov}</td><td>${cont}</td><td>${semFalta.length?`<div class="semFalta" style="margin:0 0 4px">⚠ Falta: ${esc(semFalta.join(", "))}</div>`:""}<div style="display:flex;gap:4px;flex-wrap:wrap">${chip(est[0], tipoSel==="emitida" && est[1]==="Pagada" ? "Cobrada" : est[1])}${comp}</div>${diasTxt?`<div class="fsub">${diasTxt}</div>`:""}${c.abs.filter(a=>a.tercero).map(a=>{ const rr = reembolsos.find(x=>x.id===a.reembolso); const s = rr ? reemSaldo(rr) : 0; return `<div style="margin-top:3px"><span class="st ${s>0.009?"parcial":"pagado"}" style="font-size:11px">Pagada por ${esc(a.tercero)}</span><div class="fsub">${s>0.009?`se le debe ${money.format(s)}`:"ya reembolsado"}</div></div>`; }).join("")}${c.abs.length ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px">${c.abs.filter(x=>x.comprobante).map(x=>`<button class="doc" data-abcomp="${esc(x.id)}" title="Comprobante del ${fechaCorta(x.fecha)}">Comprobante</button>`).join("")}${c.abs.some(x=>x.forma==="compensacion") ? `<span class="st na" style="font-size:11px">Por compensación</span>` : ""}${canWrite && c.abs.some(x=>!x.comprobante && x.forma!=="compensacion") ? `<button class="linkbtn" data-editab="${esc(c.abs.find(x=>!x.comprobante && x.forma!=="compensacion").id)}" style="font-size:12px">+ comprobante de ${verboF}</button>` : ""}</div>` : ""}${canWrite && c.abs.length ? `<div><button class="linkbtn" data-quitarpagos="${esc(f.id)}" style="font-size:12px">${c.estatus==="pagado" ? `no se ha ${verboF==="cobro"?"cobrado":"pagado"}: quitar` : `quitar ${verboF}s registrados`}</button></div>` : ""}${ppol?`<div style="margin-top:3px"><span class="st parcial" style="font-size:11px">En póliza ${esc(ppol.id)}</span>${canWrite?` <button class="linkbtn" data-abpol="${esc(f.id)}" style="font-size:12px">registrar ${verboF} con la póliza</button> · <button class="linkbtn" data-nopol="${esc(f.id)}" style="font-size:12px">no es esta</button>`:""}</div>`:""}${canWrite && c.saldo>0.5 ? `<div style="margin-top:4px"><button class="btn sm" data-abonar="${esc(f.id)}">Registrar ${verboF}</button>${f.tipo==="recibida"?`<div><button class="linkbtn" data-tercero="${esc(f.id)}" style="font-size:12px">la pagó un tercero</button></div>`:""}</div>` : ""}</td>`;
       }
       t += `</tr>`;
       if(abiertoF && v){
         const c = cF;
         let d = `<div class="det-list"><div class="h">${tipoSel==="emitida"?"Cobros":"Pagos"} registrados</div>`;
-        d += c.abs.length ? c.abs.map(a=>`<div><span>${fechaCorta(a.fecha)} ${String(a.fecha).slice(0,4)}</span><strong>${money.format(+a.monto||0)}</strong>${a.nota?`<span class="fsub">${esc(a.nota)}</span>`:""}${a.comprobante?`<button class="doc" data-abcomp="${esc(a.id)}" title="Ver comprobante de pago">Comprobante</button>${anMarca(a.comprobante.id, true)}`:canWrite?`<button class="linkbtn" data-editab="${esc(a.id)}" style="font-size:12px">+ comprobante</button>`:""}${canWrite?`<button class="linkbtn" data-editab="${esc(a.id)}">Editar</button> <button class="linkbtn" data-delab="${esc(a.id)}">Quitar</button>`:""}</div>`).join("") : `<div class="fsub">Ninguno todavía.${canWrite && c.saldo>0.5 ? ` <button class="linkbtn" data-abonar="${esc(f.id)}">Registrar ${verboF}</button>` : ""}</div>`;
+        d += c.abs.length ? c.abs.map(a=>`<div><span>${fechaCorta(a.fecha)} ${String(a.fecha).slice(0,4)}</span><strong>${money.format(+a.monto||0)}</strong>${a.forma==="compensacion"?' <span class="st na" style="font-size:11px">Compensación</span>':a.forma==="efectivo"?' <span class="st na" style="font-size:11px">Efectivo</span>':""}${a.nota?`<span class="fsub">${esc(a.nota)}</span>`:""}${a.comprobante?`<button class="doc" data-abcomp="${esc(a.id)}" title="Ver comprobante de pago">Comprobante</button>${anMarca(a.comprobante.id, true)}`:canWrite?`<button class="linkbtn" data-editab="${esc(a.id)}" style="font-size:12px">+ comprobante</button>`:""}${canWrite?`<button class="linkbtn" data-editab="${esc(a.id)}">Editar</button> <button class="linkbtn" data-delab="${esc(a.id)}">Quitar</button>`:""}</div>`).join("") : `<div class="fsub">Ninguno todavía.${canWrite && c.saldo>0.5 ? ` <button class="linkbtn" data-abonar="${esc(f.id)}">Registrar ${verboF}</button>` : ""}</div>`;
         d += `<div class="h">Vencimiento</div><div><span>${c.vence?`${fechaCorta(c.vence)} ${String(c.vence).slice(0,4)}`:"—"}</span><span class="fsub">${f.metodo==="PPD"?`complementos pagados: ${money.format(c.compPagado||0)}`:"PUE: se paga al facturar"}</span></div></div>`;
         t += `<tr class="det"><td colspan="9">${d}</td></tr>`;
       }
@@ -2495,7 +2498,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     if(f.metodo==="PPD" && !e0.prov && !listo(f.prov)) falta.push("provisión");
     if(!e0.pago && !listo(f.ctrl)) falta.push(`póliza de ${em?"ingresos":"egresos"}`);
     if(f.metodo==="PPD" && c0.comp!=="ok") falta.push("complemento");
-    if(!(c0.abs||[]).length || (c0.abs||[]).some(a=>!a.comprobante && !a.tercero)) falta.push(`comprobante de ${em?"cobro":"pago"}`);
+    if(!(c0.abs||[]).length || (c0.abs||[]).some(a=>!a.comprobante && !a.tercero && a.forma!=="compensacion")) falta.push(`comprobante de ${em?"cobro":"pago"}`);
     return {sem: falta.length ? "amarillo" : "verde", falta, saldo: 0};
   }
   function indices(){
@@ -2586,7 +2589,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
             return `${pp ? `<div style="margin-bottom:4px"><span class="st parcial" title="Encontrado en tus pólizas de CONTPAQi">En póliza ${esc(pp.id)}${pp.fecha?` · ${fechaCorta(pp.fecha)}`:""}</span>${canWrite?` <button class="linkbtn" data-abpol="${esc(f.id)}" style="font-size:12px">registrar ${verbo} con la póliza</button> · <button class="linkbtn" data-nopol="${esc(f.id)}" style="font-size:12px">no es esta</button>`:""}</div>` : ""}${canWrite ? `<button class="btn sm" data-abonar="${esc(f.id)}">Registrar ${verbo}</button>` : ""}`; })()}</td></tr>`;
         if(abierto){
           let d = `<div class="det-list"><div class="h">${ctSel==="emitida"?"Cobros":"Pagos"} registrados</div>`;
-          d += c.abs.length ? c.abs.map(a=>`<div><span>${fechaCorta(a.fecha)} ${String(a.fecha).slice(0,4)}</span><strong>${money.format(+a.monto||0)}</strong>${a.nota?`<span class="fsub">${esc(a.nota)}</span>`:""}${a.comprobante?`<button class="doc" data-abcomp="${esc(a.id)}" title="Ver comprobante de pago">Comprobante</button>${anMarca(a.comprobante.id, true)}`:canWrite?`<button class="linkbtn" data-editab="${esc(a.id)}" style="font-size:12px">+ comprobante</button>`:""}${canWrite?`<button class="linkbtn" data-editab="${esc(a.id)}">Editar</button> <button class="linkbtn" data-delab="${esc(a.id)}">Quitar</button>`:""}</div>`).join("") : `<div class="fsub">Ninguno todavía.</div>`;
+          d += c.abs.length ? c.abs.map(a=>`<div><span>${fechaCorta(a.fecha)} ${String(a.fecha).slice(0,4)}</span><strong>${money.format(+a.monto||0)}</strong>${a.forma==="compensacion"?' <span class="st na" style="font-size:11px">Compensación</span>':a.forma==="efectivo"?' <span class="st na" style="font-size:11px">Efectivo</span>':""}${a.nota?`<span class="fsub">${esc(a.nota)}</span>`:""}${a.comprobante?`<button class="doc" data-abcomp="${esc(a.id)}" title="Ver comprobante de pago">Comprobante</button>${anMarca(a.comprobante.id, true)}`:canWrite?`<button class="linkbtn" data-editab="${esc(a.id)}" style="font-size:12px">+ comprobante</button>`:""}${canWrite?`<button class="linkbtn" data-editab="${esc(a.id)}">Editar</button> <button class="linkbtn" data-delab="${esc(a.id)}">Quitar</button>`:""}</div>`).join("") : `<div class="fsub">Ninguno todavía.</div>`;
           if(f.metodo==="PPD"){
             d += `<div class="h">Complementos de pago</div>`;
             d += c.cs.length ? c.cs.map(x=>`<div style="flex-wrap:wrap"><span>${fechaCorta(x.fechaPago)} ${String(x.fechaPago).slice(0,4)}</span><strong>${money.format(+x.impPagado||0)}</strong><span class="fsub">Parcialidad ${x.parcialidad||1} · saldo ${money.format(+x.saldoInsoluto||0)}</span><div style="width:100%">${uuidHTML(x.uuid)}${botonesCfdi(x.uuid)?`<div style="display:flex;gap:4px">${botonesCfdi(x.uuid)}</div>`:""}</div></div>`).join("") : `<div class="fsub">No hay complementos cargados para esta factura.</div>`;
@@ -2620,6 +2623,8 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
 
   let abFactura = null;
   let abEdit = null;
+  function abFormaUI(){ const comp = $("abForma").value==="compensacion"; $("abFormaNota").style.display = comp ? "" : "none"; $("abCompLbl").textContent = comp ? "Documento de soporte (opcional)" : "Comprobante de pago (opcional)"; }
+  $("abForma").onchange = abFormaUI;
   function abrirAbono(id, editA){
     const f = facturas.find(x=>x.id===id); if(!f) return;
     const c = cuentaDe(f, indices());
@@ -2627,6 +2632,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     $("abTitle").textContent = f.tipo==="emitida" ? `Registrar cobro de ${f.nombre}` : `Registrar pago a ${f.nombre}`;
     $("abSub").textContent = `Factura del ${fechaCorta(f.fecha)} ${f.anio} por ${money.format(+f.total||0)}. Saldo: ${money.format(c.saldo)}.`;
     $("abMonto").value = (editA ? +editA.monto : c.saldo).toFixed(2); $("abFecha").value = editA ? String(editA.fecha).slice(0,10) : hoyISO; $("abNota").value = editA ? (editA.nota||"") : "";
+    $("abForma").value = editA ? (editA.forma||"") : ""; abFormaUI();
     $("abComp").value = ""; $("abCompActual").textContent = editA && editA.comprobante ? `Ya tiene: ${editA.comprobante.nombre} (si eliges otro, lo reemplaza)` : "Transferencia, depósito, ticket o captura del pago.";
     if(editA) $("abTitle").textContent = `Corregir ${f.tipo==="emitida"?"cobro":"pago"} de ${f.nombre}`;
     $("abDlg").showModal(); $("abMonto").select();
@@ -2644,7 +2650,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       let comprobante = abEdit && abEdit.comprobante || null; const archivo = $("abComp").files[0];
       if(archivo){ if(!assets){ toast("No se pueden guardar archivos en esta vista."); } else { setSaving("Subiendo comprobante…"); const up = await assets.upload(archivo); comprobante = {id: up.id, nombre: archivo.name}; } }
       const base = abEdit ? (({id: _i, ...x}) => x)(abEdit) : {};
-      await db.doc(`empresas/${empresa}/abonos/${id}`).set({...base, tipo: f.tipo==="emitida"?"cobro":"pago", uuid: f.uuid, fecha, monto, nota: $("abNota").value.trim(), nombre: f.nombre, ...(comprobante ? {comprobante} : {})});
+      await db.doc(`empresas/${empresa}/abonos/${id}`).set({...base, tipo: f.tipo==="emitida"?"cobro":"pago", uuid: f.uuid, fecha, monto, nota: $("abNota").value.trim(), nombre: f.nombre, forma: $("abForma").value || null, ...(comprobante ? {comprobante} : {})});
       setSaving("Guardado"); $("abDlg").close();
       toast(`${f.tipo==="emitida"?"Cobro":"Pago"} registrado: ${money.format(monto)}.`);
     }catch(err){ handleWriteError(err); }
