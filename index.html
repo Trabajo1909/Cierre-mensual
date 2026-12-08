@@ -451,7 +451,7 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 204 · Aviso de pagos repetidos</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 206 · Resumen general con detalle</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button>
         <span class="year-nav">
@@ -474,9 +474,10 @@ h1{font-weight:700;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,36px)}
   </header>
 
   <section id="vTablero">
-  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><div class="seg" id="tabModo" aria-label="Cómo ver el tablero"><button data-tmodo="tabla" aria-pressed="true">Tabla</button><button data-tmodo="oficina" aria-pressed="false">Oficina</button></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><div class="seg" id="tabModo" aria-label="Cómo ver el tablero"><button data-tmodo="tabla" aria-pressed="true">Tabla</button><button data-tmodo="oficina" aria-pressed="false">Oficina</button><button data-tmodo="estado" aria-pressed="false">Resumen general</button></div>
     <span style="display:flex;gap:6px;flex-wrap:wrap;margin-left:auto"><button class="btn sm" id="lcCargar" type="button" title="Agrega al tablero las actividades recomendadas para cerrar el mes, en orden">Cargar lista de cierre recomendada</button><button class="btn sm" id="lcPdf" type="button">Lista de cierre (PDF)</button><button class="btn sm" id="lcPdfEd" type="button">Lista de cierre · editar</button></span></div>
   <div id="oficina" hidden></div>
+  <div id="estadoGen" hidden></div>
   <div class="legend" aria-label="Significado de colores">
     <span><i class="sw none"></i>Pendiente</span>
     <span><i class="sw wip"></i>Por registrar</span>
@@ -1447,8 +1448,9 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       return;
     }
     document.querySelectorAll("#tabModo [data-tmodo]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.tmodo===tabModo));
-    const enOficina = tabModo==="oficina"; $("oficina").hidden = !enOficina; sheet.hidden = enOficina; document.querySelector("#vTablero .legend").style.display = enOficina ? "none" : ""; if($("note")) $("note").style.display = enOficina ? "none" : "";
+    const enOficina = tabModo==="oficina", enEstado = tabModo==="estado"; $("oficina").hidden = !enOficina; $("estadoGen").hidden = !enEstado; sheet.hidden = enOficina || enEstado; document.querySelector("#vTablero .legend").style.display = enOficina || enEstado ? "none" : ""; if($("note")) $("note").style.display = enOficina || enEstado ? "none" : "";
     if(enOficina){ renderOficina(); return; }
+    if(enEstado){ try{ renderEstadoGen(); }catch(err){ console.error(err); $("estadoGen").innerHTML = '<div class="empty">No se pudo armar el resumen.</div>'; } return; }
     const cm = year === now.getFullYear() ? now.getMonth()+1 : -1;
     let h = '<table><thead><tr><th class="act" scope="col">Actividad</th>';
     for(let m=1;m<=12;m++) h += `<th class="m${m===cm?' now':''}" scope="col" title="${MESES[m-1]}">${ABR[m-1]}</th>`;
@@ -2102,16 +2104,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       const v = vigente(f), abiertoF = fAbiertos.has(f.id);
       // Semáforo: verde = pagada completa y con todo, amarillo = parcialidad o le falta algo, rojo = sin pagar
       let sem = "", semFalta = [];
-      if(v){ const e0 = estC[f.uuid] || estadoContable(f, RX, IDX), c0 = e0.cta;
-        if(c0.saldo > 0.5) sem = (+c0.abonado||0) > 0.5 ? "amarillo" : "rojo";
-        else { sem = "verde"; if(f.metodo==="PPD" && !e0.prov && !listo(f.prov)) semFalta.push("provisión");
-          if(!e0.pago && !listo(f.ctrl)) semFalta.push(`póliza de ${tipoSel==="emitida"?"ingresos":"egresos"}`);
-          if(f.metodo==="PPD" && c0.comp!=="ok") semFalta.push("complemento");
-          if((+c0.abonado||0) > (+f.total||0) + 0.5) semFalta.unshift(`hay ${tipoSel==="emitida"?"cobros":"pagos"} de más (${money.format(+c0.abonado||0)} contra ${money.format(+f.total||0)}): abre la factura y quita el repetido`);
-          if(!(c0.abs||[]).length || (c0.abs||[]).some(a=>!a.comprobante && !a.tercero)) semFalta.push(`comprobante de ${tipoSel==="emitida"?"cobro":"pago"}`);
-          if(semFalta.length) sem = "amarillo";
-        }
-        semCuenta[sem]++; }
+      if(v){ const sf = semFactura(f, estC[f.uuid] || estadoContable(f, RX, IDX)); sem = sf.sem; semFalta = sf.falta; semCuenta[sem]++; }
       t += `<tr class="${v?"":"canc"} frow${sem?` sem-${sem}`:""}" title="${sem==="verde"?(tipoSel==="emitida"?"Cobrada completa":"Pagada completa")+(semFalta.length?` · falta: ${semFalta.join(", ")}`:""):sem==="rojo"?(tipoSel==="emitida"?"Sin cobrar":"Sin pagar"):sem==="amarillo"?(semFalta.length?`Falta: ${semFalta.join(", ")}`:"Pago parcial"):""}" data-frow="${esc(f.id)}" style="cursor:pointer"><td>${abiertoF?"▾":"▸"} ${fechaCorta(f.fecha)}${f.anio!==year?` <span class="fsub">${f.anio}</span>`:""}</td>
         <td><div class="fname" title="${esc(f.nombre)}">${esc(f.nombre||"—")}${f.noDed?' <span class="st parcial" style="font-size:10px" title="Se registra como no deducible y su IVA no se acredita">No deducible</span>':""}</div><div class="fsub" title="${esc(f.conceptos||"")}">${v?esc(f.conceptos||""):f.canceladaManual?"Marcada como cancelada por ti":"Cancelada en el SAT"}</div>${botonesCfdi(f.uuid) ? `<div style="display:flex;gap:4px;margin-top:3px">${botonesCfdi(f.uuid)}</div>` : ""}${!v && f.canceladaManual && canWrite && !f.acuseCancel ? `<button class="btn sm" data-descancelar="${esc(f.id)}" style="margin-top:4px;opacity:1">Fue un error: volver a vigente</button>` : ""}${!v ? (f.acuseCancel ? `<div class="fsub" style="max-width:none;opacity:1"><span class="st pagado">Acuse de cancelación</span> <button class="linkbtn" data-acusedl="${esc(f.id)}">${esc(f.acuseCancel.nombre)}</button>${f.acuseCancel.fecha?` · cancelada el ${fechaCorta(f.acuseCancel.fecha)} ${f.acuseCancel.fecha.slice(0,4)}`:""}</div>` : `<div class="fsub" style="max-width:none;opacity:1"><span class="st parcial">Falta acuse de cancelación</span>${canWrite?` <button class="linkbtn" data-acuseup="${esc(f.id)}">Subir acuse</button>`:""}</div>`) : ""}${v && canWrite ? `<button class="linkbtn" data-cancelar="${esc(f.id)}" style="font-size:11px">Marcar como cancelada</button>` : ""}</td>
         <td style="min-width:150px">${f.folio?`<div>${esc(f.folio)}</div>`:""}${uuidHTML(f.uuid)}${f.metodo==="PPD"?complementosHTML(f):""}</td>
@@ -2475,6 +2468,17 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     unsubComp = db.collection(`empresas/${empresa}/complementos`).onSnapshot(qs => { complementos = qs.docs.map(d=>({id:d.id, ...d.data()})); rerenderDatos(); }, () => {});
   }
 
+  // Semáforo de una factura: verde = pagada completa y con todo; amarillo = parcialidad o le falta algo; rojo = sin pagar
+  function semFactura(f, e0){
+    const c0 = e0.cta, em = f.tipo==="emitida", falta = [];
+    if(c0.saldo > 0.5) return {sem: (+c0.abonado||0) > 0.5 ? "amarillo" : "rojo", falta, saldo: c0.saldo, vencida: c0.estatus==="vencido"};
+    if((+c0.abonado||0) > (+f.total||0) + 0.5) falta.push(`hay ${em?"cobros":"pagos"} de más (${money.format(+c0.abonado||0)} contra ${money.format(+f.total||0)}): abre la factura y quita el repetido`);
+    if(f.metodo==="PPD" && !e0.prov && !listo(f.prov)) falta.push("provisión");
+    if(!e0.pago && !listo(f.ctrl)) falta.push(`póliza de ${em?"ingresos":"egresos"}`);
+    if(f.metodo==="PPD" && c0.comp!=="ok") falta.push("complemento");
+    if(!(c0.abs||[]).length || (c0.abs||[]).some(a=>!a.comprobante && !a.tercero)) falta.push(`comprobante de ${em?"cobro":"pago"}`);
+    return {sem: falta.length ? "amarillo" : "verde", falta, saldo: 0};
+  }
   function indices(){
     const ab = {}, cp = {};
     for(const a of abonos){ (ab[a.uuid] ||= []).push(a); }
@@ -12296,6 +12300,134 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     $("oficina").innerHTML = h;
     $("statusLine").innerHTML = `Oficina de <strong>${MESES[ofMes-1].toLowerCase()} ${year}</strong>: ${cuenta("listo")} de ${zonas.filter(z=>z.estado!=="na").length} áreas listas.`;
   }
+  // ---------- Resumen general: lo que ya está y lo que falta en toda la app (mes, año y general) ----------
+  let egModo = "mes", egMes = null, egAnio = null;
+  try{ egModo = localStorage.getItem("egModo") || "mes"; }catch(_){}
+  const EG_COL = {ok:["#2E7D32","#E8F3EA","✓","Listo"], pend:["#B98A1E","#FBF3DF","●","Falta"], mal:["#C62828","#FBE9E9","!","Atrasado"], sin:["#9A9893","#F2F1EE","—","Sin datos"], na:["#9A9893","#F2F1EE","·","No aplica"]};
+  const EG_ORDEN = {mal:4, pend:3, ok:2, sin:1, na:0};
+  function areasMes(y, m, cache){
+    const f = money.format, mk = `${y}-${String(m).padStart(2,"0")}`, cy = now.getFullYear(), cm = now.getMonth()+1;
+    const futuro = y > cy || (y===cy && m > cm), pasado = y < cy || (y===cy && m < cm);
+    const A = [], add = (area, estado, det, ir, irmeta, items) => A.push({area, estado, det, ir, irmeta, items: (items || []).map(it=>({...it, y, m})), m, y});
+    if(futuro){ ["Facturas recibidas","Facturas emitidas","Bancos y tarjetas","Contabilidad (pólizas y balanza)","Impuestos","Nóminas e IMSS","Metadata del SAT","Cancelaciones","Tablero de cierre","Notas"].forEach(a=>add(a,"sin","Mes todavía no llega.")); return A; }
+    const idx = cache.idx || (cache.idx = indices());
+    // Facturas
+    for(const [tipo, nom, verbo] of [["recibida","Facturas recibidas","pagar"],["emitida","Facturas emitidas","cobrar"]]){
+      const fs = facturas.filter(x=>x.tipo===tipo && +x.anio===y && +x.mes===m && vigente(x));
+      if(!fs.length){ add(nom, "na", "No hay facturas en el mes.", "facturas"); continue; }
+      let rojo = 0, venc = 0, par = 0, falta = 0, verde = 0, saldo = 0; const que = {}, its = [];
+      fs.forEach(x=>{ const r = semFactura(x, estadoContable(x, null, idx)); if(r.sem==="verde") return void verde++;
+        if(r.saldo>0){ (r.sem==="rojo"?rojo++:par++); saldo += r.saldo; if(r.vencida) venc++; } else { falta++; r.falta.forEach(t=>{ const k = t.startsWith("hay ") ? "pagos repetidos" : t; que[k] = (que[k]||0)+1; }); }
+        its.push({t: `${x.nombre||"—"}${x.folio?` · ${x.folio}`:""}`, s: `${fechaCorta(x.fecha)} · ${x.metodo||""} · ${f(+x.total||0)} · ${r.saldo>0 ? `${r.sem==="rojo"?"sin "+verbo:"parcialidad"}: saldo ${f(r.saldo)}${r.vencida?" (vencida)":""}` : `falta: ${r.falta.map(t=>t.startsWith("hay ")?"pagos repetidos":t).join(", ")}`}`, est: r.vencida ? "mal" : "pend", go: {tipo:"fac", id: x.id}}); });
+      const partes = [];
+      if(rojo+par) partes.push(`falta ${verbo} ${rojo+par} (${f(r2(saldo))})${venc?`, ${venc} vencidas`:""}`);
+      if(falta) partes.push(`${falta} ${tipo==="emitida"?"cobradas":"pagadas"} sin ${Object.entries(que).map(([k,n])=>`${k} (${n})`).join(", ")}`);
+      add(nom, venc ? "mal" : partes.length ? "pend" : "ok", partes.length ? `${verde} de ${fs.length} completas · ${partes.join(" · ")}` : `Se registró todo: ${fs.length} ${fs.length===1?"factura completa":"facturas completas"}.`, "facturas", null, its);
+    }
+    // Bancos
+    { const ctas = cuentasB.filter(c=>!c.inactiva); if(!ctas.length) add("Bancos y tarjetas", "sin", "No hay cuentas dadas de alta.", "bancos");
+      else { const mal = [], sinEdo = [], its = []; let ok = 0;
+        ctas.forEach(cta=>{ const c = concDe(cta.id, y, m); if(!c || !(c.edoSubido || (c.banco||[]).length)){ sinEdo.push(cta.nombre); its.push({t: cta.nombre, s: "Falta subir el estado de cuenta", est: pasado?"mal":"pend", go:{tipo:"banco", id: cta.id}}); return; } const k = caratula(c); if(k.completa && Math.abs(k.dif) <= 0.009 && !k.porRevisar) ok++; else { const q = Math.abs(k.dif)>0.009?`diferencia de ${f(k.dif)}`:!k.completa?"falta el auxiliar":`${k.porRevisar} partidas por revisar`; mal.push(`${cta.nombre} (${q})`); its.push({t: cta.nombre, s: `Sin cuadrar: ${q}`, est: pasado?"mal":"pend", go:{tipo:"banco", id: cta.id}}); } });
+        const partes = [sinEdo.length && `falta estado de cuenta: ${sinEdo.join(", ")}`, mal.length && `sin cuadrar: ${mal.join(", ")}`].filter(Boolean);
+        add("Bancos y tarjetas", !partes.length ? "ok" : pasado ? "mal" : "pend", partes.length ? `${ok} de ${ctas.length} conciliadas · ${partes.join(" · ")}` : `Las ${ctas.length} cuentas conciliadas.`, "bancos", null, its); } }
+    // Contabilidad
+    { const pol = !!polCQ[mk], bal = !!balanzas[mk], partes = [!pol && "pólizas de CONTPAQi", !bal && "balanza"].filter(Boolean);
+      add("Contabilidad (pólizas y balanza)", !partes.length ? "ok" : pasado ? "mal" : "pend", partes.length ? `Falta subir: ${partes.join(" y ")}.` : "Pólizas y balanza subidas.", partes[0]==="balanza" ? "balanza" : "conta", null, partes.map(t=>({t: t[0].toUpperCase()+t.slice(1), s: t==="balanza" ? "Exporta la balanza de CONTPAQi y súbela en Balanza" : "Exporta las pólizas del mes y súbelas en Contabilidad", est: pasado?"mal":"pend", go:{tipo:"vista", v: t==="balanza"?"balanza":"conta"}}))); }
+    // Impuestos
+    { const P = (cache.imp[y] ||= (()=>{ try{ return pendientesImpuestos(y); }catch(_){ return []; } })()).filter(x=>x.m===m);
+      if(!P.length) add("Impuestos", "ok", "Declaraciones presentadas y pagadas.", "impuestos");
+      else { const venc = P.filter(x=>x.vence < hoyISO); add("Impuestos", venc.length ? "mal" : "pend", P.map(x=>`${x.o.nombre}: ${x.sit.toLowerCase()}${x.total?` (${f(x.total)})`:""}${x.vence<hoyISO?" · vencido":` · vence ${fechaCorta(x.vence)}`}`).join(" · "), "impuestos", null, P.map(x=>({t: x.o.nombre, s: `${x.sit}${x.total?` · ${f(x.total)}${x.rec||x.act?` (con recargos y actualización)`:""}`:""} · ${x.vence<hoyISO?`venció el ${fechaCorta(x.vence)} ${x.vence.slice(0,4)}`:`vence el ${fechaCorta(x.vence)}`}`, est: x.vence<hoyISO?"mal":"pend", go:{tipo:"imp"}}))); } }
+    // Nóminas
+    { const noms = nominas.filter(n=>vigente(n) && String(n.fechaPago).slice(0,7)===mk);
+      if(!noms.length) add("Nóminas e IMSS", "na", "No hay recibos de nómina pagados en el mes.", "nominas");
+      else { let q = null; try{ q = (cache.imss[y] ||= cuotasIMSS(y)).find(r=>r.m===m); }catch(_){}
+        if(!q || !q.hay) add("Nóminas e IMSS", pasado ? "mal" : "pend", `${noms.length} recibos · falta subir el SUA o la línea de captura del IMSS.`, "impuestos", null, [{t:"SUA / línea de captura del IMSS", s:`Falta subirlo (${noms.length} recibos de nómina en el mes)`, est: pasado?"mal":"pend", go:{tipo:"imp"}}]);
+        else add("Nóminas e IMSS", Math.abs(q.difRet||0) <= 1 ? "ok" : "pend", Math.abs(q.difRet||0) <= 1 ? `${noms.length} recibos y el SUA cuadra.` : `${noms.length} recibos · el IMSS retenido no cuadra con el SUA por ${f(q.difRet)}.`, "nominas"); } }
+    // Metadata
+    { let e = null; try{ e = estadoMesMeta(y, m); }catch(_){}
+      add("Metadata del SAT", !e ? "sin" : e.dif ? "pend" : "ok", !e ? "No se ha subido la metadata del mes." : e.dif ? `${e.dif} comprobantes por revisar contra el SAT.` : `Cuadra con el SAT (${e.n} comprobantes).`, "metadata", "resumen", e && e.dif ? (()=>{ try{ const C = cruceMeta(y, m); return [[C.faltan,"Está en el SAT y falta en la app"],[C.canceladas,"Cancelado en el SAT y vigente en la app"],[C.montos,"Monto distinto"],[C.sobran,"Está en la app y no en el SAT"]].flatMap(([L, q])=>L.slice(0,40).map(x=>({t: `${x.nombre||x.rfc||""}`, s: `${q}${x.m!=null?` · ${f(+x.m||0)}`:""}${x.fe?` · ${fechaCorta(String(x.fe).slice(0,10))}`:""}`, est:"pend", go:{tipo:"vista", v:"metadata", irmeta:"resumen"}}))); }catch(_){ return []; } })() : []); }
+    // Cancelaciones sin acuse
+    { const cs = facturas.filter(x=>+x.anio===y && +x.mes===m && !vigente(x) && !x.acuseCancel), c = cs.length;
+      add("Cancelaciones", c ? "pend" : "ok", c ? `${c} ${c===1?"factura cancelada sin acuse":"facturas canceladas sin acuse"}.` : "Sin cancelaciones pendientes.", "facturas", null, cs.map(x=>({t: `${x.nombre||"—"}${x.folio?` · ${x.folio}`:""}`, s: `${x.tipo==="emitida"?"Emitida":"Recibida"} · ${fechaCorta(x.fecha)} · ${f(+x.total||0)} · falta el acuse de cancelación`, est:"pend", go:{tipo:"fac", id:x.id}}))); }
+    // Tablero de cierre (solo el año que está abierto)
+    if(y===year && actividades.length){ const {done, total} = avance(m); add("Tablero de cierre", !total ? "na" : done===total ? "ok" : pasado ? "mal" : "pend", total ? `${done} de ${total} actividades terminadas.` : "Todo marcado como no aplica.", "tablero", null, actividades.filter(a=>{ const st = (estados[a.id]||{})[m] || (estados[a.id]||{})[String(m)] || ""; return st!=="done" && st!=="na"; }).map(a=>({t: a.nombre, s: `${a.grupo||""}${((estados[a.id]||{})[m])==="wip"?" · por registrar":" · pendiente"}`, est: pasado?"mal":"pend", go:{tipo:"vista", v:"tablero"}}))); }
+    else add("Tablero de cierre", "sin", y===year ? "No hay actividades en el tablero." : `Cambia el año arriba a ${y} para verlo.`, "tablero");
+    // Notas
+    { const ns = notas.filter(x=>!x.hecha && +x.mes===m && (!x.anio || +x.anio===y)), n = ns.length; add("Notas", n ? "pend" : "ok", n ? `${n} ${n===1?"nota abierta":"notas abiertas"}.` : "Sin notas abiertas.", "notas", null, ns.map(x=>({t: String(x.texto||"").slice(0,120), s: x.limite ? `fecha límite ${fechaCorta(x.limite)}` : "", est:"pend", go:{tipo:"vista", v:"notas"}}))); }
+    return A;
+  }
+  const egAbiertos = new Set(); let egAreaSel = null;
+  function egLista(items){
+    return `<div style="margin-top:8px;border-top:1px solid var(--line)">${items.map(it=>{ const c = EG_COL[it.est] || EG_COL.pend; return `<button data-eggo='${esc(JSON.stringify({...it.go, y: it.y, m: it.m}))}' style="display:block;width:100%;text-align:left;border:none;background:none;cursor:pointer;padding:6px 2px 6px 10px;border-bottom:1px solid var(--line);box-shadow:inset 3px 0 0 ${c[0]};font:inherit;color:inherit">
+      <div style="font-size:13.5px;font-weight:600">${esc(it.t)}</div>${it.s?`<div class="fsub" style="max-width:none;white-space:normal">${esc(it.s)}</div>`:""}</button>`; }).join("")}</div>`;
+  }
+  function egIr(g){
+    const irVista = v => { const b = document.querySelector(`.view[data-view="${v}"]`); if(b) b.click(); };
+    if(g.y && g.y !== year){ flush(); year = g.y; subscribeYear(); }
+    if(g.tipo==="fac"){ const f = facturas.find(x=>x.id===g.id); if(!f) return; tipoSel = f.tipo; mesSel = +f.mes; fPeriodo = "mes"; fFiltro = "todas"; soloPend = false; fAbiertos.add(f.id);
+      irVista("facturas"); setTimeout(()=>{ const r = document.querySelector(`[data-frow="${CSS.escape(f.id)}"]`); if(r){ r.scrollIntoView({block:"center", behavior:"smooth"}); r.style.outline = "3px solid #B98A1E"; setTimeout(()=>{ r.style.outline = ""; }, 2500); } }, 400); return; }
+    if(g.tipo==="banco"){ cuentaSel = g.id; bMes = g.m; irVista("bancos"); return; }
+    if(g.tipo==="imp"){ iMes = g.m; irVista("impuestos"); return; }
+    if(g.tipo==="vista"){ if(g.v==="tablero"){ tabModo = "tabla"; try{ localStorage.setItem("tabModo", tabModo); }catch(_){} render(); return; } if(g.irmeta) metaVer = g.irmeta; if(g.v==="metadata") metaMes = g.m; irVista(g.v); }
+  }
+  const egPeor = xs => xs.reduce((a,b)=>EG_ORDEN[b] > EG_ORDEN[a] ? b : a, "na");
+  function egCelda(est, txt, attrs=""){ const c = EG_COL[est]; return `<td style="text-align:center;padding:4px"><button ${attrs} title="${esc(txt||c[3])}" style="width:100%;min-width:34px;height:30px;border:none;border-radius:7px;cursor:pointer;background:${c[1]};color:${c[0]};font-weight:700;font:inherit;font-weight:700">${c[2]}</button></td>`; }
+  function renderEstadoGen(){
+    const cy = now.getFullYear(); egAnio = egAnio || year; if(!egMes) egMes = egAnio===cy ? Math.max(1, now.getMonth()) : 12;
+    const cache = {imp:{}, imss:{}}, f = money.format;
+    let h = `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><div class="seg">${[["mes","Por mes"],["anio","Por año"],["gen","General"]].map(([k,t])=>`<button data-egmodo="${k}" aria-pressed="${egModo===k}">${t}</button>`).join("")}</div>
+      <span class="fsub" style="max-width:none">${Object.entries(EG_COL).filter(([k])=>k!=="na").map(([k,c])=>`<span style="display:inline-flex;align-items:center;gap:4px;margin-right:10px"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${c[0]}"></i>${c[3]}</span>`).join("")}</span></div>`;
+    if(egModo==="mes"){
+      const A = areasMes(egAnio, egMes, cache), cuenta = k => A.filter(a=>a.estado===k).length;
+      h += `<div class="months" style="margin-bottom:12px">${Array.from({length:12},(_,i)=>{ const st = egPeor(areasMes(egAnio, i+1, cache).map(a=>a.estado)); const c = EG_COL[st]; return `<button class="mchip" data-egmes="${i+1}" aria-current="${egMes===i+1}" style="border-bottom:4px solid ${c[0]}"><b>${ABR[i]}</b><small>${c[3]}</small></button>`; }).join("")}</div>`;
+      h += `<div class="kpis" style="margin-bottom:12px"><div class="kpi" style="border-left:5px solid ${EG_COL.ok[0]}"><span>Listo</span><b>${cuenta("ok")}</b></div><div class="kpi" style="border-left:5px solid ${EG_COL.pend[0]}"><span>Falta algo</span><b>${cuenta("pend")}</b></div><div class="kpi" style="border-left:5px solid ${EG_COL.mal[0]}"><span>Atrasado</span><b>${cuenta("mal")}</b></div><div class="kpi" style="border-left:5px solid ${EG_COL.sin[0]}"><span>Sin datos o no aplica</span><b>${cuenta("sin")+cuenta("na")}</b></div></div>`;
+      h += `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px">${A.map(a=>{ const c = EG_COL[a.estado]; return `<div style="border:1px solid var(--line);border-left:6px solid ${c[0]};border-radius:10px;padding:10px 12px;background:var(--card,#fff)">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong>${esc(a.area)}</strong><span style="background:${c[1]};color:${c[0]};border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap">${c[3]}</span></div>
+        <div class="fsub" style="max-width:none;white-space:normal;margin-top:4px">${esc(a.det||"")}</div>
+        ${a.items.length ? `<button class="linkbtn" data-egver="${esc(a.area)}" style="margin-top:6px;margin-right:12px">${egAbiertos.has(a.area) ? "Ocultar ▴" : `Ver cuáles (${a.items.length}) ▾`}</button>` : ""}${a.ir && a.estado!=="ok" && a.estado!=="na" ? `<button class="linkbtn" data-irvista="${a.ir}" ${a.irmeta?`data-irmeta="${a.irmeta}"`:""} style="margin-top:6px">Ir a la sección →</button>` : ""}
+        ${egAbiertos.has(a.area) ? egLista(a.items) : ""}</div>`; }).join("")}</div>`;
+      $("statusLine").innerHTML = `Resumen de <strong>${MESES[egMes-1].toLowerCase()} ${egAnio}</strong>: ${cuenta("ok")} listas · ${cuenta("pend")} con faltantes · ${cuenta("mal")} atrasadas.`;
+    } else if(egModo==="anio"){
+      const M = Array.from({length:12},(_,i)=>areasMes(egAnio, i+1, cache)), areas = M[0].map(a=>a.area);
+      const anios = [...new Set([...facturas.map(x=>+x.anio), year, cy])].filter(Boolean).sort();
+      h += `<div class="seg" style="margin-bottom:10px">${anios.map(a=>`<button data-eganio="${a}" aria-pressed="${egAnio===a}">${a}</button>`).join("")}</div>`;
+      h += `<div class="sheet"><table class="decl" style="min-width:900px;width:100%"><thead><tr><th>Área · ${egAnio}</th>${ABR.map((a,i)=>`<th style="text-align:center">${a}</th>`).join("")}<th style="text-align:center">Año</th></tr></thead><tbody>
+        ${areas.map((ar, j)=>{ const sts = M.map(x=>x[j]); const ma = sts.filter(x=>x.estado==="mal").length, pe = sts.filter(x=>x.estado==="pend").length;
+          return `<tr><td><button class="linkbtn" data-egarea="${esc(ar)}" style="font-weight:700;text-decoration:none;color:inherit;text-align:left">${esc(ar)} ${egAreaSel===ar?"▴":"▾"}</button></td>${sts.map((x,i)=>egCelda(x.estado, `${MESES[i]}: ${x.det||""}`, `data-egmes="${i+1}" data-egir="1"`)).join("")}<td style="white-space:nowrap;font-size:12.5px">${ma||pe ? `${ma?`<span style="color:${EG_COL.mal[0]};font-weight:700">${ma} atrasado${ma===1?"":"s"}</span> `:""}${pe?`<span style="color:${EG_COL.pend[0]};font-weight:700">${pe} con faltantes</span>`:""}` : `<span style="color:${EG_COL.ok[0]};font-weight:700">✓ al día</span>`}</td></tr>`; }).join("")}
+        </tbody></table></div><p class="fsub" style="max-width:none;margin-top:6px">Toca el nombre de un área para ver todo lo que le falta en el año, mes por mes. Toca un cuadro para ver ese mes.</p>`;
+      if(egAreaSel && areas.includes(egAreaSel)){ const j = areas.indexOf(egAreaSel), meses = M.map(x=>x[j]).filter(x=>x.items.length);
+        h += `<div class="bpanel" style="margin-top:12px"><h3>${esc(egAreaSel)} · lo que falta en ${egAnio}<small>${meses.length ? `${meses.reduce((s,x)=>s+x.items.length,0)} pendientes en ${meses.length} ${meses.length===1?"mes":"meses"}. Toca uno para ir a corregirlo.` : "Nada pendiente en el año."}</small></h3><div style="padding:4px 14px 12px">${meses.map(x=>`<div style="margin:10px 0 4px;font-weight:700">${MESES[x.m-1]}</div>${egLista(x.items)}`).join("")}</div></div>`; }
+      const todos = M.flat(), ma = todos.filter(x=>x.estado==="mal").length, pe = todos.filter(x=>x.estado==="pend").length;
+      $("statusLine").innerHTML = `Resumen de <strong>${egAnio}</strong>: ${ma} atrasados · ${pe} con faltantes.`;
+    } else {
+      const anios = [...new Set([...facturas.map(x=>+x.anio), year])].filter(Boolean).sort();
+      const porAnio = anios.map(y=>Array.from({length:12},(_,i)=>areasMes(y, i+1, cache))), areas = porAnio[0][0].map(a=>a.area);
+      // Lo que sigue abierto de todos los años
+      const abiertas = t => facturas.filter(x=>x.tipo===t && vigente(x)).map(x=>({x, r: semFactura(x, estadoContable(x, null, cache.idx || (cache.idx = indices())))}));
+      const R = abiertas("recibida"), E = abiertas("emitida"), sal = L => r2(L.filter(z=>z.r.saldo>0).reduce((s,z)=>s+z.r.saldo,0));
+      let impP = []; anios.forEach(y=>{ impP = impP.concat(cache.imp[y] || []); }); const impV = impP.filter(x=>x.vence < hoyISO);
+      h += `<div class="kpis" style="margin-bottom:14px">
+        <div class="kpi" style="border-left:5px solid ${EG_COL.mal[0]}"><span>Por pagar a proveedores</span><b>${f(sal(R))}</b><small>${R.filter(z=>z.r.saldo>0).length} facturas · ${R.filter(z=>z.r.vencida).length} vencidas</small></div>
+        <div class="kpi" style="border-left:5px solid ${EG_COL.pend[0]}"><span>Por cobrar a clientes</span><b>${f(sal(E))}</b><small>${E.filter(z=>z.r.saldo>0).length} facturas · ${E.filter(z=>z.r.vencida).length} vencidas</small></div>
+        <div class="kpi" style="border-left:5px solid ${EG_COL.pend[0]}"><span>Pagadas o cobradas con faltantes</span><b>${R.concat(E).filter(z=>z.r.saldo===0 && z.r.sem==="amarillo").length}</b><small>sin comprobante, póliza o complemento</small></div>
+        <div class="kpi" style="border-left:5px solid ${impV.length?EG_COL.mal[0]:EG_COL.ok[0]}"><span>Impuestos pendientes</span><b>${impP.length}</b><small>${impV.length} vencidos${impP.some(x=>x.total)?` · ${f(r2(impP.reduce((s,x)=>s+(+x.total||0),0)))}`:""}</small></div></div>`;
+      h += `<div class="sheet"><table class="decl" style="width:100%"><thead><tr><th>Área · todos los años</th>${anios.map(y=>`<th style="text-align:center">${y}</th>`).join("")}</tr></thead><tbody>
+        ${areas.map((ar,j)=>`<tr><td><strong>${esc(ar)}</strong></td>${porAnio.map((M,yi)=>{ const sts = M.map(x=>x[j]), st = egPeor(sts.map(x=>x.estado)), n = sts.filter(x=>x.estado==="mal"||x.estado==="pend").length;
+          return egCelda(st, n ? `${n} ${n===1?"mes":"meses"} con pendientes: ${sts.map((x,i)=>x.estado==="mal"||x.estado==="pend"?ABR[i]:"").filter(Boolean).join(", ")}` : EG_COL[st][3], `data-eganio="${anios[yi]}" data-egir="anio"`).replace(`>${EG_COL[st][2]}</button>`, `>${n ? `${n} ${n===1?"mes":"meses"}` : EG_COL[st][2]}</button>`); }).join("")}</tr>`).join("")}
+        </tbody></table></div><p class="fsub" style="max-width:none;margin-top:6px">Cada cuadro dice cuántos meses de ese año tienen algo pendiente. Tócalo para ver el año completo.</p>`;
+      $("statusLine").innerHTML = `Resumen general de <strong>${empresaNombre}</strong>: por pagar ${f(sal(R))} · por cobrar ${f(sal(E))} · ${impP.length} impuestos pendientes.`;
+    }
+    $("estadoGen").innerHTML = h;
+  }
+  $("estadoGen").addEventListener("click", e => {
+    const it = e.target.closest('[data-irvista="tablero"]'); if(it){ tabModo = "tabla"; try{ localStorage.setItem("tabModo", tabModo); }catch(_){} render(); return; }
+    const go = e.target.closest("[data-eggo]"); if(go){ try{ egIr({...JSON.parse(go.dataset.eggo)}); }catch(err){ console.error(err); } return; }
+    const vr = e.target.closest("[data-egver]"); if(vr){ const k = vr.dataset.egver; egAbiertos.has(k) ? egAbiertos.delete(k) : egAbiertos.add(k); renderEstadoGen(); return; }
+    const ea = e.target.closest("[data-egarea]"); if(ea){ egAreaSel = egAreaSel===ea.dataset.egarea ? null : ea.dataset.egarea; renderEstadoGen(); return; }
+    const md = e.target.closest("[data-egmodo]"); if(md){ egModo = md.dataset.egmodo; try{ localStorage.setItem("egModo", egModo); }catch(_){} renderEstadoGen(); return; }
+    const an = e.target.closest("[data-eganio]"); if(an){ egAnio = +an.dataset.eganio; if(an.dataset.egir){ egModo = "anio"; } egMes = null; renderEstadoGen(); return; }
+    const ms = e.target.closest("[data-egmes]"); if(ms){ egMes = +ms.dataset.egmes; if(ms.dataset.egir) egModo = "mes"; renderEstadoGen(); return; }
+  });
   // ---------- Lista de cierre recomendada (en el tablero y en PDF editable) ----------
   const LISTA_CIERRE = [
     ["1. Juntar la información (días 1 a 5)", [
