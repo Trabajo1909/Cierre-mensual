@@ -1133,22 +1133,31 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   const idDisp = () => { let x = null; try{ x = localStorage.getItem("sbDispositivo"); if(!x){ x = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())+Math.random().toString(36).slice(2)); localStorage.setItem("sbDispositivo", x); } }catch(_){ x = x || "sin-id"; } return x; };
   const nombreDisp = () => { const u = navigator.userAgent; const so = /iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?"Android":/Mac OS X/.test(u)?"Mac":/Windows/.test(u)?"Windows":/Linux/.test(u)?"Linux":"Otro";
     const nav = /Edg\//.test(u)?"Edge":/Chrome\//.test(u)?"Chrome":/Firefox\//.test(u)?"Firefox":/Safari\//.test(u)?"Safari":"Navegador"; return `${nav} en ${so}`; };
-  const esAdmin = ses => { const L = (window.ADMINS_DISPOSITIVOS||[]).map(x=>String(x).toLowerCase()); return L.includes(String(ses.user.email||"").toLowerCase()); };
+  // Solo la administradora aprueba dispositivos: la de ADMINS_DISPOSITIVOS, o si está vacío, la primera persona que entró con esta versión (queda guardada como "dueña")
+  let duena = null;
+  async function leerDuena(){ try{ const {data} = await sb.from("docs").select("data").eq("path", "sistema/config-dispositivos").maybeSingle(); duena = data && data.data ? data.data.duena || null : null; }catch(_){} return duena; }
+  const esAdmin = ses => { const L = (window.ADMINS_DISPOSITIVOS||[]).map(x=>String(x).toLowerCase().trim()).filter(Boolean); return L.length ? L.includes(String(ses.user.email||"").toLowerCase()) : duena === ses.user.id; };
   async function leerDisps(){ const {data, error} = await sb.from("docs").select("id,data").eq("parent", DISP); if(error) throw error; return (data||[]).map(r=>({id:r.id, ...r.data})); }
   async function guardarDisp(id, patch){ const {error} = await sb.rpc("merge_doc", {p_path: `${DISP}/${id}`, p_parent: DISP, p_id: id, p_patch: patch}); if(error) throw error; }
   async function revisarDispositivo(ses){
     if(!navigator.onLine) return true;
     const id = idDisp(), ahora = new Date().toISOString();
     let L; try{ L = await leerDisps(); }catch(e){ console.warn(e); return true; }
-    const este = L.find(d=>d.id===id), mios = L.filter(d=>d.user===ses.user.id && d.estado==="aprobado");
-    if(este && este.user!==ses.user.id){ try{ await guardarDisp(id, {user: ses.user.id, email: ses.user.email, estado: mios.length ? "pendiente" : "aprobado", ultimo: ahora}); }catch(_){} return revisarDispositivo(ses); }
+    await leerDuena();
+    // Primera vez con esta versión y sin administradora definida: quien entra primero queda como dueña
+    if(!duena && !(window.ADMINS_DISPOSITIVOS||[]).filter(Boolean).length && !L.some(d=>d.estado==="aprobado")){
+      try{ const {error} = await sb.rpc("merge_doc", {p_path: "sistema/config-dispositivos", p_parent: "sistema", p_id: "config-dispositivos", p_patch: {duena: ses.user.id, email: ses.user.email, desde: ahora}}); if(!error) duena = ses.user.id; }catch(_){} }
+    const admin = esAdmin(ses), este = L.find(d=>d.id===id), mios = L.filter(d=>d.user===ses.user.id && d.estado==="aprobado");
+    // Solo el primer dispositivo de la administradora se aprueba solo; todos los demás esperan a que ella los apruebe
+    const estadoNuevo = admin && !mios.length ? "aprobado" : "pendiente";
+    if(este && este.user!==ses.user.id){ try{ await guardarDisp(id, {user: ses.user.id, email: ses.user.email, estado: estadoNuevo, ultimo: ahora}); }catch(_){} return revisarDispositivo(ses); }
     if(este && este.estado==="aprobado"){ try{ await guardarDisp(id, {ultimo: ahora, nombre: este.nombre || nombreDisp()}); }catch(_){} vigilarDispositivo(ses); return true; }
     if(este && este.estado==="bloqueado"){ pantallaDosPasos(`<h2>Este dispositivo no tiene acceso</h2><p>Se bloqueó desde la lista de dispositivos de la app. Si fue un error, pide que lo vuelvan a aprobar.</p>`); await sb.auth.signOut(); return false; }
-    if(!este){ try{ await guardarDisp(id, {user: ses.user.id, email: ses.user.email, nombre: nombreDisp(), estado: mios.length ? "pendiente" : "aprobado", creado: ahora, ultimo: ahora}); }catch(e){ console.warn(e); return true; }
-      if(!mios.length){ vigilarDispositivo(ses); return true; } }
+    if(!este){ try{ await guardarDisp(id, {user: ses.user.id, email: ses.user.email, nombre: nombreDisp(), estado: estadoNuevo, creado: ahora, ultimo: ahora}); }catch(e){ console.warn(e); return true; }
+      if(estadoNuevo==="aprobado"){ vigilarDispositivo(ses); return true; } }
     // Pendiente: hay que aprobarlo desde un dispositivo ya aprobado
     return new Promise(res => {
-      const box = pantallaDosPasos(`<h2>Aprueba este dispositivo</h2><p>Es la primera vez que entras desde aquí (<b>${nombreDisp()}</b>). Para que pueda abrir la app, apruébalo desde un dispositivo donde ya la uses:</p><p><b>⋯ Cuenta → Dispositivos con acceso → Aprobar</b></p><button type="button" id="sbYa">Ya lo aprobé</button><div class="err" id="sbErr"></div><button type="button" class="lnk" id="sbSalir">Cerrar sesión</button>`);
+      const box = pantallaDosPasos(`<h2>Aprueba este dispositivo</h2><p>Es la primera vez que entras desde aquí (<b>${nombreDisp()}</b>). ${admin ? `Para que pueda abrir la app, apruébalo desde un dispositivo donde ya la uses:</p><p><b>⋯ Cuenta → Dispositivos con acceso → Aprobar</b></p>` : `Para que pueda abrir la app, la administradora tiene que aprobarlo. Avísale que entraste desde <b>${nombreDisp()}</b>.</p>`}<button type="button" id="sbYa">Ya lo aprobé</button><div class="err" id="sbErr"></div><button type="button" class="lnk" id="sbSalir">Cerrar sesión</button>`);
       const revisar = async () => { try{ const d = (await leerDisps()).find(x=>x.id===id); if(d && d.estado==="aprobado"){ clearInterval(t); box.remove(); vigilarDispositivo(ses); res(true); return true; } if(d && d.estado==="bloqueado"){ clearInterval(t); box.querySelector("#sbErr").textContent = "Este dispositivo fue bloqueado."; await sb.auth.signOut(); } }catch(_){} return false; };
       const t = setInterval(revisar, 8000);
       box.querySelector("#sbYa").onclick = async () => { if(!await revisar()) box.querySelector("#sbErr").textContent = "Todavía no aparece aprobado."; };
@@ -1157,17 +1166,17 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   }
   // Si lo bloquean mientras está abierto, se cierra la sesión
   let vigila = null;
-  function vigilarDispositivo(ses){ if(vigila) return; vigila = setInterval(async () => { if(!navigator.onLine) return; try{ const d = (await leerDisps()).find(x=>x.id===idDisp()); if(!d || d.estado==="bloqueado"){ clearInterval(vigila); await sb.auth.signOut(); alert("Este dispositivo ya no tiene acceso a la app."); location.reload(); } }catch(_){} }, 5*60*1000); }
+  function vigilarDispositivo(ses){ if(vigila) return; vigila = setInterval(async () => { if(!navigator.onLine) return; try{ const d = (await leerDisps()).find(x=>x.id===idDisp()); if(d && d.estado==="aprobado" && document.visibilityState==="visible") guardarDisp(d.id, {ultimo: new Date().toISOString()}).catch(()=>{}); if(!d || d.estado==="bloqueado"){ clearInterval(vigila); await sb.auth.signOut(); alert("Este dispositivo ya no tiene acceso a la app."); location.reload(); } }catch(_){} }, 5*60*1000); }
   async function verDispositivos(ses){
     let L; try{ L = await leerDisps(); }catch(e){ alert("No se pudo leer la lista de dispositivos."); return; }
-    const admin = esAdmin(ses), id = idDisp(), vis = L.filter(d=>admin || d.user===ses.user.id).sort((a,b)=>String(b.ultimo||"").localeCompare(String(a.ultimo||"")));
+    await leerDuena(); const admin = esAdmin(ses), id = idDisp(), vis = L.filter(d=>admin || d.user===ses.user.id).sort((a,b)=>String(b.ultimo||"").localeCompare(String(a.ultimo||"")));
     const fecha = x => x ? new Date(x).toLocaleString("es-MX", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}) : "—";
     const et = {aprobado:"Aprobado", pendiente:"Esperando aprobación", bloqueado:"Bloqueado"};
     const fila = d => `<div style="border:1px solid var(--line,#E4E4E0);border-radius:10px;padding:10px;display:grid;gap:4px">
         <div><b>${String(d.nombre||"Dispositivo").replace(/</g,"")}</b>${d.id===id?' <span style="font-size:12px;color:var(--done,#7A1F3D)">(este)</span>':""}</div>
-        <div style="font-size:12px;color:var(--muted,#66665F)">${admin?String(d.email||"").replace(/</g,"")+" · ":""}${et[d.estado]||d.estado} · última vez ${fecha(d.ultimo)}</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">${d.estado!=="aprobado"?`<button type="button" data-ap="${d.id}" style="padding:6px 10px">Aprobar</button>`:""}${d.id!==id && d.estado!=="bloqueado"?`<button type="button" data-bl="${d.id}" class="lnk">Bloquear</button>`:""}${d.id!==id?`<button type="button" data-qt="${d.id}" class="lnk">Quitar de la lista</button>`:""}</div></div>`;
-    const box = pantallaDosPasos(`<h2>Dispositivos con acceso</h2><p>Solo los <b>aprobados</b> pueden abrir la app${admin?" (ves los de todos los usuarios)":""}. Un dispositivo nuevo queda esperando hasta que lo apruebes aquí.</p>
+        <div style="font-size:12px;color:var(--muted,#66665F)">${admin?String(d.email||"").replace(/</g,"")+" · ":""}${et[d.estado]||d.estado} · ${d.estado==="aprobado" && d.ultimo && Date.now() - new Date(d.ultimo) < 11*60*1000 ? '<b style="color:#2E7D32">● Abierta ahora</b>' : "última vez " + fecha(d.ultimo)}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">${!admin ? "" : `${d.estado!=="aprobado"?`<button type="button" data-ap="${d.id}" style="padding:6px 10px">Aprobar</button>`:""}${d.id!==id && d.estado!=="bloqueado"?`<button type="button" data-bl="${d.id}" class="lnk">Bloquear</button>`:""}${d.id!==id?`<button type="button" data-qt="${d.id}" class="lnk">Quitar de la lista</button>`:""}`}</div></div>`;
+    const box = pantallaDosPasos(`<h2>Dispositivos con acceso</h2><p>Solo los <b>aprobados</b> pueden abrir la app. ${admin ? "Ves los de todos los usuarios; un dispositivo nuevo queda esperando hasta que lo apruebes aquí." : "Estos son tus dispositivos. Solo la administradora puede aprobarlos o bloquearlos."}</p>
       <div style="display:grid;gap:8px;max-height:50vh;overflow:auto">${vis.map(fila).join("") || "<p>No hay dispositivos registrados.</p>"}</div>
       <button type="button" id="sbOtros" class="lnk" style="text-align:left">Cerrar sesión en todos los demás dispositivos ahora</button>
       <button type="button" id="sbCerrar">Listo</button>`);
@@ -1175,6 +1184,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       const b = e.target.closest("button"); if(!b) return;
       if(b.id==="sbCerrar"){ box.remove(); return; }
       if(b.id==="sbOtros"){ if(!confirm("¿Cerrar la sesión en todos tus otros dispositivos? Tendrán que volver a entrar con contraseña y código.")) return; const {error} = await sb.auth.signOut({scope: "others"}); alert(error ? "No se pudo." : "Listo: se cerró la sesión en tus otros dispositivos."); return; }
+      if(!admin && (b.dataset.ap || b.dataset.bl || b.dataset.qt)) return;
       try{
         if(b.dataset.ap) await guardarDisp(b.dataset.ap, {estado: "aprobado", aprobadoPor: ses.user.email, aprobado: new Date().toISOString()});
         if(b.dataset.bl){ if(!confirm("¿Bloquear ese dispositivo? Se le cerrará la app (en máximo 5 minutos si está abierta).")) return; await guardarDisp(b.dataset.bl, {estado: "bloqueado", bloqueadoPor: ses.user.email}); }
