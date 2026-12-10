@@ -466,7 +466,7 @@ body.con-panel .wrap{padding-left:20px;padding-right:20px}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 218 · Facturas en $0</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 219 · Mi cálculo de impuestos</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button><button class="guia" id="otraVentanaBtn" type="button" title="Abre otra sección al lado, para ver dos al mismo tiempo">◫ Al lado</button>
         <span class="year-nav">
@@ -4473,6 +4473,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   $("ibody").addEventListener("click", async e => {
     if(e.target.closest("#pendCfg")){ abrirCfgRecargos(); return; }
     if(e.target.closest("#imssXls")){ exportCuotasIMSS(); return; }
+    if(e.target.closest("#miCalcBtn")){ try{ await abrirMiCalculo(year, iMes); }catch(err){ console.error(err); toast("No se pudo abrir tu cálculo."); } return; }
     if(e.target.closest("#cuBorrar")){ if(!await confirmar("¿Quitar tu cálculo de este mes?")) return; try{ await db.doc(`empresas/${empresa}/calcUsuario/${mesKey(year, iMes)}`).delete(); const c = {...calcUsr}; delete c[mesKey(year, iMes)]; calcUsr = c; renderImpuestos(); }catch(err){ handleWriteError(err); } return; }
   });
   $("ibody").addEventListener("click", async e => {
@@ -7446,14 +7447,142 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       retIva:k.ret.iva, ivaNeto:k.ivaNeto, retIva2:k.ret.iva, isrRES:k.ret.isrRES, isrPF:k.ret.isrPF, isrRet:r2(k.ret.isrPF + k.ret.isrRES), nomTot:r2(k.nom.sueldos + k.nom.asim), isn:k.isn, cedRES:k.ret.cedRES, cedPF:k.ret.cedPF, cedTot:r2(k.ret.cedRES + k.ret.cedPF), totSAT:k.totSAT, totSATEG:k.totSATEG};
   }
   function htmlComparaCalculo(k){
-    const cu = calcUsr[mesKey(k.y, k.m)]; if(!cu) return `<div class="bpanel" style="margin-top:16px"><h3>Comparar con tu cálculo en Excel<small>Sube tu archivo de cálculo de impuestos del mes (el de la hoja CALCULO) con "Subir acuses, líneas o nóminas" y la app te dice renglón por renglón si te salió igual.</small></h3></div>`;
-    const A = valoresApp(k), f = money.format, filas = Object.keys(NOM_CU).filter(x=>cu.val[x]!=null);
+    const cu = calcUsr[mesKey(k.y, k.m)], btnMio = canWrite ? `<button class="btn sm primary" id="miCalcBtn">${cu && cu.fuente==="app" ? "Editar mi cálculo" : "Hacer mi cálculo aquí"}</button>` : "";
+    if(!cu) return `<div class="bpanel" style="margin-top:16px"><h3>Comparar con tu propio cálculo<small>Haz tu cálculo aquí mismo con tus XML (quitas los que no van, subes los que falten y escribes montos a mano), o sube tu Excel de la hoja CALCULO con "Subir acuses, líneas o nóminas". La app te dice renglón por renglón si te salió igual.</small></h3>${btnMio?`<div class="pairbar" style="padding:10px 14px">${btnMio}</div>`:""}</div>`;
+    const A = valoresApp(k), f = money.format, filas = Object.keys(NOM_CU).filter(x=>cu.val[x]!=null), mio = cu.fuente==="app";
     const dif = filas.filter(x=>Math.abs((+cu.val[x]||0) - (+A[x]||0)) > 1);
-    return `<div class="bpanel" style="margin-top:16px"><h3>Tu cálculo contra el de la app<small>${esc(cu.archivo||"")} · subido el ${fechaCorta(cu.subido)} · ${dif.length ? `<strong style="color:var(--late-ink)">${dif.length} ${dif.length===1?"diferencia":"diferencias"}</strong>` : '<strong style="color:var(--done-ink)">todo coincide</strong>'}</small></h3>
-      <div class="sheet" style="border:none;border-radius:0"><table class="decl" style="width:100%"><thead><tr><th>Concepto</th><th class="num">Tu Excel</th><th class="num">App</th><th class="num">Diferencia</th><th></th></tr></thead><tbody>
-      ${filas.map(x=>{ const u = +cu.val[x]||0, a = +A[x]||0, d = r2(u-a), ok = Math.abs(d)<=1; return `<tr><td>${NOM_CU[x]}</td><td class="num">${f(u)}</td><td class="num">${f(a)}</td><td class="num ${ok?"":"late"}">${ok?"":f(d)}</td><td>${ok?'<span class="st pagado">Igual</span>':'<span class="st vencido">Revisar</span>'}</td></tr>`; }).join("")}
-      </tbody></table></div>${canWrite?`<div class="pairbar" style="padding:10px 14px"><button class="linkbtn" id="cuBorrar">Quitar tu cálculo de este mes</button></div>`:""}</div>`;
+    return `<div class="bpanel" style="margin-top:16px"><h3>Tu cálculo contra el de la app<small>${mio ? `Hecho en la app · guardado el ${fechaCorta(cu.subido)}` : `${esc(cu.archivo||"")} · subido el ${fechaCorta(cu.subido)}`} · ${dif.length ? `<strong style="color:var(--late-ink)">${dif.length} ${dif.length===1?"diferencia":"diferencias"}</strong>` : '<strong style="color:var(--done-ink)">todo coincide</strong>'}</small></h3>
+      <div class="sheet" style="border:none;border-radius:0"><table class="decl" style="width:100%"><thead><tr><th>Concepto</th><th class="num">${mio?"Tu cálculo":"Tu Excel"}</th><th class="num">App</th><th class="num">Diferencia</th><th></th></tr></thead><tbody>
+      ${filas.map(x=>{ const u = +cu.val[x]||0, a = +A[x]||0, d = r2(u-a), ok = Math.abs(d)<=1; return `<tr><td>${NOM_CU[x]}${mio && cu.over && cu.over[x]!=null ? ' <span class="st parcial" style="font-size:10px">a mano</span>' : ""}</td><td class="num">${f(u)}</td><td class="num">${f(a)}</td><td class="num ${ok?"":"late"}">${ok?"":f(d)}</td><td>${ok?'<span class="st pagado">Igual</span>':'<span class="st vencido">Revisar</span>'}</td></tr>`; }).join("")}
+      </tbody></table></div>${mio ? htmlPorQueMiCalc(cu) : ""}${canWrite?`<div class="pairbar" style="padding:10px 14px">${btnMio}<button class="linkbtn" id="cuBorrar">Quitar tu cálculo de este mes</button></div>`:""}</div>`;
   }
+  // ---------- Mi cálculo: el cálculo propio de la usuaria, hecho en la app ----------
+  // Qué cambió contra la app: facturas quitadas, XML subidos y montos a mano
+  function htmlPorQueMiCalc(cu){
+    const S = cu.sel || {}, f = money.format, qui = (S.excluir||[]), sub = [...(S.docs||[]).map(d=>({u:d.uuid, t:`${d.tipo==="emitida"?"Emitida a":"Recibida de"} ${d.nombre||d.rfc} · ${d.folio||String(d.uuid).slice(0,8)} · ${f(+d.total||0)}`})),
+      ...(S.comps||[]).map(c=>({u:c.uuid, t:`Complemento de pago ${c.tipo==="emitida"?"a":"de"} ${c.nombre||c.rfc} · ${f(+c.impPagado||0)}`})), ...(S.noms||[]).map(n=>({u:n.uuid, t:`Nómina de ${n.nombre} · ${f(+n.percepciones||0)}`}))];
+    const nomDe = u => { const x = facturas.find(z=>z.uuid===u) || complementos.find(z=>z.uuid===u) || nominas.find(z=>(z.uuid||z.id)===u); return x ? `${x.nombre||x.rfc||""} · ${x.folio||String(u).slice(0,8)}${x.total?` · ${f(+x.total)}`:x.percepciones?` · ${f(+x.percepciones)}`:""}` : String(u).slice(0,8); };
+    const man = Object.entries(cu.over||{}).filter(([k])=>NOM_CU[k] || MC_EXTRA[k]);
+    if(!qui.length && !sub.length && !man.length) return `<div class="fsub" style="padding:8px 14px;max-width:none">Usaste los mismos XML que la app y no escribiste montos a mano.</div>`;
+    const li = xs => xs.map(t=>`<li>${t}</li>`).join("");
+    return `<div style="padding:8px 14px;font-size:13px"><strong>Lo que hiciste distinto a la app</strong><ul style="margin:4px 0 0;padding-left:18px">${qui.length?`<li>Quitaste ${qui.length} ${qui.length===1?"comprobante":"comprobantes"}:<ul>${li(qui.map(nomDe))}</ul></li>`:""}${sub.length?`<li>Subiste ${sub.length} XML que la app no tiene:<ul>${li(sub.map(x=>esc(x.t)))}</ul></li>`:""}${man.length?`<li>Escribiste a mano:<ul>${li(man.map(([k,v])=>`${NOM_CU[k]||MC_EXTRA[k]}: ${k==="coef"?v:k==="tasaISN"?(v*100).toFixed(2)+" %":f(v)}`))}</ul></li>`:""}</ul></div>`;
+  }
+  const MC_EXTRA = {ingAnt:"Ingresos de periodos anteriores", coef:"Coeficiente de utilidad", isrCausado:"ISR causado (30%)", pagosAnt:"Pagos provisionales anteriores", tasaISN:"Tasa de impuesto sobre nómina"};
+  // Renglones de la hoja: d = se calcula con otros renglones
+  const MC_FILAS = [
+    ["ISR personas morales"], ["ingMes"], ["ingAnt"], ["ingAcum","d"], ["coef"], ["isrCausado","d"], ["pagosAnt"], ["isrPM","d"],
+    ["ISR retenciones por nómina"], ["nomSue"], ["isrSue"], ["nomAsi"], ["isrAsi"],
+    ["IVA"], ["trasBase"], ["tras"], ["acrBase"], ["acr"], ["ivaRetCli"], ["retIva"], ["ivaNeto","d"],
+    ["Retenciones a terceros"], ["retIva2","d"], ["isrPF"], ["isrRES"], ["isrRet","d"],
+    ["SATEG"], ["nomTot","d"], ["tasaISN"], ["isn","d"], ["cedPF"], ["cedRES"], ["cedTot","d"],
+    ["Totales"], ["totSAT","d"], ["totSATEG","d"]];
+  // Calcula el mes con la selección de XML de la usuaria, sin tocar los datos de la app
+  function calcMesMio(y, m, S){
+    const mk = mesKey(y,m), bk = {facturas, complementos, nominas, ajustesImp}, ex = new Set(S.excluir||[]);
+    const ya = new Set(facturas.map(x=>x.uuid)), yaC = new Set(complementos.map(c=>`${c.uuid}_${c.doc}`)), yaN = new Set(nominas.map(n=>n.uuid||n.id));
+    try{
+      facturas = [...facturas, ...(S.docs||[]).filter(d=>!ya.has(d.uuid))];
+      complementos = [...complementos, ...(S.comps||[]).filter(c=>!yaC.has(`${c.uuid}_${c.doc}`))];
+      nominas = [...nominas, ...(S.noms||[]).filter(n=>!yaN.has(n.uuid))].filter(n=>!(n.anio===y && n.mes===m && ex.has(n.uuid||n.id)));
+      const AJ = ajustesImp[mk] || {}; ajustesImp = {...ajustesImp, [mk]: {...AJ, excluir: [...(AJ.excluir||[]), ...ex]}};
+      return calcMes(y, m, {});
+    } finally { facturas = bk.facturas; complementos = bk.complementos; nominas = bk.nominas; ajustesImp = bk.ajustesImp; }
+  }
+  function mcBase(k){ return {...valoresApp(k), ingAnt:k.ingAnt, coef:+k.cfg.coeficiente||0, isrCausado:k.isrCausado, pagosAnt:k.pagosAnt, tasaISN:+k.cfg.tasaISN||0}; }
+  // Junta lo que sale de los XML con lo escrito a mano y recalcula los renglones que dependen de otros
+  function mcValores(base, over){
+    const v = {}, o = over||{}, g = x => o[x]!=null ? +o[x] : +base[x]||0;
+    ["ingMes","ingAnt","coef","pagosAnt","nomSue","isrSue","nomAsi","isrAsi","trasBase","tras","acrBase","acr","ivaRetCli","retIva","isrPF","isrRES","tasaISN","cedPF","cedRES"].forEach(x=>v[x]=g(x));
+    const d = (x, val) => { v[x] = o[x]!=null ? +o[x] : r2(val); };
+    d("ingAcum", v.ingMes + v.ingAnt); d("isrCausado", v.ingAcum * v.coef * 0.30); d("isrPM", Math.max(0, v.isrCausado - v.pagosAnt));
+    d("ivaNeto", v.tras - v.ivaRetCli - v.acr + v.retIva); d("retIva2", v.retIva); d("isrRet", v.isrPF + v.isrRES);
+    d("nomTot", v.nomSue + v.nomAsi); d("isn", v.nomTot * v.tasaISN); d("cedTot", v.cedPF + v.cedRES);
+    d("totSAT", v.isrPM + v.isrSue + v.isrAsi + Math.max(0, v.ivaNeto) + v.retIva + v.isrRet); d("totSATEG", v.isn + v.cedPF + v.cedRES);
+    return v;
+  }
+  async function abrirMiCalculo(y, m){
+    const mk = mesKey(y,m), prev = calcUsr[mk], S = prev && prev.fuente==="app" ? JSON.parse(JSON.stringify({sel: prev.sel||{}, over: prev.over||{}})) : {sel:{excluir:[], docs:[], comps:[], noms:[]}, over:{}};
+    ["excluir","docs","comps","noms"].forEach(x=>S.sel[x] ||= []);
+    const kApp = calcMes(y, m), A = mcBase(kApp), f = money.format;
+    let dlg = $("miCalcDlg");
+    if(!dlg){ dlg = document.createElement("dialog"); dlg.id = "miCalcDlg"; dlg.style.width = "min(1180px,97vw)"; dlg.style.maxHeight = "94vh"; document.body.appendChild(dlg); }
+    const fmt = (x, val) => x==="coef" ? (+val).toFixed(4) : x==="tasaISN" ? ((+val)*100).toFixed(2)+" %" : f(+val||0);
+    const nombreFila = x => NOM_CU[x] || MC_EXTRA[x] || x;
+    // Lista de XML: todos los que la app usaría con mi selección (sin mis exclusiones), para poder volver a palomearlos
+    const listaXml = () => {
+      const kAll = calcMesMio(y, m, {...S.sel, excluir: []}), F = kAll.fuentes || {}, subidos = new Set([...S.sel.docs.map(d=>d.uuid), ...S.sel.comps.map(c=>c.uuid), ...S.sel.noms.map(n=>n.uuid)]), ex = new Set(S.sel.excluir);
+      const it = (u, txt, monto) => `<label class="check" style="margin:0;align-items:flex-start"><input type="checkbox" data-mcx="${esc(u)}" ${ex.has(u)?"":"checked"}><span style="flex:1">${txt}${subidos.has(u)?` <span class="st parcial" style="font-size:10px">subido por ti</span> <button class="linkbtn" type="button" data-mcdel="${esc(u)}" style="font-size:11px">quitar XML</button>`:""}</span><span class="num" style="white-space:nowrap">${monto}</span></label>`;
+      const sec = (t, filas) => filas.length ? `<div style="margin:10px 0 4px;font-weight:600;font-size:13px">${t} <span class="fsub">(${filas.length})</span></div><div style="display:grid;gap:3px;font-size:12.5px">${filas.join("")}</div>` : "";
+      const fe = x => `${esc(x.nombre||x.rfc||"")} · ${esc(x.folio||String(x.uuid).slice(0,8))}`;
+      const ing = (F.ingresos||[]).map(x=>it(x.uuid, `${fe(x)} <span class="fsub">${x.metodo||""}</span>`, `${f(+x.subtotal||0)}`));
+      const tras = [...(F.ePUE||[]).map(x=>it(x.uuid, `${fe(x)} <span class="fsub">PUE</span>`, `IVA ${f(+x.iva||0)}`)), ...(F.cobrosMes||[]).map(c=>it(c.f.uuid, `${fe(c.f)} <span class="fsub">cobro PPD</span>`, `IVA ${f(r2(c.iva ?? c.f.iva*c.p))}`)), ...(F.huerfE||[]).map(c=>it(c.uuid, `${esc(c.nombre||c.rfc||"")} <span class="fsub">complemento sin su factura</span>`, `IVA ${f(+c.iva||0)}`))];
+      const acr = [...(F.rPUE||[]).map(x=>it(x.uuid, `${fe(x)} <span class="fsub">PUE${x.noDed?" · no deducible":""}</span>`, `IVA ${f(x.noDed?0:+x.iva||0)}`)), ...(F.pagosMes||[]).map(c=>it(c.f.uuid, `${fe(c.f)} <span class="fsub">pago PPD</span>`, `IVA ${f(c.f.noDed?0:r2(c.iva ?? c.f.iva*c.p))}`)), ...(F.huerfanos||[]).map(c=>it(c.uuid, `${esc(c.nombre||c.rfc||"")} <span class="fsub">complemento sin su factura</span>`, `IVA ${f(+c.iva||0)}`))];
+      const nom = (F.nm||[]).map(n=>it(n.uuid||n.id, `${esc(n.nombre||"")} <span class="fsub">${+n.imss>0?"sueldos":"asimilados"}</span>`, `${f(+n.percepciones||0)} · ISR ${f(+n.isr||0)}`));
+      // Lo que quité y ya no sale en la lista (por ejemplo, una nómina) también se puede volver a poner
+      const vistos = new Set([...(F.ingresos||[]).map(x=>x.uuid), ...(F.ePUE||[]).map(x=>x.uuid), ...(F.cobrosMes||[]).map(c=>c.f.uuid), ...(F.huerfE||[]).map(c=>c.uuid), ...(F.rPUE||[]).map(x=>x.uuid), ...(F.pagosMes||[]).map(c=>c.f.uuid), ...(F.huerfanos||[]).map(c=>c.uuid), ...(F.nm||[]).map(n=>n.uuid||n.id)]);
+      const otrosEx = S.sel.excluir.filter(u=>!vistos.has(u)).map(u=>it(u, esc(u.slice(0,8)), ""));
+      const tot = ing.length + tras.length + acr.length + nom.length;
+      return (tot ? "" : `<div class="empty" style="padding:14px">La app no tiene XML para este mes. Sube los tuyos.</div>`) + sec("Ingresos del mes (ISR)", ing) + sec("IVA cobrado", tras) + sec("IVA pagado (acreditable)", acr) + sec("Nóminas", nom) + sec("Quitados que ya no aparecen", otrosEx);
+    };
+    const tabla = () => `<table class="decl" style="width:100%;font-size:13px"><thead><tr><th>Concepto</th><th class="num">De mis XML</th><th class="num" style="width:150px">Mi monto (a mano)</th><th class="num">App</th><th class="num">Diferencia</th></tr></thead><tbody>${MC_FILAS.map(([x, t])=>{
+        if(!t && !NOM_CU[x] && !MC_EXTRA[x]) return `<tr class="sec"><td colspan="5"><strong>${x}</strong></td></tr>`;
+        const step = x==="coef" ? "0.0001" : x==="tasaISN" ? "0.01" : "0.01", ov = S.over[x], val = ov==null ? "" : x==="tasaISN" ? r2(ov*100) : ov;
+        return `<tr><td>${nombreFila(x)}${t==="d"?' <span class="fsub">(se calcula)</span>':""}</td><td class="num" data-mcb="${x}"></td><td class="num"><input type="number" step="${step}" data-mco="${x}" value="${val}" style="width:130px;height:30px;padding:3px 8px;text-align:right;font-size:13px" aria-label="${esc(nombreFila(x))} a mano"></td><td class="num">${fmt(x, A[x])}</td><td class="num" data-mcd="${x}"></td></tr>`; }).join("")}</tbody></table>`;
+    const pintarNumeros = () => {
+      const k2 = calcMesMio(y, m, S.sel), base = mcBase(k2), deXml = mcValores(base, {}), V = mcValores(base, S.over);
+      let n = 0;
+      dlg.querySelectorAll("[data-mcb]").forEach(td=>{ const x = td.dataset.mcb; td.textContent = fmt(x, deXml[x]); });
+      dlg.querySelectorAll("[data-mcd]").forEach(td=>{ const x = td.dataset.mcd, d = x==="coef" ? +(V[x]-A[x]).toFixed(4) : x==="tasaISN" ? V[x]-A[x] : r2(V[x]-A[x]), ok = x==="coef"||x==="tasaISN" ? Math.abs(d)<1e-6 : Math.abs(d)<=1; if(!ok) n++;
+        td.innerHTML = ok ? '<span class="st pagado" style="font-size:10px">Igual</span>' : `<strong style="color:var(--late-ink)">${fmt(x, d)}</strong>`; });
+      $("mcResumen").innerHTML = n ? `<strong style="color:var(--late-ink)">${n} ${n===1?"renglón distinto":"renglones distintos"} a la app</strong>` : '<strong style="color:var(--done-ink)">Igual a la app</strong>';
+      return V;
+    };
+    const pintarLista = () => { $("mcLista").innerHTML = listaXml(); };
+    dlg.innerHTML = `<h2 style="margin-bottom:2px">Mi cálculo de ${MESES[m-1].toLowerCase()} ${y}</h2>
+      <p class="fsub" style="max-width:none;white-space:normal;margin:0 0 10px">Parte de los XML de la app: quita los que no van, sube los que falten y, si quieres, escribe tu monto a mano en cualquier renglón (si lo dejas vacío, se usa el de tus XML). Nada de esto cambia el cálculo de la app. <span id="mcResumen"></span></p>
+      <div style="display:grid;grid-template-columns:minmax(280px,1fr) minmax(420px,1.5fr);gap:16px;align-items:start">
+        <div class="bpanel" style="margin:0"><h3 style="display:flex;justify-content:space-between;align-items:center;gap:8px">Mis XML del mes<span style="display:flex;gap:6px"><button class="btn sm" type="button" id="mcSubir">Subir XML o .zip</button><button class="linkbtn" type="button" id="mcTodos">Volver a palomear todos</button></span></h3><input type="file" id="mcFile" accept=".xml,.zip" multiple hidden><div id="mcLista" style="padding:4px 14px 12px;max-height:58vh;overflow:auto"></div></div>
+        <div class="bpanel" style="margin:0"><h3>Mi cálculo contra la app<small>Los ingresos y pagos de meses anteriores vienen de la app; si los tuyos son otros, escríbelos a mano.</small></h3><div style="max-height:58vh;overflow:auto">${tabla()}</div></div>
+      </div>
+      <div class="dlg-actions"><button class="btn" type="button" id="mcCancel">Cancelar</button><button class="btn primary" type="button" id="mcOk">Guardar mi cálculo</button></div>`;
+    pintarLista(); pintarNumeros();
+    let tmr = null;
+    dlg.oninput = e => { const i = e.target.closest("[data-mco]"); if(!i) return; const x = i.dataset.mco, v = i.value.trim();
+      if(v==="" || !isFinite(+v)) delete S.over[x]; else S.over[x] = x==="tasaISN" ? +v/100 : +v;
+      clearTimeout(tmr); tmr = setTimeout(pintarNumeros, 150); };
+    dlg.onchange = async e => {
+      const c = e.target.closest("[data-mcx]");
+      if(c){ const u = c.dataset.mcx, ex = new Set(S.sel.excluir); if(c.checked) ex.delete(u); else ex.add(u); S.sel.excluir = [...ex];
+        dlg.querySelectorAll(`[data-mcx="${CSS.escape(u)}"]`).forEach(x=>x.checked = c.checked); pintarNumeros(); return; }
+      if(e.target.id==="mcFile"){ const files = [...e.target.files]; e.target.value = ""; if(!files.length) return;
+        try{ setSaving("Leyendo XML…"); const r = await leerXmlsCfdi(files, true); setSaving("");
+          const enApp = new Set([...facturas.map(x=>x.uuid), ...complementos.map(x=>`${x.uuid}_${x.doc}`), ...nominas.map(x=>x.uuid||x.id)]), mios = new Set([...S.sel.docs.map(d=>d.uuid), ...S.sel.comps.map(c=>`${c.uuid}_${c.doc}`), ...S.sel.noms.map(n=>n.uuid)]);
+          let nuevos = 0, yaEstaban = 0;
+          (r.docs||[]).forEach(d=>{ if(enApp.has(d.uuid) || mios.has(d.uuid)){ yaEstaban++; return; } S.sel.docs.push(d); nuevos++; });
+          (r.comps||[]).forEach(c=>{ const id = `${c.uuid}_${c.doc}`; if(enApp.has(id) || mios.has(id)){ yaEstaban++; return; } S.sel.comps.push(c); nuevos++; });
+          (r.noms||[]).forEach(n=>{ if(enApp.has(n.uuid) || mios.has(n.uuid)){ yaEstaban++; return; } S.sel.noms.push({...n, estadoSAT: n.estadoSAT || "Vigente"}); nuevos++; });
+          // Si subo uno que había quitado, se vuelve a palomear
+          const subidos = new Set([...(r.docs||[]).map(d=>d.uuid), ...(r.comps||[]).map(c=>c.uuid), ...(r.noms||[]).map(n=>n.uuid)]); S.sel.excluir = S.sel.excluir.filter(u=>!subidos.has(u));
+          pintarLista(); pintarNumeros();
+          toast(nuevos ? `Listo: ${nuevos} ${nuevos===1?"XML nuevo":"XML nuevos"} en tu cálculo${yaEstaban?` (${yaEstaban} ya los tenía la app y ya cuentan)`:""}.` : yaEstaban ? `Esos XML ya los tiene la app y ya cuentan en tu cálculo.` : "No encontré XML de esta empresa en esos archivos.");
+        }catch(err){ setSaving(""); console.error(err); toast("No pude leer esos archivos."); } }
+    };
+    dlg.onclick = async e => {
+      if(e.target.closest("#mcSubir")){ $("mcFile").click(); return; }
+      if(e.target.closest("#mcTodos")){ S.sel.excluir = []; pintarLista(); pintarNumeros(); return; }
+      const del = e.target.closest("[data-mcdel]"); if(del){ const u = del.dataset.mcdel; S.sel.docs = S.sel.docs.filter(d=>d.uuid!==u); S.sel.comps = S.sel.comps.filter(c=>c.uuid!==u); S.sel.noms = S.sel.noms.filter(n=>n.uuid!==u); S.sel.excluir = S.sel.excluir.filter(x=>x!==u); pintarLista(); pintarNumeros(); return; }
+      if(e.target.closest("#mcCancel")){ dlg.close(); return; }
+      if(e.target.closest("#mcOk")){
+        const V = pintarNumeros(), val = {}; Object.keys(NOM_CU).forEach(x=>val[x] = r2(V[x]));
+        const over = {}; Object.entries(S.over).forEach(([x,v])=>{ if(v!=null && isFinite(+v)) over[x] = +v; });
+        const doc = {val, archivo: "Hecho en la app", fuente: "app", subido: hoyISO, sel: S.sel, over};
+        if(prev && prev.fuente!=="app" && !await confirmar("Ya tenías tu cálculo de Excel de este mes. ¿Lo reemplazo por el que hiciste aquí?")) return;
+        try{ setSaving("Guardando…"); await db.doc(`empresas/${empresa}/calcUsuario/${mk}`).set(doc); calcUsr = {...calcUsr, [mk]: doc}; setSaving("Guardado"); dlg.close(); renderImpuestos(); toast("Listo: guardé tu cálculo y abajo ves la comparación."); }catch(err){ setSaving(""); handleWriteError(err); }
+      }
+    };
+    dlg.showModal();
+  }
+
 
   // ---------- Pendientes de presentar o pagar, con actualización y recargos ----------
   // INPC (base 2a quincena julio 2018 = 100) publicado por INEGI; los meses que falten se pueden capturar
@@ -8069,7 +8198,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   }
 
   // ---------- XML de CFDI (sueltos o en .zip) ----------
-  async function leerXmlsCfdi(files){
+  async function leerXmlsCfdi(files, soloLeer){
     const textos = [], pdfs = [];
     for(const f of files){
       if(/\.zip$/i.test(f.name)){ await loadLibs("zip"); const z = await JSZip.loadAsync(f);
@@ -8136,7 +8265,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     }
     // Guarda los XML y PDF para poder descargarlos después, ligados por UUID
     let guardados = 0;
-    if(assets){
+    if(assets && !soloLeer){
       const pend = [];
       for(const d of xs){ const T2 = el("TimbreFiscalDigital", d), u = at(T2,"UUID").toUpperCase(); if(u && !(cfdiMap[u]||{}).xml) pend.push({u, tipo:"xml", nombre: d.__nombre || `${u}.xml`, blob: async () => new Blob([d.__texto], {type:"application/xml"})}); }
       // El PDF se liga por el UUID de su nombre; si el nombre no lo trae, se lee el PDF y se toma su folio fiscal
