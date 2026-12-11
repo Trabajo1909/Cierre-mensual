@@ -466,7 +466,7 @@ body.con-panel .wrap{padding-left:20px;padding-right:20px}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 226 · Prima vacacional ya pagada</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 227 · Vacaciones y prima separadas</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button><button class="guia" id="otraVentanaBtn" type="button" title="Abre otra sección al lado, para ver dos al mismo tiempo">◫ Al lado</button>
         <span class="year-nav">
@@ -12085,10 +12085,14 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     const ad = (c, det, imp, exMax, grp) => { imp = r2(imp); const ex = conLeyEx ? Math.min(imp, r2(exMax||0)) : 0; L.push([c, det, imp, r2(imp-ex), ex, grp]); };
     if(inc.pend && pend) ad("Sueldo pendiente", `${pend} días × ${f(sal)}`, pend*sal, 0, "fin");
     if(inc.agui) ad("Aguinaldo proporcional", `${agui} × ${Math.round(diasAnio)} ÷ 365 = ${(agui*diasAnio/365).toFixed(2)} días`, sal*agui*diasAnio/365, U*30, "fin");
-    const vac = r2(vacProp * sal);
-    if(inc.vac) ad("Vacaciones no disfrutadas", `${vacAnio} días del año × ${Math.round(diasDesdeAniv)} ÷ 365 − ${tom} tomados${vant?` + ${vant} de años anteriores`:""} = ${vacProp.toFixed(2)} días`, vac, 0, "fin");
-    const pvDias = Math.max(0, r2(vacProp - pvpag)), pvBase = r2(pvDias * sal);
-    if(inc.pv) ad("Prima vacacional", pvpag ? `${pvDias.toFixed(2)} días (${vacProp.toFixed(2)} − ${pvpag} ya pagados) × ${f(sal)} × ${Math.round(prima*100)}%` : `${f(vac)} × ${Math.round(prima*100)}%`, pvBase*prima, U*15, "fin");
+    const vac = r2(vacProp * sal), vacActD = r2(Math.max(0, vacAnio * diasDesdeAniv / 365 - tom)), sobraPag = Math.max(0, pvpag - vant);
+    const pvAntD = Math.max(0, r2(vant - pvpag)), pvActD = Math.max(0, r2(vacActD - sobraPag)), pc = Math.round(prima*100);
+    const detAct = `${vacAnio} días del año × ${Math.round(diasDesdeAniv)} ÷ 365${tom?` − ${tom} tomados`:""} = ${vacActD.toFixed(2)} días × ${f(sal)}`;
+    if(inc.vac){ if(vant) ad("Vacaciones pendientes de años anteriores", `${vant} días × ${f(sal)}`, vant*sal, 0, "fin");
+      ad(vant ? "Vacaciones del año actual" : "Vacaciones no disfrutadas", detAct, vacActD*sal, 0, "fin"); }
+    if(inc.pv){ const pvA = r2(pvAntD*sal*prima);
+      if(vant && pvAntD) ad("Prima vacacional de años anteriores", `${pvAntD.toFixed(2)} días × ${f(sal)} × ${pc}%${pvpag?` (${vant} − ${pvpag} ya pagados)`:""}`, pvA, U*15, "fin");
+      ad(vant ? "Prima vacacional del año actual" : "Prima vacacional", `${pvActD.toFixed(2)} días × ${f(sal)} × ${pc}%${sobraPag?` (${vacActD.toFixed(2)} − ${sobraPag} ya pagados)`:""}`, pvActD*sal*prima, Math.max(0, U*15 - pvA), "fin"); }
     if(otro) ad("Otro pago (bono o gratificación)", "capturado a mano", otro, 0, "fin");
     const sep = [];
     if(inc.pa){ const sp = Math.min(sal, r2(S*2)); sep.push(["Prima de antigüedad", `12 × ${anios.toFixed(2)} años × ${f(sp)}${sal > S*2 ? " (tope 2 salarios mínimos)" : ""}`, r2(12 * anios * sp)]); }
@@ -12140,11 +12144,12 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     const diasDesdeAniv = (deIso(baja) - ultAniv) / 86400000 + 1, vacProp = r2(Math.max(0, (diasVacaciones(aniosCompl + 1) + vacx) * diasDesdeAniv / 365 - tom) + (+q.vant||0));
     const factor = 1 + (agui + (diasVacaciones(Math.max(1, aniosCompl)) + vacx) * prima) / 365, sdi = tt==="imss" || tt==="ext" ? r2(sal * factor) : sal;
     const vac = r2(vacProp*sal), pa = r2(12 * anios * Math.min(sal, r2(S*2)));
-    const C = {sp: r2(pend*sal), ag: r2(sal*agui*diasAnio/365), vac, pv: r2(Math.max(0, r2(vacProp - (+q.pvpag||0))) * sal * prima), otro: r2(otro), pa, ind: r2(90*sdi), v20: r2(20*anios*sdi)};
+    const vant = +q.vant||0, pvpag = +q.pvpag||0, vacActD = r2(Math.max(0, (diasVacaciones(aniosCompl + 1) + vacx) * diasDesdeAniv / 365 - tom)), sobraPag = Math.max(0, pvpag - vant);
+    const C = {sp: r2(pend*sal), ag: r2(sal*agui*diasAnio/365), vacA: r2(vant*sal), vac: r2(vacActD*sal), pvA: r2(Math.max(0, r2(vant - pvpag))*sal*prima), pv: r2(Math.max(0, r2(vacActD - sobraPag))*sal*prima), otro: r2(otro), pa, ind: r2(90*sdi), v20: r2(20*anios*sdi)};
     const casos = [["renuncia","Renuncia voluntaria"],["despidoJ","Despido justificado"],["despido","Despido injustificado"]];
-    const inc = q.inc || {}, quita = {sp:inc.pend===false, ag:inc.agui===false, vac:inc.vac===false, pv:inc.pv===false};
+    const inc = q.inc || {}, quita = {sp:inc.pend===false, ag:inc.agui===false, vac:inc.vac===false, vacA:inc.vac===false, pv:inc.pv===false, pvA:inc.pv===false};
     const lleva = (k, c) => quita[k] ? false : k==="pa" ? (c!=="renuncia" || anios >= 15) : k==="ind" || k==="v20" ? c==="despido" : true;
-    const filas = [["sp","Sueldo pendiente"],["ag","Aguinaldo proporcional"],["vac","Vacaciones no disfrutadas"],["pv","Prima vacacional"],["otro","Otro pago"],["pa","Prima de antigüedad"],["ind","Indemnización 3 meses"]].filter(([k])=>!quita[k] && (C[k] || k==="pa" || k==="ind"));
+    const filas = [["sp","Sueldo pendiente"],["ag","Aguinaldo proporcional"],...(+q.vant ? [["vacA","Vacaciones pendientes de años anteriores"],["vac","Vacaciones del año actual"],["pvA","Prima vacacional de años anteriores"],["pv","Prima vacacional del año actual"]] : [["vac","Vacaciones no disfrutadas"],["pv","Prima vacacional"]]),["otro","Otro pago"],["pa","Prima de antigüedad"],["ind","Indemnización 3 meses"]].filter(([k])=>!quita[k] && (C[k] || k==="pa" || k==="ind"));
     const tot = c => r2(filas.reduce((s,[k])=>s + (lleva(k,c) ? C[k] : 0), 0));
     const sinLey = tt==="asim" || tt==="hon";
     // Lo que se paga y lo que cuesta, según el tipo de trabajador
