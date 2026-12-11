@@ -466,7 +466,7 @@ body.con-panel .wrap{padding-left:20px;padding-right:20px}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 223 · Finiquito para imprimir</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 224 · Finiquito sin aguinaldo</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button><button class="guia" id="otraVentanaBtn" type="button" title="Abre otra sección al lado, para ver dos al mismo tiempo">◫ Al lado</button>
         <span class="year-nav">
@@ -12139,8 +12139,9 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     const vac = r2(vacProp*sal), pa = r2(12 * anios * Math.min(sal, r2(S*2)));
     const C = {sp: r2(pend*sal), ag: r2(sal*agui*diasAnio/365), vac, pv: r2(vac*prima), otro: r2(otro), pa, ind: r2(90*sdi), v20: r2(20*anios*sdi)};
     const casos = [["renuncia","Renuncia voluntaria"],["despidoJ","Despido justificado"],["despido","Despido injustificado"]];
-    const lleva = (k, c) => k==="pa" ? (c!=="renuncia" || anios >= 15) : k==="ind" || k==="v20" ? c==="despido" : true;
-    const filas = [["sp","Sueldo pendiente"],["ag","Aguinaldo proporcional"],["vac","Vacaciones no disfrutadas"],["pv","Prima vacacional"],["otro","Otro pago"],["pa","Prima de antigüedad"],["ind","Indemnización 3 meses"]].filter(([k])=>C[k] || k==="pa" || k==="ind");
+    const inc = q.inc || {}, quita = {sp:inc.pend===false, ag:inc.agui===false, vac:inc.vac===false, pv:inc.pv===false};
+    const lleva = (k, c) => quita[k] ? false : k==="pa" ? (c!=="renuncia" || anios >= 15) : k==="ind" || k==="v20" ? c==="despido" : true;
+    const filas = [["sp","Sueldo pendiente"],["ag","Aguinaldo proporcional"],["vac","Vacaciones no disfrutadas"],["pv","Prima vacacional"],["otro","Otro pago"],["pa","Prima de antigüedad"],["ind","Indemnización 3 meses"]].filter(([k])=>!quita[k] && (C[k] || k==="pa" || k==="ind"));
     const tot = c => r2(filas.reduce((s,[k])=>s + (lleva(k,c) ? C[k] : 0), 0));
     const sinLey = tt==="asim" || tt==="hon";
     // Lo que se paga y lo que cuesta, según el tipo de trabajador
@@ -12155,7 +12156,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     const ex = Object.fromEntries(casos.map(([c])=>[c, extra(c).filter(Boolean)]));
     const filasExtra = ex.despido.map((x,i)=>x[0]);
     const val = (c, i) => { const x = ex[c].find(y=>y[0]===filasExtra[i]); return x ? f(x[1]) : "—"; };
-    return `<div class="bpanel" style="margin-top:14px" id="fqTres"><h3>Los tres casos lado a lado<small>Con prestaciones de ley y los datos de arriba${sinLey?" · ojo: a este tipo de trabajador la ley no le obliga a pagar estos conceptos; es solo como referencia":""}.</small></h3>
+    return `<div class="bpanel" style="margin-top:14px" id="fqTres"><h3>Los tres casos lado a lado<small>Con prestaciones de ley, los datos de arriba${quita.ag?" y sin aguinaldo (se paga aparte)":""}${sinLey?" · ojo: a este tipo de trabajador la ley no le obliga a pagar estos conceptos; es solo como referencia":""}.</small></h3>
       <div class="sheet" style="border:none;border-radius:0"><table class="decl" style="width:100%"><thead><tr><th>Concepto</th>${casos.map(([,t])=>`<th class="num">${t}</th>`).join("")}</tr></thead><tbody>
       ${filas.map(([k,t])=>`<tr><td>${t}</td>${casos.map(([c])=>`<td class="num">${lleva(k,c) ? f(C[k]) : "—"}</td>`).join("")}</tr>`).join("")}
       <tr style="background:var(--group)"><td><strong>Total</strong></td>${casos.map(([c])=>`<td class="num"><strong>${f(tot(c))}</strong></td>`).join("")}</tr>
@@ -12181,7 +12182,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       <h2 style="margin-bottom:4px">Recibo de finiquito</h2><p style="margin-top:0">${esc(emp)}${r.nom?`<br>Nombre: <b>${esc(r.nom)}</b>`:""}</p>
       <p>Recibí de <b>${esc(emp)||"la empresa"}</b> la cantidad de <b>${f(total)}</b> por concepto de ${({renuncia:"finiquito por renuncia voluntaria", despido:"finiquito y liquidación por terminación de la relación de trabajo", despidoJ:"finiquito por terminación de la relación de trabajo", convenio:"finiquito y liquidación conforme al convenio celebrado"})[(window.__fq||{}).tipo] || "finiquito"}, correspondiente al periodo trabajado del ${fLarga(r.ing)} al ${fLarga(r.baja)}, con un salario diario de ${f(r.sal)}, desglosada así:</p>
       <table>${filas}<tr><td><b>Total recibido</b></td><td style="text-align:right"><b>${f(total)}</b></td></tr></table>
-      <p>Con este pago manifiesto que no se me adeuda cantidad alguna por salarios, aguinaldo, vacaciones, prima vacacional ni cualquier otra prestación, y que no me reservo acción ni derecho que ejercitar en contra de la empresa.</p>
+      <p>Con este pago manifiesto que no se me adeuda cantidad alguna por salarios, ${(window.__fq||{}).inc&&window.__fq.inc.agui===false?"":"aguinaldo, "}vacaciones, prima vacacional ni cualquier otra prestación${(window.__fq||{}).inc&&window.__fq.inc.agui===false?", salvo el aguinaldo, que se me paga por separado":""}, y que no me reservo acción ni derecho que ejercitar en contra de la empresa.</p>
       <p>Lugar y fecha: ______________________________</p>
       <div class="firma"><div>${esc(r.nom)||"Nombre y firma del trabajador"}</div><div>Por la empresa</div></div>
       <script>setTimeout(()=>print(),300)<\/script></body></html>`); w.document.close();
@@ -12196,7 +12197,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   $("prestbody").addEventListener("click", e => { const fqb = e.target.closest("[data-fqtt]"); if(fqb){ window.__fq = {...(window.__fq||{}), tt: fqb.dataset.fqtt, ttPrev: "x"}; document.querySelectorAll("[data-fqtt]").forEach(b=>b.setAttribute("aria-pressed", b===fqb)); calcFiniquito(); return; }
     if(e.target.closest("#fqRecibo")){ reciboFiniquito(); return; }
     if(e.target.closest("#fqTresPrint")){ imprimirTres(); return; }
-    const rc = e.target.closest("[data-fqrec]"); if(rc){ const t = $("fqTipo"), pr = $("fqPres"), lq = $("fqLiq"); if(t) t.value = rc.dataset.fqrec; if(pr) pr.value = "ley"; if(lq) lq.value = "ley"; calcFiniquito(); reciboFiniquito(); return; }
+    const rc = e.target.closest("[data-fqrec]"); if(rc){ const t = $("fqTipo"), pr = $("fqPres"), lq = $("fqLiq"); const keep = {}; ["pend","agui","vac","pv"].forEach(k=>{ const el = $("fqI_"+k); if(el) keep[k] = el.checked; }); if(t) t.value = rc.dataset.fqrec; if(pr) pr.value = "ley"; if(lq) lq.value = "ley"; calcFiniquito(); const D = FQ_DEF((window.__fq||{}).tt||"imss", rc.dataset.fqrec, "ley"); let dif = false; ["pend","agui","vac","pv"].forEach(k=>{ const el = $("fqI_"+k); if(el && k in keep && el.checked!==keep[k]){ el.checked = keep[k]; dif = true; } }); if(dif){ if(pr) pr.value = "medida"; ["pa","ind","v20"].forEach(k=>{ const el = $("fqI_"+k); if(el) el.checked = !!D[k]; }); calcFiniquito(); } reciboFiniquito(); return; }
     const pt = e.target.closest("[data-pctipo]"); if(pt){ pcVal.__tipo = pt.dataset.pctipo; try{ localStorage.setItem("pcVal", JSON.stringify(pcVal)); }catch(_){} document.querySelectorAll("[data-pctipo]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.pctipo===pcVal.__tipo)); pcAbiertos.forEach(calcPC); return; }
     const pc = e.target.closest("[data-pcalc]"); if(pc){ const k = pc.dataset.pcalc; pcAbiertos.has(k) ? pcAbiertos.delete(k) : pcAbiertos.add(k); renderPrestaciones(); if(pcAbiertos.has(k)){ const r = document.querySelector(`[data-pcres="${k}"]`); if(r) r.closest(".pcBox").scrollIntoView({block:"nearest", behavior:"smooth"}); } return; }
     const t = e.target.closest("[data-cntipo]"); if(t){ cnTipo = t.dataset.cntipo; renderPrestaciones(); return; } if(e.target.closest("#prestReset")){ prestV = {...PREST_DEF}; try{ localStorage.removeItem("prestV"); }catch(_){} renderPrestaciones(); } });
