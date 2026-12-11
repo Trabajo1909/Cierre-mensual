@@ -466,7 +466,7 @@ body.con-panel .wrap{padding-left:20px;padding-right:20px}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 220 · Dos pasos y dispositivos</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 221 · Finiquitos con opciones</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button><button class="guia" id="otraVentanaBtn" type="button" title="Abre otra sección al lado, para ver dos al mismo tiempo">◫ Al lado</button>
         <span class="year-nav">
@@ -12026,48 +12026,124 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     // Tabla de vacaciones
     const tramos = [[1,12],[2,14],[3,16],[4,18],[5,20],["6–10",22],["11–15",24],["16–20",26],["21–25",28],["26–30",30],["31–35",32]];
     h += `<div class="dgrid" style="margin-top:16px"><div class="bpanel"><h3>Días de vacaciones por antigüedad<small>LFT art. 76, vigente desde 2023. Con prima vacacional mínima de 25%.</small></h3><table class="decl"><thead><tr><th>Años cumplidos</th><th class="num">Días</th><th class="num">Prima (días)</th><th class="num">Factor de integración</th></tr></thead><tbody>
-      ${tramos.map(([a,dd])=>`<tr><td>${a}</td><td class="num">${dd}</td><td class="num">${(dd*0.25).toFixed(2)}</td><td class="num">${(1 + (15 + dd*0.25)/365).toFixed(4)}</td></tr>`).join("")}</tbody></table></div>
-      <div class="bpanel"><h3>Calculadora de finiquito y liquidación<small>Estimación con prestaciones mínimas de ley. Ajusta si tu contrato da más.</small></h3><div style="padding:10px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">
-        <div><label style="margin:0 0 2px">Salario diario</label><input id="fqSal" type="number" step="0.01" value="${(window.__fq||{}).sal||500}"></div>
-        <div><label style="margin:0 0 2px">Fecha de ingreso</label><input id="fqIng" type="date" value="${(window.__fq||{}).ing||`${prestV.anio-2}-03-01`}"></div>
-        <div><label style="margin:0 0 2px">Fecha de baja</label><input id="fqBaja" type="date" value="${(window.__fq||{}).baja||hoyISO}"></div>
-        <div><label style="margin:0 0 2px">Días de sueldo pendientes</label><input id="fqPend" type="number" value="${(window.__fq||{}).pend||0}"></div>
-        <div><label style="margin:0 0 2px">Vacaciones ya tomadas del año</label><input id="fqTom" type="number" value="${(window.__fq||{}).tom||0}"></div>
-        <div><label style="margin:0 0 2px">Días de aguinaldo</label><input id="fqAgui" type="number" value="${(window.__fq||{}).agui||15}"></div>
-        <div><label style="margin:0 0 2px">Prima vacacional %</label><input id="fqPrima" type="number" value="${(window.__fq||{}).prima||25}"></div>
-        <div><label style="margin:0 0 2px">Tipo de separación</label><select id="fqTipo">${[["renuncia","Renuncia voluntaria"],["despido","Despido injustificado"],["despidoJ","Despido justificado"]].map(([v,t])=>`<option value="${v}" ${(window.__fq||{}).tipo===v?"selected":""}>${t}</option>`).join("")}</select></div>
-        <div><label class="check inline" style="margin:22px 0 0"><input type="checkbox" id="fq20" ${(window.__fq||{}).v20?"checked":""}> Incluir 20 días por año</label></div>
-      </div><div id="fqRes" style="padding:0 14px 14px"></div></div></div>`;
+      ${tramos.map(([a,dd])=>`<tr><td>${a}</td><td class="num">${dd}</td><td class="num">${(dd*0.25).toFixed(2)}</td><td class="num">${(1 + (15 + dd*0.25)/365).toFixed(4)}</td></tr>`).join("")}</tbody></table></div></div>
+      <div style="margin-top:16px"><div class="bpanel" id="fqPanel"><h3>Calculadora de finiquito y liquidación<small>Elige el tipo de trabajador y qué se le va a pagar. Con prestaciones de ley, sin prestaciones o a tu medida.</small></h3>
+      ${(()=>{ const q = window.__fq || {}, tp = q.tt || "imss", pr = q.pres || "ley", inc = q.inc || {};
+        const chk = (k, t) => `<label class="check inline" style="margin:0"><input type="checkbox" id="fqI_${k}" ${inc[k]!==false && (inc[k] || FQ_DEF(tp, q.tipo||"renuncia", pr)[k]) ? "checked" : ""}> ${t}</label>`;
+        return `<div class="pairbar" style="padding:8px 14px;flex-wrap:wrap;gap:6px"><div class="seg">${[["imss","Dado de alta (IMSS)"],["asim","Asimilado a salarios"],["ext","No dado de alta (pago sin recibo)"],["hon","Honorarios"]].map(([k,t])=>`<button type="button" data-fqtt="${k}" aria-pressed="${tp===k}">${t}</button>`).join("")}</div></div>
+        <div style="padding:6px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">
+        <div><label style="margin:0 0 2px">Nombre (opcional)</label><input id="fqNom" type="text" value="${esc(q.nom||"")}" placeholder="Para el recibo"></div>
+        <div><label style="margin:0 0 2px">Salario diario</label><input id="fqSal" type="number" step="0.01" value="${q.sal||500}"></div>
+        <div><label style="margin:0 0 2px">Fecha de ingreso</label><input id="fqIng" type="date" value="${q.ing||`${prestV.anio-2}-03-01`}"></div>
+        <div><label style="margin:0 0 2px">Fecha de baja</label><input id="fqBaja" type="date" value="${q.baja||hoyISO}"></div>
+        <div><label style="margin:0 0 2px">Días de sueldo pendientes</label><input id="fqPend" type="number" value="${q.pend||0}"></div>
+        <div><label style="margin:0 0 2px">Vacaciones ya tomadas del año</label><input id="fqTom" type="number" value="${q.tom||0}"></div>
+        <div><label style="margin:0 0 2px">Días de aguinaldo</label><input id="fqAgui" type="number" value="${q.agui||15}"></div>
+        <div><label style="margin:0 0 2px">Prima vacacional %</label><input id="fqPrima" type="number" value="${q.prima||25}"></div>
+        <div><label style="margin:0 0 2px">Días extra de vacaciones</label><input id="fqVacX" type="number" value="${q.vacx||0}" title="Si el contrato da más días que la ley"></div>
+        <div><label style="margin:0 0 2px">Tipo de separación</label><select id="fqTipo">${[["renuncia","Renuncia voluntaria"],["despido","Despido injustificado"],["despidoJ","Despido justificado"],["convenio","Convenio (monto acordado)"]].map(([v,t])=>`<option value="${v}" ${(q.tipo||"renuncia")===v?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div><label style="margin:0 0 2px">Prestaciones</label><select id="fqPres">${[["ley","Las de ley"],["sin","Sin prestaciones (solo lo pendiente)"],["medida","A mi medida (palomeo)"]].map(([v,t])=>`<option value="${v}" ${pr===v?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div><label style="margin:0 0 2px">Liquidación</label><select id="fqLiq">${[["ley","Calculada por ley"],["monto","Monto acordado"],["no","No se da liquidación"]].map(([v,t])=>`<option value="${v}" ${(q.liq||"ley")===v?"selected":""}>${t}</option>`).join("")}</select></div>
+        <div ${(q.liq||"ley")==="monto"||q.tipo==="convenio"?"":'style="display:none"'} id="fqMontoBox"><label style="margin:0 0 2px">Monto acordado de liquidación</label><input id="fqMonto" type="number" step="0.01" value="${q.monto||0}"></div>
+        <div><label style="margin:0 0 2px">Otro pago (bono, gratificación)</label><input id="fqOtro" type="number" step="0.01" value="${q.otro||0}"></div>
+        </div>
+        <div style="padding:4px 14px 8px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px"><span class="fsub" style="max-width:none">Incluir:</span>${chk("pend","Sueldo pendiente")}${chk("agui","Aguinaldo")}${chk("vac","Vacaciones")}${chk("pv","Prima vacacional")}${chk("pa","Prima de antigüedad")}${chk("ind","Indemnización 3 meses")}${chk("v20","20 días por año")}</div>`; })()}
+      <div id="fqRes" style="padding:0 14px 14px"></div></div></div>`;
     $("prestbody").innerHTML = h; calcFiniquito(); calcNomina(); pcAbiertos.forEach(calcPC);
   }
+  // Qué conceptos van palomeados de inicio, según tipo de trabajador, separación y prestaciones
+  function FQ_DEF(tt, tipo, pres){
+    const sinLey = tt==="asim" || tt==="hon", d = {pend:true, agui:false, vac:false, pv:false, pa:false, ind:false, v20:false};
+    if(pres==="sin") return d;
+    if(sinLey && pres!=="medida") return d;
+    d.agui = d.vac = d.pv = true;
+    if(tipo==="despido"){ d.pa = true; d.ind = true; }
+    if(tipo==="despidoJ") d.pa = true;
+    return d;
+  }
   function calcFiniquito(){
-    const g = id => $(id) ? $(id).value : "", f = money.format, U = +prestV.uma, S = +prestV.smg;
-    const sal = +g("fqSal")||0, ing = g("fqIng"), baja = g("fqBaja"), pend = +g("fqPend")||0, tom = +g("fqTom")||0, agui = +g("fqAgui")||15, prima = (+g("fqPrima")||25)/100, tipo = g("fqTipo"), v20 = $("fq20") && $("fq20").checked;
-    window.__fq = {sal, ing, baja, pend, tom, agui, prima: prima*100, tipo, v20};
+    const g = id => $(id) ? $(id).value : "", f = money.format, U = +prestV.uma, S = +prestV.smg, prev = window.__fq || {};
+    const tt = prev.tt || "imss", sal = +g("fqSal")||0, ing = g("fqIng"), baja = g("fqBaja"), pend = +g("fqPend")||0, tom = +g("fqTom")||0, agui = +g("fqAgui")||0, prima = (+g("fqPrima")||0)/100, vacx = +g("fqVacX")||0;
+    const tipo = g("fqTipo"), pres = g("fqPres") || "ley", liq = tipo==="convenio" ? "monto" : (g("fqLiq") || "ley"), monto = +g("fqMonto")||0, otro = +g("fqOtro")||0, nom = g("fqNom");
+    // Si cambió el tipo/separación/prestaciones, se recalculan las palomitas de inicio; si no, se respetan las de la usuaria
+    const cambio = prev.tipo!==tipo || prev.pres!==pres || prev.ttPrev!==tt, D = FQ_DEF(tt, tipo, pres), inc = {};
+    ["pend","agui","vac","pv","pa","ind","v20"].forEach(k=>{ const el = $("fqI_"+k); if(cambio && pres!=="medida"){ inc[k] = !!D[k]; if(el) el.checked = inc[k]; } else inc[k] = el ? el.checked : !!D[k]; });
+    if(liq==="monto" || liq==="no"){ ["pa","ind","v20"].forEach(k=>{ inc[k] = false; const el = $("fqI_"+k); if(el){ el.checked = false; el.disabled = true; } }); } else ["pa","ind","v20"].forEach(k=>{ const el = $("fqI_"+k); if(el) el.disabled = false; });
+    const mb = $("fqMontoBox"); if(mb) mb.style.display = liq==="monto" ? "" : "none";
+    const lq = $("fqLiq"); if(lq) lq.disabled = tipo==="convenio";
+    window.__fq = {tt, ttPrev: tt, sal, ing, baja, pend, tom, agui, prima: prima*100, vacx, tipo, pres, liq: g("fqLiq"), monto, otro, nom, inc};
     if(!sal || !ing || !baja || baja < ing){ $("fqRes").innerHTML = '<div class="fsub">Captura salario y fechas.</div>'; return; }
     const dias = (deIso(baja) - deIso(ing)) / 86400000 + 1, anios = dias/365, aniosCompl = Math.floor(anios);
     const iniAnio = `${baja.slice(0,4)}-01-01`, diasAnio = (deIso(baja) - deIso(ing > iniAnio ? ing : iniAnio)) / 86400000 + 1;
-    // Vacaciones del año de servicio en curso (proporcionales desde el último aniversario)
     const ultAniv = (()=>{ const i = deIso(ing), b = deIso(baja); let a = new Date(b.getFullYear(), i.getMonth(), i.getDate()); if(a > b) a = new Date(b.getFullYear()-1, i.getMonth(), i.getDate()); return a < i ? i : a; })();
-    const diasDesdeAniv = (deIso(baja) - ultAniv) / 86400000 + 1, vacAnio = diasVacaciones(aniosCompl + 1), vacProp = Math.max(0, r2(vacAnio * diasDesdeAniv / 365 - tom));
-    const factor = 1 + (agui + diasVacaciones(Math.max(1, aniosCompl)) * prima) / 365, sdi = r2(sal * factor);
-    const L = [];
-    L.push(["Sueldo pendiente", `${pend} días × ${f(sal)}`, r2(pend*sal), r2(pend*sal), 0, "fin"]);
-    const ag = r2(sal * agui * diasAnio / 365), agEx = Math.min(ag, r2(U*30)); L.push(["Aguinaldo proporcional", `${agui} × ${Math.round(diasAnio)} ÷ 365 = ${(agui*diasAnio/365).toFixed(2)} días`, ag, r2(ag-agEx), agEx, "fin"]);
-    const vac = r2(vacProp * sal); L.push(["Vacaciones no disfrutadas", `${vacAnio} días del año × ${Math.round(diasDesdeAniv)} ÷ 365 − ${tom} tomados = ${vacProp.toFixed(2)} días`, vac, vac, 0, "fin"]);
-    const pv = r2(vac * prima), pvEx = Math.min(pv, r2(U*15)); L.push(["Prima vacacional", `${f(vac)} × ${Math.round(prima*100)}%`, pv, r2(pv-pvEx), pvEx, "fin"]);
-    const sepTot = [];
-    const daPrima = tipo!=="renuncia" || anios >= 15;
-    if(daPrima){ const sp = Math.min(sal, r2(S*2)), pa = r2(12 * anios * sp); sepTot.push(["Prima de antigüedad", `12 × ${anios.toFixed(2)} años × ${f(sp)}${sal > S*2 ? " (tope 2 salarios mínimos)" : ""}`, pa]); }
-    if(tipo==="despido"){ sepTot.push(["Indemnización 3 meses", `90 días × SDI ${f(sdi)} (factor ${factor.toFixed(4)})`, r2(90*sdi)]); if(v20) sepTot.push(["20 días por año", `20 × ${anios.toFixed(2)} años × SDI ${f(sdi)}`, r2(20*anios*sdi)]); }
-    const sepSum = r2(sepTot.reduce((s,x)=>s+x[2],0)), aniosEx = Math.max(1, aniosCompl + ((anios - aniosCompl) > 0.5 ? 1 : 0)), sepEx = Math.min(sepSum, r2(U*90*aniosEx));
-    sepTot.forEach((x,i)=>{ const ex = sepSum ? r2(sepEx * x[2] / sepSum) : 0; L.push([x[0], x[1], x[2], r2(x[2]-ex), ex, "liq"]); });
-    const T = k => r2(L.reduce((s,x)=>s+x[k],0));
-    $("fqRes").innerHTML = `<div class="fsub" style="max-width:none;margin-bottom:6px">Antigüedad: ${anios.toFixed(2)} años (${Math.round(dias)} días) · SDI ${f(sdi)} · ${tipo==="renuncia"?(daPrima?"renuncia con 15 años o más: sí lleva prima de antigüedad":"renuncia: solo finiquito"):tipo==="despido"?"despido injustificado: finiquito + liquidación":"despido justificado: finiquito + prima de antigüedad"}</div>
-      <table class="decl" style="width:100%"><thead><tr><th>Concepto</th><th class="num">Importe</th><th class="num">Exento ISR</th><th class="num">Gravado ISR</th></tr></thead><tbody>
-      ${L.map(x=>`<tr><td>${x[0]}${x[5]==="liq"?' <span class="st na" style="font-size:10px">liquidación</span>':""}<div class="fsub" style="max-width:none;white-space:normal">${esc(x[1])}</div></td><td class="num">${f(x[2])}</td><td class="num">${f(x[4])}</td><td class="num">${f(x[3])}</td></tr>`).join("")}
-      <tr style="background:var(--group)"><td><strong>Total bruto</strong></td><td class="num"><strong>${f(T(2))}</strong></td><td class="num"><strong>${f(T(4))}</strong></td><td class="num"><strong>${f(T(3))}</strong></td></tr></tbody></table>
-      <div class="fsub" style="max-width:none;white-space:normal;margin-top:6px">El ISR se calcula sobre la parte gravada: la del finiquito con la tarifa normal (o el procedimiento del art. 96 / 174 del reglamento) y la de la liquidación con la tasa efectiva del último sueldo mensual (art. 96 LISR). Las exenciones de separación (90 UMA por año) son en conjunto para prima de antigüedad e indemnizaciones.</div>`;
+    const diasDesdeAniv = (deIso(baja) - ultAniv) / 86400000 + 1, vacAnio = diasVacaciones(aniosCompl + 1) + vacx, vacProp = Math.max(0, r2(vacAnio * diasDesdeAniv / 365 - tom));
+    const factor = 1 + (agui + (diasVacaciones(Math.max(1, aniosCompl)) + vacx) * prima) / 365, sdi = tt==="imss" || tt==="ext" ? r2(sal * factor) : sal;
+    const conLeyEx = tt==="imss";   // solo con recibo timbrado de trabajador hay exenciones
+    const L = []; // [concepto, detalle, importe, gravado, exento, grupo]
+    const ad = (c, det, imp, exMax, grp) => { imp = r2(imp); const ex = conLeyEx ? Math.min(imp, r2(exMax||0)) : 0; L.push([c, det, imp, r2(imp-ex), ex, grp]); };
+    if(inc.pend && pend) ad("Sueldo pendiente", `${pend} días × ${f(sal)}`, pend*sal, 0, "fin");
+    if(inc.agui) ad("Aguinaldo proporcional", `${agui} × ${Math.round(diasAnio)} ÷ 365 = ${(agui*diasAnio/365).toFixed(2)} días`, sal*agui*diasAnio/365, U*30, "fin");
+    const vac = r2(vacProp * sal);
+    if(inc.vac) ad("Vacaciones no disfrutadas", `${vacAnio} días del año × ${Math.round(diasDesdeAniv)} ÷ 365 − ${tom} tomados = ${vacProp.toFixed(2)} días`, vac, 0, "fin");
+    if(inc.pv) ad("Prima vacacional", `${f(vac)} × ${Math.round(prima*100)}%`, vac*prima, U*15, "fin");
+    if(otro) ad("Otro pago (bono o gratificación)", "capturado a mano", otro, 0, "fin");
+    const sep = [];
+    if(inc.pa){ const sp = Math.min(sal, r2(S*2)); sep.push(["Prima de antigüedad", `12 × ${anios.toFixed(2)} años × ${f(sp)}${sal > S*2 ? " (tope 2 salarios mínimos)" : ""}`, r2(12 * anios * sp)]); }
+    if(inc.ind) sep.push(["Indemnización 3 meses", `90 días × ${tt==="imss"||tt==="ext"?`SDI ${f(sdi)} (factor ${factor.toFixed(4)})`:`salario ${f(sal)}`}`, r2(90*sdi)]);
+    if(inc.v20) sep.push(["20 días por año", `20 × ${anios.toFixed(2)} años × ${f(sdi)}`, r2(20*anios*sdi)]);
+    if(liq==="monto" && monto) sep.push(["Liquidación acordada", "monto pactado, sin cálculo de ley", r2(monto)]);
+    const sepSum = r2(sep.reduce((s,x)=>s+x[2],0)), aniosEx = Math.max(1, aniosCompl + ((anios - aniosCompl) > 0.5 ? 1 : 0)), sepEx = conLeyEx ? Math.min(sepSum, r2(U*90*aniosEx)) : 0;
+    sep.forEach(x=>{ const ex = sepSum ? r2(sepEx * x[2] / sepSum) : 0; L.push([x[0], x[1], x[2], r2(x[2]-ex), ex, "liq"]); });
+    const T = k => r2(L.reduce((s,x)=>s+x[k],0)), bruto = T(2), gravFin = r2(L.filter(x=>x[5]==="fin").reduce((s,x)=>s+x[3],0)), gravLiq = r2(L.filter(x=>x[5]==="liq").reduce((s,x)=>s+x[3],0));
+    // Impuestos según el tipo de trabajador
+    const mens = r2(sal*30.4), isrBase = isrMensual(mens).isr, tasaEf = mens ? isrBase/mens : 0;
+    const R = []; let neto = bruto, costo = bruto, aviso = "", nota = "";
+    if(tt==="imss" || tt==="asim"){
+      const isrFin = r2(isrMensual(mens + gravFin).isr - isrBase), isrLiq = r2(gravLiq * tasaEf), isr = r2(isrFin + isrLiq); neto = r2(bruto - isr);
+      R.push(["ISR estimado a retener", -isr, `finiquito: tarifa art. 96 sobre sueldo mensual ${f(mens)} + gravado ${f(gravFin)}${gravLiq?` · liquidación: tasa efectiva ${(tasaEf*100).toFixed(2)}% × ${f(gravLiq)}`:""}`]);
+      R.push(["Neto a pagar", neto, "", true]); R.push(["Costo para la empresa", bruto, tt==="imss" ? "más las cuotas IMSS e ISN de las partes que integran" : "más el impuesto sobre nómina de tu estado"]);
+      nota = tt==="imss" ? "Se timbra en el CFDI de nómina (tipo de nómina extraordinaria). Exenciones: aguinaldo 30 UMA, prima vacacional 15 UMA y separación 90 UMA por año (prima de antigüedad e indemnizaciones juntas)." : "Se timbra en el CFDI de nómina como asimilados. A los asimilados no les aplican las exenciones de los trabajadores: todo es gravado.";
+      if(tt==="asim") aviso = `<strong>No es obligatorio por ley.</strong> Un asimilado no tiene aguinaldo, vacaciones, prima de antigüedad ni indemnización de la Ley Federal del Trabajo. Si la empresa decide dárselos, palomea "A mi medida" y se pagan como asimilados (todo gravado).`;
+    } else if(tt==="ext"){
+      const extra = r2(bruto*0.30); costo = r2(bruto + extra);
+      R.push(["Lo que se le paga (sin recibo)", bruto, "no se retiene ISR ni se paga IMSS", true]);
+      R.push(["No deducible para la empresa", bruto, "sin CFDI de nómina no se puede deducir (LISR art. 27 fr. V)"]);
+      R.push(["ISR de más que paga la empresa", extra, "30% de lo que no puede deducir"]);
+      R.push(["Costo real para la empresa", costo, "", true]);
+      aviso = `<strong>Sí le toca por ley.</strong> Aunque no esté dado de alta, si trabajó con horario y bajo órdenes de la empresa hay relación laboral (LFT arts. 20 y 21) y tiene derecho a su finiquito, y a liquidación si lo despiden sin causa. Al pagarse sin recibo timbrado, <strong>no es deducible</strong> y la empresa queda expuesta (cuotas IMSS omitidas, ISR no retenido). Conviene que firme un <strong>recibo de finiquito</strong> con el detalle (botón de abajo).`;
+      nota = "Con \"Sin prestaciones\" solo se le paga lo pendiente; con \"Monto acordado\" das una cantidad pactada en lugar de la liquidación de ley. Legalmente puede reclamar lo de ley si no lo firma de conformidad.";
+    } else {
+      const iva = r2(bruto*0.16), rI = r2(bruto*0.10), rV = r2(bruto*0.16*2/3); neto = r2(bruto + iva - rI - rV); costo = bruto;
+      R.push(["IVA 16%", iva]); R.push(["Retención de ISR 10%", -rI, "si es RESICO, 1.25%"]); R.push(["Retención de IVA (2/3)", -rV]); R.push(["Neto a pagar", neto, "", true]); R.push(["Costo para la empresa", bruto, "el IVA es acreditable si cumple requisitos"]);
+      aviso = `<strong>No hay finiquito de ley.</strong> Con honorarios no hay relación laboral, así que no hay aguinaldo, vacaciones ni indemnización obligatorios. Si se le da un pago por terminar el contrato, debe facturarlo como honorarios. Palomea "A mi medida" para incluir conceptos.`;
+    }
+    const sit = tipo==="convenio" ? "convenio: finiquito + monto acordado" : tipo==="renuncia" ? (inc.pa ? "renuncia con prima de antigüedad" : "renuncia: solo finiquito") : tipo==="despido" ? "despido injustificado: finiquito + liquidación" : "despido justificado: finiquito" + (inc.pa?" + prima de antigüedad":"");
+    const caja = (t, rojo) => `<div style="border-left:4px solid ${rojo?"#c62828":"#e0a800"};background:${rojo?"rgba(198,40,40,.07)":"rgba(224,168,0,.10)"};padding:8px 10px;border-radius:6px;font-size:13.5px;margin-bottom:8px">${t}</div>`;
+    const conEx = tt==="imss";
+    window.__fqRes = {L, R, bruto, neto, costo, nom, tt, sit, sal, ing, baja, anios};
+    $("fqRes").innerHTML = (aviso ? caja(aviso, tt==="ext") : "") + `<div class="fsub" style="max-width:none;margin-bottom:6px">Antigüedad: ${anios.toFixed(2)} años (${Math.round(dias)} días)${tt==="imss"||tt==="ext"?` · SDI ${f(sdi)}`:""} · ${sit}</div>
+      <table class="decl" style="width:100%"><thead><tr><th>Concepto</th><th class="num">Importe</th>${conEx?'<th class="num">Exento ISR</th><th class="num">Gravado ISR</th>':""}</tr></thead><tbody>
+      ${L.length ? L.map(x=>`<tr><td>${x[0]}${x[5]==="liq"?' <span class="st na" style="font-size:10px">liquidación</span>':""}<div class="fsub" style="max-width:none;white-space:normal">${esc(x[1])}</div></td><td class="num">${f(x[2])}</td>${conEx?`<td class="num">${f(x[4])}</td><td class="num">${f(x[3])}</td>`:""}</tr>`).join("") : `<tr><td colspan="4" class="fsub">No hay conceptos palomeados.</td></tr>`}
+      <tr style="background:var(--group)"><td><strong>Total bruto</strong></td><td class="num"><strong>${f(bruto)}</strong></td>${conEx?`<td class="num"><strong>${f(T(4))}</strong></td><td class="num"><strong>${f(T(3))}</strong></td>`:""}</tr>
+      ${R.map(([c,v,d,fu])=>`<tr${fu?' style="background:var(--group)"':""}><td>${fu?`<strong>${c}</strong>`:c}${d?`<div class="fsub" style="max-width:none;white-space:normal">${esc(d)}</div>`:""}</td><td class="num ${v<0?"late":""}">${fu?"<strong>":""}${f(v)}${fu?"</strong>":""}</td>${conEx?"<td></td><td></td>":""}</tr>`).join("")}
+      </tbody></table>${nota?`<div class="fsub" style="max-width:none;white-space:normal;margin-top:6px">${esc(nota)}</div>`:""}
+      <div class="pairbar" style="padding:8px 0 0"><button class="btn sm" type="button" id="fqRecibo">Imprimir recibo de finiquito</button></div>`;
+  }
+  // Recibo para firmar (sirve sobre todo cuando no se timbra)
+  function reciboFiniquito(){
+    const r = window.__fqRes; if(!r) return; const f = money.format, emp = (empresas.find(e=>e.id===empresa)||{}).nombre || "";
+    const filas = r.L.map(x=>`<tr><td>${esc(x[0])}</td><td style="text-align:right">${f(x[2])}</td></tr>`).join("") + r.R.filter(x=>/^(ISR estimado|Retención|IVA)/.test(x[0])).map(x=>`<tr><td>${esc(x[0])}</td><td style="text-align:right">${f(x[1])}</td></tr>`).join("");
+    const total = r.tt==="ext" ? r.bruto : r.neto;
+    const fLarga = iso => deIso(iso).toLocaleDateString("es-MX", {day:"numeric", month:"long", year:"numeric"});
+    const w = window.open("", "_blank"); if(!w){ toast("Permite las ventanas emergentes para imprimir."); return; }
+    w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Recibo de finiquito</title><style>body{font-family:Arial,sans-serif;max-width:720px;margin:40px auto;color:#111;line-height:1.5}table{width:100%;border-collapse:collapse;margin:16px 0}td{padding:6px;border-bottom:1px solid #ddd}.firma{margin-top:70px;display:flex;justify-content:space-between;gap:40px}.firma div{flex:1;border-top:1px solid #111;text-align:center;padding-top:6px}</style></head><body>
+      <h2 style="margin-bottom:4px">Recibo de finiquito</h2><p style="margin-top:0">${esc(emp)}</p>
+      <p>Recibí de <b>${esc(emp)||"la empresa"}</b> la cantidad de <b>${f(total)}</b> por concepto de ${({renuncia:"finiquito por renuncia voluntaria", despido:"finiquito y liquidación por terminación de la relación de trabajo", despidoJ:"finiquito por terminación de la relación de trabajo", convenio:"finiquito y liquidación conforme al convenio celebrado"})[(window.__fq||{}).tipo] || "finiquito"}, por la relación de trabajo que tuve del ${fLarga(r.ing)} al ${fLarga(r.baja)}, con un salario diario de ${f(r.sal)}, desglosada así:</p>
+      <table>${filas}<tr><td><b>Total recibido</b></td><td style="text-align:right"><b>${f(total)}</b></td></tr></table>
+      <p>Con este pago manifiesto que no se me adeuda cantidad alguna por salarios, aguinaldo, vacaciones, prima vacacional ni cualquier otra prestación, y que no me reservo acción ni derecho que ejercitar en contra de la empresa.</p>
+      <p>Lugar y fecha: ______________________________</p>
+      <div class="firma"><div>${esc(r.nom)||"Nombre y firma del trabajador"}</div><div>Por la empresa</div></div>
+      <script>setTimeout(()=>print(),300)<\/script></body></html>`); w.document.close();
   }
   $("prestbody").addEventListener("input", e => {
     const k = e.target.dataset.prest; if(k){ prestV[k] = e.target.value; try{ localStorage.setItem("prestV", JSON.stringify(prestV)); }catch(_){} clearTimeout(window.__prT); window.__prT = setTimeout(renderPrestaciones, 500); return; }
@@ -12076,7 +12152,9 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     if(e.target.dataset.pc) calcPC(e.target.dataset.pc);
   });
   $("prestbody").addEventListener("change", e => { if(/^fq/.test(e.target.id)) calcFiniquito(); if(e.target.dataset.cn) calcNomina(); if(e.target.dataset.pc) calcPC(e.target.dataset.pc); });
-  $("prestbody").addEventListener("click", e => { const pt = e.target.closest("[data-pctipo]"); if(pt){ pcVal.__tipo = pt.dataset.pctipo; try{ localStorage.setItem("pcVal", JSON.stringify(pcVal)); }catch(_){} document.querySelectorAll("[data-pctipo]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.pctipo===pcVal.__tipo)); pcAbiertos.forEach(calcPC); return; }
+  $("prestbody").addEventListener("click", e => { const fqb = e.target.closest("[data-fqtt]"); if(fqb){ window.__fq = {...(window.__fq||{}), tt: fqb.dataset.fqtt, ttPrev: "x"}; document.querySelectorAll("[data-fqtt]").forEach(b=>b.setAttribute("aria-pressed", b===fqb)); calcFiniquito(); return; }
+    if(e.target.closest("#fqRecibo")){ reciboFiniquito(); return; }
+    const pt = e.target.closest("[data-pctipo]"); if(pt){ pcVal.__tipo = pt.dataset.pctipo; try{ localStorage.setItem("pcVal", JSON.stringify(pcVal)); }catch(_){} document.querySelectorAll("[data-pctipo]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.pctipo===pcVal.__tipo)); pcAbiertos.forEach(calcPC); return; }
     const pc = e.target.closest("[data-pcalc]"); if(pc){ const k = pc.dataset.pcalc; pcAbiertos.has(k) ? pcAbiertos.delete(k) : pcAbiertos.add(k); renderPrestaciones(); if(pcAbiertos.has(k)){ const r = document.querySelector(`[data-pcres="${k}"]`); if(r) r.closest(".pcBox").scrollIntoView({block:"nearest", behavior:"smooth"}); } return; }
     const t = e.target.closest("[data-cntipo]"); if(t){ cnTipo = t.dataset.cntipo; renderPrestaciones(); return; } if(e.target.closest("#prestReset")){ prestV = {...PREST_DEF}; try{ localStorage.removeItem("prestV"); }catch(_){} renderPrestaciones(); } });
 
