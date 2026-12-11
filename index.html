@@ -466,7 +466,7 @@ body.con-panel .wrap{padding-left:20px;padding-right:20px}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 221 · Finiquitos con opciones</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 222 · Finiquito: tres casos</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button><button class="guia" id="otraVentanaBtn" type="button" title="Abre otra sección al lado, para ver dos al mismo tiempo">◫ Al lado</button>
         <span class="year-nav">
@@ -12127,7 +12127,56 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       <tr style="background:var(--group)"><td><strong>Total bruto</strong></td><td class="num"><strong>${f(bruto)}</strong></td>${conEx?`<td class="num"><strong>${f(T(4))}</strong></td><td class="num"><strong>${f(T(3))}</strong></td>`:""}</tr>
       ${R.map(([c,v,d,fu])=>`<tr${fu?' style="background:var(--group)"':""}><td>${fu?`<strong>${c}</strong>`:c}${d?`<div class="fsub" style="max-width:none;white-space:normal">${esc(d)}</div>`:""}</td><td class="num ${v<0?"late":""}">${fu?"<strong>":""}${f(v)}${fu?"</strong>":""}</td>${conEx?"<td></td><td></td>":""}</tr>`).join("")}
       </tbody></table>${nota?`<div class="fsub" style="max-width:none;white-space:normal;margin-top:6px">${esc(nota)}</div>`:""}
-      <div class="pairbar" style="padding:8px 0 0"><button class="btn sm" type="button" id="fqRecibo">Imprimir recibo de finiquito</button></div>`;
+      <div class="pairbar" style="padding:8px 0 0"><button class="btn sm" type="button" id="fqRecibo">Imprimir recibo de finiquito</button></div>` + htmlTresCasos();
+  }
+  // Los tres casos lado a lado, con prestaciones de ley y los datos capturados
+  function htmlTresCasos(){
+    const q = window.__fq || {}, f = money.format, U = +prestV.uma, S = +prestV.smg, tt = q.tt || "imss";
+    const sal = +q.sal||0, ing = q.ing, baja = q.baja, pend = +q.pend||0, tom = +q.tom||0, agui = +q.agui||0, prima = (+q.prima||0)/100, vacx = +q.vacx||0, otro = +q.otro||0;
+    if(!sal || !ing || !baja || baja < ing) return "";
+    const dias = (deIso(baja) - deIso(ing)) / 86400000 + 1, anios = dias/365, aniosCompl = Math.floor(anios);
+    const iniAnio = `${baja.slice(0,4)}-01-01`, diasAnio = (deIso(baja) - deIso(ing > iniAnio ? ing : iniAnio)) / 86400000 + 1;
+    const ultAniv = (()=>{ const i = deIso(ing), b = deIso(baja); let a = new Date(b.getFullYear(), i.getMonth(), i.getDate()); if(a > b) a = new Date(b.getFullYear()-1, i.getMonth(), i.getDate()); return a < i ? i : a; })();
+    const diasDesdeAniv = (deIso(baja) - ultAniv) / 86400000 + 1, vacProp = Math.max(0, r2((diasVacaciones(aniosCompl + 1) + vacx) * diasDesdeAniv / 365 - tom));
+    const factor = 1 + (agui + (diasVacaciones(Math.max(1, aniosCompl)) + vacx) * prima) / 365, sdi = tt==="imss" || tt==="ext" ? r2(sal * factor) : sal;
+    const vac = r2(vacProp*sal), pa = r2(12 * anios * Math.min(sal, r2(S*2)));
+    const C = {sp: r2(pend*sal), ag: r2(sal*agui*diasAnio/365), vac, pv: r2(vac*prima), otro: r2(otro), pa, ind: r2(90*sdi), v20: r2(20*anios*sdi)};
+    const casos = [["renuncia","Renuncia voluntaria"],["despidoJ","Despido justificado"],["despido","Despido injustificado"]];
+    const lleva = (k, c) => k==="pa" ? (c!=="renuncia" || anios >= 15) : k==="ind" || k==="v20" ? c==="despido" : true;
+    const filas = [["sp","Sueldo pendiente"],["ag","Aguinaldo proporcional"],["vac","Vacaciones no disfrutadas"],["pv","Prima vacacional"],["otro","Otro pago"],["pa","Prima de antigüedad"],["ind","Indemnización 3 meses"]].filter(([k])=>C[k] || k==="pa" || k==="ind");
+    const tot = c => r2(filas.reduce((s,[k])=>s + (lleva(k,c) ? C[k] : 0), 0));
+    const sinLey = tt==="asim" || tt==="hon";
+    // Lo que se paga y lo que cuesta, según el tipo de trabajador
+    const extra = c => { const b = tot(c), b20 = c==="despido" ? r2(b + C.v20) : b;
+      if(tt==="ext") return [["Se le paga (sin retener)", b], ["Costo real para ELABS (+30% ISR por no deducible)", r2(b*1.3)], c==="despido" ? ["Si además se pagan 20 días por año", b20] : null];
+      if(tt==="hon") return [["Neto a pagar (con IVA y retenciones)", r2(b*(1+0.16-0.10-0.16*2/3))]];
+      const mens = r2(sal*30.4), base = isrMensual(mens).isr, te = mens ? base/mens : 0;
+      const ex = tt==="imss", agEx = ex ? Math.min(C.ag, r2(U*30)) : 0, pvEx = ex ? Math.min(C.pv, r2(U*15)) : 0;
+      const sep = r2((lleva("pa",c)?C.pa:0) + (lleva("ind",c)?C.ind:0)), aEx = Math.max(1, aniosCompl + ((anios-aniosCompl) > 0.5 ? 1 : 0)), sepEx = ex ? Math.min(sep, r2(U*90*aEx)) : 0;
+      const gFin = r2(C.sp + C.ag - agEx + C.vac + C.pv - pvEx + C.otro), gLiq = r2(sep - sepEx), isr = r2(isrMensual(mens + gFin).isr - base + gLiq*te);
+      return [["ISR estimado", -isr], ["Neto a pagar", r2(b - isr)], c==="despido" ? ["Si además se pagan 20 días por año (bruto)", b20] : null]; };
+    const ex = Object.fromEntries(casos.map(([c])=>[c, extra(c).filter(Boolean)]));
+    const filasExtra = ex.despido.map((x,i)=>x[0]);
+    const val = (c, i) => { const x = ex[c].find(y=>y[0]===filasExtra[i]); return x ? f(x[1]) : "—"; };
+    return `<div class="bpanel" style="margin-top:14px" id="fqTres"><h3>Los tres casos lado a lado<small>Con prestaciones de ley y los datos de arriba${sinLey?" · ojo: a este tipo de trabajador la ley no le obliga a pagar estos conceptos; es solo como referencia":""}.</small></h3>
+      <div class="sheet" style="border:none;border-radius:0"><table class="decl" style="width:100%"><thead><tr><th>Concepto</th>${casos.map(([,t])=>`<th class="num">${t}</th>`).join("")}</tr></thead><tbody>
+      ${filas.map(([k,t])=>`<tr><td>${t}</td>${casos.map(([c])=>`<td class="num">${lleva(k,c) ? f(C[k]) : '<span class="fsub">no aplica</span>'}</td>`).join("")}</tr>`).join("")}
+      <tr style="background:var(--group)"><td><strong>Total bruto</strong></td>${casos.map(([c])=>`<td class="num"><strong>${f(tot(c))}</strong></td>`).join("")}</tr>
+      ${filasExtra.map((t,i)=>`<tr${/Neto|Se le paga/.test(t)?' style="background:var(--group)"':""}><td>${/Neto|Se le paga/.test(t)?`<strong>${t}</strong>`:t}</td>${casos.map(([c])=>`<td class="num">${val(c,i)}</td>`).join("")}</tr>`).join("")}
+      </tbody></table></div>
+      <div class="fsub" style="max-width:none;white-space:normal;padding:6px 14px 12px"><strong>Renuncia:</strong> solo el finiquito (prima de antigüedad únicamente con 15 años o más). <strong>Despido justificado:</strong> finiquito + prima de antigüedad. <strong>Despido injustificado:</strong> finiquito + prima de antigüedad + 3 meses de salario${tt==="imss"||tt==="ext"?" integrado":""}; los 20 días por año aplican solo en ciertos casos (por ejemplo, si la empresa se niega a reinstalarlo), por eso van aparte. Antigüedad: ${anios.toFixed(2)} años.</div><div class="pairbar" style="padding:0 14px 12px"><button class="btn sm" type="button" id="fqTresPrint">Imprimir comparación</button></div></div>`;
+  }
+  function imprimirTres(){
+    const el = $("fqTres"); if(!el) return; const q = window.__fq || {}, f = money.format, emp = (empresas.find(e=>e.id===empresa)||{}).nombre || "";
+    const tabla = el.querySelector("table").outerHTML, nota = el.querySelector(".fsub:last-of-type") ? [...el.querySelectorAll(".fsub")].pop().innerHTML : "";
+    const TT = {imss:"Dado de alta (IMSS)", asim:"Asimilado a salarios", ext:"No dado de alta (pago sin recibo)", hon:"Honorarios"}[q.tt||"imss"];
+    const fL = iso => iso ? deIso(iso).toLocaleDateString("es-MX", {day:"numeric", month:"long", year:"numeric"}) : "";
+    const w = window.open("", "_blank"); if(!w){ toast("Permite las ventanas emergentes para imprimir."); return; }
+    w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Finiquito: comparación de casos</title><style>body{font-family:Arial,sans-serif;max-width:900px;margin:32px auto;color:#111;font-size:13px}h2{margin:0 0 4px}table{width:100%;border-collapse:collapse;margin:14px 0}th,td{padding:6px 8px;border-bottom:1px solid #ddd;text-align:left}th.num,td.num{text-align:right;white-space:nowrap}tr[style]{background:#f1f1ee}.fsub{color:#666}.datos{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 16px;margin-top:10px}@media print{body{margin:12mm}}</style></head><body>
+      <h2>Finiquito: comparación de casos</h2><div>${esc(emp)}${q.nom?` · ${esc(q.nom)}`:""}</div>
+      <div class="datos"><div>Tipo de trabajador: <b>${TT}</b></div><div>Salario diario: <b>${f(+q.sal||0)}</b></div><div>Días de sueldo pendientes: <b>${+q.pend||0}</b></div><div>Ingreso: <b>${fL(q.ing)}</b></div><div>Baja: <b>${fL(q.baja)}</b></div><div>Vacaciones tomadas del año: <b>${+q.tom||0}</b></div><div>Aguinaldo: <b>${+q.agui||0} días</b></div><div>Prima vacacional: <b>${+q.prima||0}%</b></div></div>
+      ${tabla}<p class="fsub">${nota}</p><p class="fsub">Estimación con prestaciones mínimas de ley. Elaborado el ${fL(hoyISO)}.</p>
+      <script>setTimeout(()=>print(),300)<\/script></body></html>`); w.document.close();
   }
   // Recibo para firmar (sirve sobre todo cuando no se timbra)
   function reciboFiniquito(){
@@ -12154,6 +12203,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   $("prestbody").addEventListener("change", e => { if(/^fq/.test(e.target.id)) calcFiniquito(); if(e.target.dataset.cn) calcNomina(); if(e.target.dataset.pc) calcPC(e.target.dataset.pc); });
   $("prestbody").addEventListener("click", e => { const fqb = e.target.closest("[data-fqtt]"); if(fqb){ window.__fq = {...(window.__fq||{}), tt: fqb.dataset.fqtt, ttPrev: "x"}; document.querySelectorAll("[data-fqtt]").forEach(b=>b.setAttribute("aria-pressed", b===fqb)); calcFiniquito(); return; }
     if(e.target.closest("#fqRecibo")){ reciboFiniquito(); return; }
+    if(e.target.closest("#fqTresPrint")){ imprimirTres(); return; }
     const pt = e.target.closest("[data-pctipo]"); if(pt){ pcVal.__tipo = pt.dataset.pctipo; try{ localStorage.setItem("pcVal", JSON.stringify(pcVal)); }catch(_){} document.querySelectorAll("[data-pctipo]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.pctipo===pcVal.__tipo)); pcAbiertos.forEach(calcPC); return; }
     const pc = e.target.closest("[data-pcalc]"); if(pc){ const k = pc.dataset.pcalc; pcAbiertos.has(k) ? pcAbiertos.delete(k) : pcAbiertos.add(k); renderPrestaciones(); if(pcAbiertos.has(k)){ const r = document.querySelector(`[data-pcres="${k}"]`); if(r) r.closest(".pcBox").scrollIntoView({block:"nearest", behavior:"smooth"}); } return; }
     const t = e.target.closest("[data-cntipo]"); if(t){ cnTipo = t.dataset.cntipo; renderPrestaciones(); return; } if(e.target.closest("#prestReset")){ prestV = {...PREST_DEF}; try{ localStorage.removeItem("prestV"); }catch(_){} renderPrestaciones(); } });
