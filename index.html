@@ -466,7 +466,7 @@ body.con-panel .wrap{padding-left:20px;padding-right:20px}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 228 · Marcar facturas como completas</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 230 · Foto del comprobante</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button><button class="guia" id="otraVentanaBtn" type="button" title="Abre otra sección al lado, para ver dos al mismo tiempo">◫ Al lado</button>
         <span class="year-nav">
@@ -1044,7 +1044,7 @@ body.con-panel .wrap{padding-left:20px;padding-right:20px}
   <label for="abNota">Nota (opcional)</label>
   <input id="abNota" autocomplete="off">
   <label for="abComp" id="abCompLbl">Comprobante de pago (opcional)</label>
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="abComp" type="file" accept="application/pdf,image/*,.pdf,.jpg,.jpeg,.png,.heic" style="width:auto"><span class="fsub" id="abCompActual" style="max-width:none"></span></div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="abComp" type="file" accept="application/pdf,image/*,.pdf,.jpg,.jpeg,.png,.heic" style="width:auto"><button type="button" class="btn sm" id="abFotoBtn" title="Abre la cámara del celular o iPad">📷 Tomar foto</button><input id="abFoto" type="file" accept="image/*" capture="environment" style="display:none"><span class="fsub" id="abCompActual" style="max-width:none"></span></div>
   <div class="dlg-actions">
     <button class="btn" id="cancelAb">Cancelar</button>
     <button class="btn primary" id="confirmAb">Guardar</button>
@@ -2176,9 +2176,9 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     let bar = $("fSelBar"); const xs = facturas.filter(f=>fSel.has(f.id));
     if(!xs.length || vista!=="facturas"){ if(bar) bar.remove(); return; }
     if(!bar){ bar = document.createElement("div"); bar.id = "fSelBar"; bar.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:60;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 16px;display:flex;gap:18px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:14px;flex-wrap:wrap;max-width:94vw"; document.body.appendChild(bar);
-      bar.addEventListener("click", e => { if(e.target.closest("[data-fsellimpiar]")){ fSel.clear(); barraSel(); renderFacturas(); } }); }
+      bar.addEventListener("click", e => { if(e.target.closest("[data-fsellimpiar]")){ fSel.clear(); barraSel(); renderFacturas(); } if(e.target.closest("[data-fselenviar]")){ compartirVarias(facturas.filter(f=>fSel.has(f.id)).map(f=>f.uuid)); } }); }
     const idx = indices(), tot = r2(xs.reduce((s,f)=>s+(+f.total||0),0)), sal = r2(xs.reduce((s,f)=>s+(vigente(f) ? cuentaDe(f, idx).saldo : 0),0)), pag = r2(tot - sal), m = money.format;
-    bar.innerHTML = `<span><strong>${xs.length}</strong> ${xs.length===1?"factura seleccionada":"facturas seleccionadas"}</span><span>Total <strong>${m(tot)}</strong></span><span>${xs.some(f=>f.tipo==="emitida")&&!xs.some(f=>f.tipo==="recibida")?"Cobrado":"Pagado"} <strong>${m(pag)}</strong></span><span>Saldo <strong>${m(sal)}</strong></span><button class="btn sm" data-fsellimpiar="1" style="background:transparent;color:inherit;border-color:currentColor">Quitar selección</button>`;
+    bar.innerHTML = `<span><strong>${xs.length}</strong> ${xs.length===1?"factura seleccionada":"facturas seleccionadas"}</span><span>Total <strong>${m(tot)}</strong></span><span>${xs.some(f=>f.tipo==="emitida")&&!xs.some(f=>f.tipo==="recibida")?"Cobrado":"Pagado"} <strong>${m(pag)}</strong></span><span>Saldo <strong>${m(sal)}</strong></span><button class="btn sm" data-fselenviar="1" title="PDF y XML por WhatsApp, correo…" style="background:var(--bg);color:var(--ink)">Enviar PDF y XML</button><button class="btn sm" data-fsellimpiar="1" style="background:transparent;color:inherit;border-color:currentColor">Quitar selección</button>`;
   }
   document.addEventListener("click", e => {
     const pe = e.target.closest("[data-fper]"); if(pe){ fPeriodo = pe.dataset.fper; renderFacturas(); return; }
@@ -2804,7 +2804,8 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     const btn = $("confirmAb"); btn.disabled = true;
     try{
       setSaving("Guardando…");
-      let comprobante = abEdit && abEdit.comprobante || null; const archivo = $("abComp").files[0];
+      let comprobante = abEdit && abEdit.comprobante || null; let archivo = $("abComp").files[0];
+      if(archivo && /^image\//.test(archivo.type)){ try{ setSaving("Preparando la foto…"); archivo = await imagenAPdf(archivo); }catch(_){} }
       if(archivo){ if(!assets){ toast("No se pueden guardar archivos en esta vista."); } else { setSaving("Subiendo comprobante…"); const up = await assets.upload(archivo); comprobante = {id: up.id, nombre: archivo.name}; } }
       const base = abEdit ? (({id: _i, ...x}) => x)(abEdit) : {};
       await db.doc(`empresas/${empresa}/abonos/${id}`).set({...base, tipo: f.tipo==="emitida"?"cobro":"pago", uuid: f.uuid, fecha, monto, nota: $("abNota").value.trim(), nombre: f.nombre, forma: $("abForma").value || null, ...(comprobante ? {comprobante} : {})});
@@ -8717,14 +8718,26 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   }
   const botonesCfdi = uuid => { const c = cfdiMap[String(uuid).toUpperCase()]; if(!c) return ""; return `${c.xml?`<button class="doc" data-cfdl="${esc(uuid)}" data-t="xml" title="Descargar XML">XML</button>`:""}${c.pdf?`<button class="doc" data-cfdl="${esc(uuid)}" data-t="pdf" title="Descargar PDF">PDF</button>${anMarca(c.pdf.id, true)}`:""}<button class="doc" data-cfshare="${esc(uuid)}" title="Enviar por correo, WhatsApp…">Enviar</button>`; };
   // Enviar XML y PDF juntos desde el iPad (menú de compartir del sistema)
-  async function compartirCfdi(uuid){
-    const c = cfdiMap[String(uuid).toUpperCase()] || {}, f = facturas.find(x=>x.uuid===String(uuid).toUpperCase()) || {};
-    const archivos = [];
-    for(const t of ["pdf","xml"]){ const a = c[t]; if(!a) continue; try{ const r = await fetch("/_blob/"+a.id); if(r.ok){ const b = await r.blob(); archivos.push(new File([b], a.nombre || `${uuid}.${t}`, {type: t==="pdf"?"application/pdf":"application/xml"})); } }catch(_){} }
-    if(archivos.length && navigator.canShare && navigator.canShare({files: archivos})){
-      try{ await navigator.share({files: archivos, title: `Factura ${f.folio||""} ${f.nombre||""}`.trim(), text: `Factura ${f.folio?`folio ${f.folio} `:""}por ${money.format(+f.total||0)}`}); }catch(_){} return; }
-    for(const t of ["pdf","xml"]) if(c[t]) descargarAsset(c[t]);
-    toast("Te descargué el PDF y el XML para que los adjuntes.");
+  async function compartirCfdi(uuid){ return compartirVarias([uuid]); }
+  async function compartirVarias(uuids){
+    const archivos = [], faltan = [], fs = [];
+    setSaving("Preparando archivos…");
+    for(const u of uuids){
+      const c = cfdiMap[String(u).toUpperCase()] || {}, f = facturas.find(x=>x.uuid===String(u).toUpperCase()) || {}; fs.push(f);
+      if(!c.pdf && !c.xml){ faltan.push(f.folio || f.nombre || u); fs.pop(); continue; }
+      for(const t of ["pdf","xml"]){ const a = c[t]; if(!a) continue; try{ const r = await fetch("/_blob/"+a.id); if(r.ok){ const b = await r.blob(); archivos.push({t, a, file: new File([b], a.nombre || `${u}.${t}`, {type: t==="pdf"?"application/pdf":"application/xml"})}); } }catch(_){} }
+    }
+    setSaving("");
+    if(!archivos.length){ toast("Esas facturas no tienen PDF ni XML guardados en la app."); return; }
+    const files = archivos.map(x=>x.file);
+    const titulo = fs.length===1 ? `Factura ${fs[0].folio||""} ${fs[0].nombre||""}`.trim() : `${fs.length} facturas`;
+    const texto = fs.length===1 ? `Factura ${fs[0].folio?`folio ${fs[0].folio} `:""}por ${money.format(+fs[0].total||0)}` : fs.map(f=>`• ${f.nombre||""}${f.folio?` folio ${f.folio}`:""}: ${money.format(+f.total||0)}`).join("\n");
+    if(navigator.canShare && navigator.canShare({files})){
+      try{ await navigator.share({files, title: titulo, text: texto}); }catch(_){}
+      if(faltan.length) toast(`Sin PDF ni XML en la app: ${faltan.join(", ")}`);
+      return; }
+    for(const x of archivos) await descargarAsset(x.a);
+    toast(`Este navegador no deja compartir directo: te descargué ${archivos.length} archivo${archivos.length===1?"":"s"} para que los adjuntes.`);
   }
   document.addEventListener("click", e => { const s = e.target.closest("[data-cfshare]"); if(s){ e.stopPropagation(); compartirCfdi(s.dataset.cfshare); } }, true);
   document.addEventListener("click", e => { const b = e.target.closest("[data-abcomp]"); if(!b) return; e.stopPropagation(); const a = abonos.find(x=>x.id===b.dataset.abcomp); if(a && a.comprobante) descargarAsset(a.comprobante, true); });
@@ -13170,6 +13183,11 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
   document.addEventListener("click", e => { const i = e.target && e.target.closest ? e.target.closest('input[type="file"]') : null;
     if(i){ ultimoInputArchivo = i; ultimoInputT = Date.now(); if(!tipPegarVisto && (/image/.test(i.accept||"") || !i.accept)){ tipPegarVisto = true; setTimeout(()=>toast("Tip: también puedes cerrar esta ventana y pegar un recorte con Ctrl+V (Cmd+V en Mac)."), 400); } } }, true);
   // Una imagen pegada se convierte en PDF tamaño carta (lista para imprimir) cuando el lugar acepta PDF
+  $("abFotoBtn").addEventListener("click", () => $("abFoto").click());
+  $("abFoto").addEventListener("change", () => { const f = $("abFoto").files[0]; if(!f) return;
+    try{ const nombre = `comprobante ${new Date().toLocaleDateString("es-MX").replace(/\//g,"-")}.${(f.type.split("/")[1]||"jpg").replace("jpeg","jpg")}`; const dt = new DataTransfer(); dt.items.add(new File([f], nombre, {type: f.type})); $("abComp").files = dt.files; $("abCompActual").textContent = "Foto lista: se guarda como PDF al registrar."; }
+    catch(_){ toast("No se pudo usar la foto; súbela con «Elegir archivo»."); }
+    $("abFoto").value = ""; });
   async function imagenAPdf(file){
     await loadLibs("pdf"); const url = URL.createObjectURL(file);
     try{ const img = await new Promise((ok, mal)=>{ const i = new Image(); i.onload = ()=>ok(i); i.onerror = mal; i.src = url; });
