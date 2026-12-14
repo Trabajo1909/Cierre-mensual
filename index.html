@@ -214,6 +214,7 @@ details.pares summary{cursor:pointer;font-weight:700;font-size:16px;padding:6px 
 table.pt td,table.pt th{padding:7px 10px;font-size:13px;text-align:left;border-bottom:1px solid var(--line)}
 table.pt th{color:var(--muted);font-weight:600}
 table.pt td.num,table.pt th.num{text-align:right;white-space:nowrap}
+.isec-go{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .isec-top{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;margin:4px 0 12px}.isec-top b{display:block;font-size:24px}.isec-acc{margin-left:auto;font-size:13px}
 details.isec{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
 details.isec>summary{list-style:none;cursor:pointer;display:flex;gap:14px;align-items:baseline;justify-content:space-between;padding:14px 16px;flex-wrap:wrap}
@@ -479,7 +480,7 @@ body.con-panel .wrap{padding-left:20px;padding-right:20px}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 231 · Impuestos más claros</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 232 · Accesos rápidos en Impuestos</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button><button class="guia" id="otraVentanaBtn" type="button" title="Abre otra sección al lado, para ver dos al mismo tiempo">◫ Al lado</button>
         <span class="year-nav">
@@ -4617,7 +4618,8 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     const ivaDiotR = r2((k.diot.rows||[]).reduce((s,g)=>s+(+g.iva||0),0)) + r2(((diotManual[mesKey(year, iMes)]||{}).rows||[]).length ? 0 : 0);
     const favSaldo = r2(fav.reduce((s,x)=>s+x.saldo,0)), ingAnio = acum, cuR = calcUsr[mesKey(year, iMes)], notaTxt = nmDe(year, iMes).impuestos || "";
     const mesTxt = MESES[iMes-1].toLowerCase();
-    $("ibody").innerHTML = avisoNC + `<div class="isec-top"><div><span class="fsub" style="max-width:none">Total a pagar de ${mesTxt}</span><b>${f(totMes)}</b></div><div><span class="fsub" style="max-width:none">Declaraciones</span><b>${nDeclOk} de ${nDecl}</b></div><div class="isec-acc"><button class="linkbtn" data-isecall="1">Abrir todo</button> · <button class="linkbtn" data-isecall="0">Cerrar todo</button></div></div>`
+    $("ibody").innerHTML = avisoNC + `<div class="isec-top"><div><span class="fsub" style="max-width:none">Total a pagar de ${mesTxt}</span><b>${f(totMes)}</b></div><div><span class="fsub" style="max-width:none">Declaraciones</span><b>${nDeclOk} de ${nDecl}</b></div><div class="isec-acc"><button class="linkbtn" data-isecall="1">Abrir todo</button> · <button class="linkbtn" data-isecall="0">Cerrar todo</button></div></div>
+      <div class="isec-go">${canWrite?`<button class="btn sm primary" data-imicalc="1">${cuR && cuR.fuente==="app" ? "Editar mi cálculo" : "Hacer mi cálculo"}</button>`:""}<button class="btn sm" data-isecgo="decl">Declaraciones</button><button class="btn sm" data-isecgo="calc">Cálculo de la app</button><button class="btn sm" data-isecgo="imss">IMSS</button><button class="btn sm" data-isecgo="pol">Pólizas</button><button class="btn sm" data-isecgo="diot">DIOT</button><button class="btn sm" data-isecgo="nota">Notas</button></div>`
       + secc("calc", `Cálculo de ${mesTxt}`, `ISR ${f(k.isrPM)} · ${ivaTxt} · Retenciones ${f(r2(k.montos["isr-ret"]+k.ret.iva))} · Total ${f(totMes)}`, calc)
       + secc("decl", "Declaraciones y pagos", `${nDeclOk} de ${nDecl} listas${nDeclPagar?` · ${nDeclPagar} por pagar`:""}`, ctl, nDeclOk===nDecl ? "iok" : "ipend")
       + secc("pol", `Pólizas de ${mesTxt}`, `${nPolOk} de ${nPol.length} registradas`, pz, nPolOk===nPol.length ? "iok" : "ipend")
@@ -4658,6 +4660,8 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       try{ if(s.juntos && s.claves.length > 1){ setSaving("Armando el PDF…"); await papelesJuntos(s.claves, year, iMes); setSaving(""); toast(`Listo: ${s.claves.length} papeles de trabajo en un solo PDF.`); } else await papelesTodos(year, iMes, s.claves); }
       catch(err){ setSaving(""); console.error(err); toast("No se pudieron armar los papeles de trabajo."); } return; }
     if(e.target.closest("[data-ptmes]")){ await exportImpuestos("pdf"); return; }
+    if(e.target.closest("[data-imicalc]")){ try{ await abrirMiCalculo(year, iMes); }catch(err){ console.error(err); toast("No se pudo abrir tu cálculo."); } return; }
+    const ig = e.target.closest("[data-isecgo]"); if(ig){ const dd = $("ibody").querySelector(`details.isec[data-isec="${ig.dataset.isecgo}"]`); if(dd){ dd.open = true; dd.scrollIntoView({behavior:"smooth", block:"start"}); } return; }
     const ia = e.target.closest("[data-isecall]"); if(ia){ const abrir = ia.dataset.isecall==="1"; $("ibody").querySelectorAll("details.isec").forEach(dd=>dd.open = abrir); return; }
     const at = e.target.closest("[data-archtipo]");
     if(at){ const cl = at.dataset.archtipo, id = declId(year, iMes, cl), prev = declDe(year, iMes, cl); if(!prev) return; const ix = +at.dataset.ix, a = (prev.archivos||[])[ix]; if(!a) return;
