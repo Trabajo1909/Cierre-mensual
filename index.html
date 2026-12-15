@@ -480,7 +480,7 @@ body.con-panel .wrap{padding-left:20px;padding-right:20px}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 234 · Forma de pago en texto</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 235 · No deducibles y pagadas sin complemento</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button><button class="guia" id="otraVentanaBtn" type="button" title="Abre otra sección al lado, para ver dos al mismo tiempo">◫ Al lado</button>
         <span class="year-nav">
@@ -7658,16 +7658,22 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     ["Totales"], ["totSAT","d"], ["totSATEG","d"]];
   // Calcula el mes con la selección de XML de la usuaria, sin tocar los datos de la app
   function calcMesMio(y, m, S){
-    const mk = mesKey(y,m), bk = {facturas, complementos, nominas, ajustesImp}, ex = new Set(S.excluir||[]);
+    const mk = mesKey(y,m), bk = {facturas, complementos, nominas, ajustesImp, abonos}, ex = new Set(S.excluir||[]), ded = S.ded||{}, pag = new Set(S.pagadas||[]);
     const ya = new Set(facturas.map(x=>x.uuid)), yaC = new Set(complementos.map(c=>`${c.uuid}_${c.doc}`)), yaN = new Set(nominas.map(n=>n.uuid||n.id));
     try{
-      facturas = [...facturas, ...(S.docs||[]).filter(d=>!ya.has(d.uuid))];
+      facturas = [...facturas, ...(S.docs||[]).filter(d=>!ya.has(d.uuid))].map(f=>ded[f.uuid]==null ? f : {...f, noDed: !ded[f.uuid]});
+      if(pag.size){ const fin = `${mk}-${String(new Date(y, m, 0).getDate()).padStart(2,"0")}`;
+        abonos = abonos.filter(a=>!pag.has(a.uuid));
+        const sint = facturas.filter(f=>pag.has(f.uuid)).map(f=>({uuid:"mio-"+f.uuid, doc:f.uuid, tipo:f.tipo, fechaPago:fin, impPagado: r2((+f.total||0) - pagadoAntes(f, mk)), saldoInsoluto:0, iva: r2((+f.iva||0) * ((+f.total||0) - pagadoAntes(f, mk)) / (+f.total||1)), ivaBase: r2((+f.ivaBase||0) * ((+f.total||0) - pagadoAntes(f, mk)) / (+f.total||1)), estadoSAT:"Vigente", rfc:f.rfc, nombre:f.nombre, mio:true}));
+        complementos = [...complementos.filter(c=>!(pag.has(c.doc) && String(c.fechaPago).slice(0,7)>=mk)), ...sint]; }
       complementos = [...complementos, ...(S.comps||[]).filter(c=>!yaC.has(`${c.uuid}_${c.doc}`))];
       nominas = [...nominas, ...(S.noms||[]).filter(n=>!yaN.has(n.uuid))].filter(n=>!(n.anio===y && n.mes===m && ex.has(n.uuid||n.id)));
       const AJ = ajustesImp[mk] || {}; ajustesImp = {...ajustesImp, [mk]: {...AJ, excluir: [...(AJ.excluir||[]), ...ex]}};
       return calcMes(y, m, {});
-    } finally { facturas = bk.facturas; complementos = bk.complementos; nominas = bk.nominas; ajustesImp = bk.ajustesImp; }
+    } finally { facturas = bk.facturas; complementos = bk.complementos; nominas = bk.nominas; ajustesImp = bk.ajustesImp; abonos = bk.abonos; }
   }
+  // Lo que ya se pagó de una factura PPD antes del mes (complementos vigentes)
+  function pagadoAntes(f, mk){ return r2(complementos.filter(c=>c.doc===f.uuid && !/cancel/i.test(c.estadoSAT||"") && String(c.fechaPago).slice(0,7) < mk).reduce((a,c)=>a+(+c.impPagado||0),0)); }
   function mcBase(k){ return {...valoresApp(k), ingAnt:k.ingAnt, coef:+k.cfg.coeficiente||0, isrCausado:k.isrCausado, pagosAnt:k.pagosAnt, tasaISN:+k.cfg.tasaISN||0}; }
   // Junta lo que sale de los XML con lo escrito a mano y recalcula los renglones que dependen de otros
   function mcValores(base, over){
@@ -7681,7 +7687,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     return v;
   }
   async function abrirMiCalculo(y, m){
-    const mk = mesKey(y,m), prev = calcUsr[mk], S = prev && prev.fuente==="app" ? JSON.parse(JSON.stringify({sel: prev.sel||{}, over: prev.over||{}})) : {sel:{excluir:[], docs:[], comps:[], noms:[]}, over:{}};
+    const mk = mesKey(y,m), prev = calcUsr[mk], S = prev && prev.fuente==="app" ? JSON.parse(JSON.stringify({sel: prev.sel||{}, over: prev.over||{}})) : {sel:{excluir:[], docs:[], comps:[], noms:[], ded:{}, pagadas:[]}, over:{}}; S.sel.ded ||= {}; S.sel.pagadas ||= [];
     ["excluir","docs","comps","noms"].forEach(x=>S.sel[x] ||= []);
     const kApp = calcMes(y, m), A = mcBase(kApp), f = money.format;
     let dlg = $("miCalcDlg");
@@ -7694,7 +7700,8 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     const listaXml = () => {
       const kAll = calcMesMio(y, m, {...S.sel, excluir: []}), F = kAll.fuentes || {}, ex = new Set(S.sel.excluir), mkk = mesKey(y,m);
       const subidos = new Set([...S.sel.docs.map(d=>d.uuid), ...S.sel.comps.map(c=>c.uuid), ...S.sel.noms.map(n=>n.uuid)]);
-      const allC = [...complementos, ...S.sel.comps], allF = [...facturas, ...S.sel.docs.filter(d=>!facturas.some(x=>x.uuid===d.uuid))];
+      const mkF = `${mesKey(y,m)}-${String(new Date(y, m, 0).getDate()).padStart(2,"0")}`, pagS = new Set(S.sel.pagadas||[]);
+      const allC = [...complementos.filter(c=>!(pagS.has(c.doc) && String(c.fechaPago).slice(0,7)>=mesKey(y,m))), ...S.sel.comps, ...facturas.filter(f=>pagS.has(f.uuid)).map(f=>({uuid:"mio-"+f.uuid, doc:f.uuid, fechaPago:mkF, impPagado:r2(+f.total - pagadoAntes(f, mesKey(y,m))), saldoInsoluto:0, iva:null, ivaBase:null, rfc:f.rfc, nombre:f.nombre, mio:true}))], allF = [...facturas, ...S.sel.docs.filter(d=>!facturas.some(x=>x.uuid===d.uuid))];
       const n2 = x => x ? f(+x) : "", u8 = u => String(u||"").slice(0,8), fc = d => String(d||"").slice(0,10);
       const chk = u => `<input type="checkbox" data-mcx="${esc(u)}" ${ex.has(u)?"":"checked"} title="Quitar o poner en mi cálculo">`;
       const sub = u => subidos.has(u) ? ` <span class="st parcial" style="font-size:10px">subido por ti</span> <button class="linkbtn" type="button" data-mcdel="${esc(u)}" style="font-size:11px">quitar XML</button>` : "";
@@ -7706,18 +7713,25 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
           ${filas.map(r=>`<tr style="${r.off?"opacity:.45":""}">${r.v.map((x,ix)=>`<td class="${totIdx.includes(ix)?"num":""}">${totIdx.includes(ix) ? n2(x) : x}</td>`).join("")}</tr>`).join("")}
           <tr style="background:var(--group);font-weight:700">${cols.map((c,ix)=>`<td class="num">${ix===0?"":totIdx.includes(ix)?f(tot[totIdx.indexOf(ix)]):ix===1?"Total":""}</td>`).join("")}</tr></tbody></table></div>` : `<div class="fsub" style="padding:4px 0 8px">Ninguna.</div>`}`;
       };
+      const finMes = `${mkk}-31`, pagSet = new Set(S.sel.pagadas);
+      const pendPPD = tipo => allF.filter(x=>x.tipo===tipo && x.metodo==="PPD" && +x.total>0 && !/cancel/i.test(x.estadoSAT||"") && String(x.fecha).slice(0,10)<=finMes && (x.anio>y-2) && (pagSet.has(x.uuid) || (r2(+x.total - pagadoAntes(x, mkk) - allC.filter(c=>c.doc===x.uuid && String(c.fechaPago).slice(0,7)===mkk && !/cancel/i.test(c.estadoSAT||"")).reduce((a,c)=>a+(+c.impPagado||0),0)) > 1 && !(abonos.filter(a=>a.uuid===x.uuid).reduce((a,b)=>a+(+b.monto||0),0) >= +x.total - 1))));
+      const filaP = x => { const m_ = pagSet.has(x.uuid); return {off:false, v:[m_?"✓":"", fc(x.fecha), `${esc(x.folio||"")}<div class="uuid">${u8(x.uuid)}</div>`, esc(x.rfc||""), esc(x.nombre||""), +x.total||0, r2(+x.total - pagadoAntes(x, mkk)), +x.iva||0,
+        `<button class="${m_?"linkbtn":"btn sm"}" type="button" data-mcpag="${esc(x.uuid)}" style="font-size:11.5px">${m_?"Quitar: no se pagó este mes":"Se pagó este mes sin complemento"}</button>`]}; };
+      const colP = ["", "Fecha emisión", "Folio / UUID", "RFC", "Nombre", "Total", "Saldo por pagar", "IVA", ""];
+      const pendR = pendPPD("recibida"), pendE = pendPPD("emitida");
       // Facturas emitidas
       const emi = F.ingresos || [];
       const filaE = (x, conChk) => ({off: conChk && ex.has(x.uuid), v:[conChk?chk(x.uuid):"", esc(x.estadoSAT||"Vigente"), `${esc(x.folio||"")}<div class="uuid">${u8(x.uuid)}</div>${sub(x.uuid)}`, fc(x.fecha), esc(x.rfc||""), esc(x.nombre||""), fpTxt(x.formaPago), esc(x.metodo||""), `<div style="max-width:220px;white-space:normal">${esc(x.conceptos||"")}</div>`, +x.subtotal||0, +x.total||0, +x.ivaBase||0, +x.iva||0]});
       const colE = ["", "Estado SAT", "Folio / UUID", "Fecha emisión", "RFC receptor", "Nombre receptor", "Forma", "Método", "Conceptos", "SubTotal", "Total", "IVA 16 Base", "IVA 16 Importe"];
       const pEmi = hoja("Facturas emitidas PPD", "Su subtotal cuenta en tus ingresos nominales (ISR). Su IVA cuenta hasta que te pagan (complementos).", colE, emi.filter(x=>x.metodo==="PPD").map(x=>filaE(x,true)), [9,10,11,12])
-        + hoja("Facturas emitidas PUE", "Cuentan en ingresos nominales y en IVA trasladado del mes.", colE, emi.filter(x=>x.metodo!=="PPD").map(x=>filaE(x,true)), [9,10,11,12]);
+        + hoja("Facturas emitidas PUE", "Cuentan en ingresos nominales y en IVA trasladado del mes.", colE, emi.filter(x=>x.metodo!=="PPD").map(x=>filaE(x,true)), [9,10,11,12])
+        + hoja("PPD sin cobrar (de este mes y anteriores)", "Si alguna te la pagaron este mes y no hiciste complemento, márcala: su IVA cuenta como trasladado de este mes en tu cálculo.", colP, pendE.map(filaP), [5,6,7]);
       // Complementos (cobros y pagos del mes)
       const filasComp = (lista, huer) => {
         const out = [];
         for(const c of lista){
           const cs = allC.filter(z=>z.doc===c.f.uuid && String(z.fechaPago).slice(0,7)===mkk && !/cancel/i.test(z.estadoSAT||""));
-          if(cs.length) cs.forEach(z=>out.push({off: ex.has(c.f.uuid), v:[chk(c.f.uuid), fc(z.fechaPago), esc(z.rfc||c.f.rfc||""), esc(z.nombre||c.f.nombre||""), `${esc(c.f.folio||"")}<div class="uuid">${u8(z.uuid)}</div>${sub(z.uuid)}`, r2((+z.impPagado||0)+(+z.saldoInsoluto||0)), +z.impPagado||0, +z.saldoInsoluto||0, +z.ivaBase||+c.ivaBase||0, +z.iva||+c.iva||0]}));
+          if(cs.length) cs.forEach(z=>out.push({off: ex.has(c.f.uuid), v:[chk(c.f.uuid), z.mio ? `${fc(z.fechaPago)}<div><span class="st parcial" style="font-size:10px">sin complemento: marcada por ti</span></div>` : fc(z.fechaPago), esc(z.rfc||c.f.rfc||""), esc(z.nombre||c.f.nombre||""), `${esc(c.f.folio||"")}<div class="uuid">${u8(z.uuid)}</div>${sub(z.uuid)}`, r2((+z.impPagado||0)+(+z.saldoInsoluto||0)), +z.impPagado||0, +z.saldoInsoluto||0, +z.ivaBase||+c.ivaBase||0, +z.iva||+c.iva||0]}));
           else out.push({off: ex.has(c.f.uuid), v:[chk(c.f.uuid), "<span class='fsub'>pago en banco</span>", esc(c.f.rfc||""), esc(c.f.nombre||""), `${esc(c.f.folio||"")}<div class="uuid">${u8(c.f.uuid)}</div>`, "", r2(c.p*(+c.f.total||0)), "", r2(c.ivaBase ?? (+c.f.ivaBase||0)*c.p), r2(c.iva ?? (+c.f.iva||0)*c.p)]});
         }
         for(const z of huer) out.push({off: ex.has(z.uuid), v:[chk(z.uuid), fc(z.fechaPago), esc(z.rfc||""), esc(z.nombre||""), `<span class="fsub">sin su factura</span><div class="uuid">${u8(z.uuid)}</div>${sub(z.uuid)}`, r2((+z.impPagado||0)+(+z.saldoInsoluto||0)), +z.impPagado||0, +z.saldoInsoluto||0, +z.ivaBase||0, +z.iva||0]});
@@ -7727,13 +7741,15 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       const pCE = hoja("Complementos emitidos (cobrados en el mes)", "Su IVA es tu IVA trasladado cobrado de facturas PPD.", colC, filasComp(F.cobrosMes||[], F.huerfE||[]), [5,6,7,8,9]);
       const pCR = hoja("Complementos recibidos (pagados en el mes)", "Su IVA es tu IVA acreditable de facturas PPD.", colC, filasComp(F.pagosMes||[], F.huerfanos||[]), [5,6,7,8,9]);
       // Facturas recibidas
-      const filaR = (x, conChk) => ({off: conChk && ex.has(x.uuid), v:[conChk?chk(x.uuid):"", esc(x.estadoSAT||"Vigente"), `${esc(x.folio||"")}<div class="uuid">${u8(x.uuid)}</div>${sub(x.uuid)}`, fc(x.fecha), esc(x.rfc||""), esc(x.nombre||""), fpTxt(x.formaPago), esc(x.metodo||""), `<div style="max-width:200px;white-space:normal">${esc(x.conceptos||"")}</div>`, +x.subtotal||0, +x.total||0, +x.ivaBase||0, +x.iva||0, +x.isrRet||0, +x.ivaRet||0]});
+      const dedB = x => { const mio = S.sel.ded[x.uuid] != null; return `<div style="margin-top:3px"><button class="linkbtn" type="button" data-mcded="${esc(x.uuid)}" style="font-size:11px">${x.noDed ? "Sí es deducible" : "No es deducible"}</button>${mio?` <span class="st parcial" style="font-size:10px">marcada por ti</span>`:""}</div>`; };
+      const filaR = (x, conChk) => ({off: conChk && ex.has(x.uuid), v:[conChk?chk(x.uuid):"", esc(x.estadoSAT||"Vigente"), `${esc(x.folio||"")}<div class="uuid">${u8(x.uuid)}</div>${sub(x.uuid)}${conChk?dedB(x):""}`, fc(x.fecha), esc(x.rfc||""), esc(x.nombre||""), fpTxt(x.formaPago), esc(x.metodo||""), `<div style="max-width:200px;white-space:normal">${esc(x.conceptos||"")}</div>`, +x.subtotal||0, +x.total||0, +x.ivaBase||0, +x.iva||0, +x.isrRet||0, +x.ivaRet||0]});
       const colR = ["", "Estado SAT", "Folio / UUID", "Fecha emisión", "RFC emisor", "Nombre emisor", "Forma", "Método", "Conceptos", "SubTotal", "Total", "IVA 16 Base", "IVA 16 Importe", "ISR retenido", "IVA retenido"];
       const recPPD = allF.filter(x=>x.tipo==="recibida" && x.anio===y && x.mes===m && x.metodo==="PPD" && !/cancel/i.test(x.estadoSAT||""));
       const rP = F.rPUE || [];
       const pRec = hoja("Facturas recibidas PPD", "Informativas: su IVA cuenta cuando se pagan (ve Complementos recibidos).", colR, recPPD.map(x=>filaR(x,false)), [9,10,11,12,13,14])
         + hoja("Facturas recibidas PUE", "Su IVA es acreditable en el mes.", colR, rP.filter(x=>!x.noDed).map(x=>filaR(x,true)), [9,10,11,12,13,14])
-        + hoja("No deducibles", "No suman IVA acreditable.", colR, rP.filter(x=>x.noDed).map(x=>filaR(x,true)), [9,10,11,12,13,14]);
+        + hoja("No deducibles", "No suman IVA acreditable.", colR, rP.filter(x=>x.noDed).map(x=>filaR(x,true)), [9,10,11,12,13,14])
+        + hoja("PPD sin pagar (de este mes y anteriores)", "Si alguna se pagó este mes pero el proveedor no mandó complemento, márcala: su IVA cuenta como acreditable de este mes en tu cálculo.", colP, pendR.map(filaP), [5,6,7]);
       // Nóminas
       const colN = ["", "Fecha de pago", "Nombre", "Tipo", "Total percepciones", "Exento", "Total deducciones", "ISR retenido", "IMSS", "Neto"];
       const pNom = hoja("Nóminas del mes", "Pagos de sueldos y asimilados, y su ISR retenido.", colN, (F.nm||[]).map(n=>{ const u = n.uuid||n.id; return {off: ex.has(u), v:[chk(u), fc(n.fechaPago), `${esc(n.nombre||"")}${sub(u)}`, +n.imss>0?"Sueldos":"Asimilados", +n.percepciones||0, +n.exento||0, +n.deducciones||0, +n.isr||0, +n.imss||0, +n.neto||0]}; }), [4,5,6,7,8,9]);
@@ -7810,6 +7826,8 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     };
     dlg.onclick = async e => {
       const tb = e.target.closest("[data-mctab]"); if(tb){ tabAct = tb.dataset.mctab; dlg.querySelectorAll(".mcpane").forEach(p=>p.hidden = p.id!=="mcPane_"+tabAct); dlg.querySelectorAll(".pairbar [data-mctab]").forEach(b=>b.classList.toggle("primary", b.dataset.mctab===tabAct)); return; }
+      const dd = e.target.closest("[data-mcded]"); if(dd){ const u = dd.dataset.mcded, f0 = facturas.find(x=>x.uuid===u) || S.sel.docs.find(x=>x.uuid===u) || {}; const ahora = S.sel.ded[u]==null ? !f0.noDed : S.sel.ded[u]; const nuevo = !ahora; if(nuevo === !f0.noDed) delete S.sel.ded[u]; else S.sel.ded[u] = nuevo; pintarLista(); pintarNumeros(); return; }
+      const pg = e.target.closest("[data-mcpag]"); if(pg){ const u = pg.dataset.mcpag, st = new Set(S.sel.pagadas); st.has(u) ? st.delete(u) : st.add(u); S.sel.pagadas = [...st]; pintarLista(); pintarNumeros(); return; }
       if(e.target.closest("#mcSubir")){ $("mcFile").click(); return; }
       if(e.target.closest("#mcTodos")){ S.sel.excluir = []; pintarLista(); pintarNumeros(); return; }
       const del = e.target.closest("[data-mcdel]"); if(del){ const u = del.dataset.mcdel; S.sel.docs = S.sel.docs.filter(d=>d.uuid!==u); S.sel.comps = S.sel.comps.filter(c=>c.uuid!==u); S.sel.noms = S.sel.noms.filter(n=>n.uuid!==u); S.sel.excluir = S.sel.excluir.filter(x=>x!==u); pintarLista(); pintarNumeros(); return; }
