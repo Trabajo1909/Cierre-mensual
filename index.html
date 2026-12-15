@@ -480,7 +480,7 @@ body.con-panel .wrap{padding-left:20px;padding-right:20px}
   <header class="top">
     <div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="empLogo" alt="Logo de la empresa" hidden style="max-height:40px;max-width:160px;object-fit:contain"><p class="company" id="companyLabel" style="margin:0">Control de cierre contable</p><button class="linkbtn" id="logoBtn" type="button" style="font-size:12px">Logo y formato de PDF</button></div>
-      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 232 · Accesos rápidos en Impuestos</p>
+      <p class="fsub" id="verLabel" style="margin:0;max-width:none">Versión 233 · Mi cálculo como mi Excel</p>
       <h1>
         <span id="viewTitle">Cierre</span> <span id="yearLabel">2026</span><button class="guia" id="guiaBtn" type="button">¿Cómo funciona?</button><button class="guia" id="queEsBtn" type="button">¿Qué es esto?</button><button class="guia" id="otraVentanaBtn" type="button" title="Abre otra sección al lado, para ver dos al mismo tiempo">◫ Al lado</button>
         <span class="year-nav">
@@ -7685,24 +7685,81 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
     ["excluir","docs","comps","noms"].forEach(x=>S.sel[x] ||= []);
     const kApp = calcMes(y, m), A = mcBase(kApp), f = money.format;
     let dlg = $("miCalcDlg");
-    if(!dlg){ dlg = document.createElement("dialog"); dlg.id = "miCalcDlg"; dlg.style.width = "min(1180px,97vw)"; dlg.style.maxHeight = "94vh"; document.body.appendChild(dlg); }
+    if(!dlg){ dlg = document.createElement("dialog"); dlg.id = "miCalcDlg"; dlg.style.width = "min(1400px,98vw)"; dlg.style.maxHeight = "94vh"; document.body.appendChild(dlg); }
     const fmt = (x, val) => x==="coef" ? (+val).toFixed(4) : x==="tasaISN" ? ((+val)*100).toFixed(2)+" %" : f(+val||0);
     const nombreFila = x => NOM_CU[x] || MC_EXTRA[x] || x;
     // Lista de XML: todos los que la app usaría con mi selección (sin mis exclusiones), para poder volver a palomearlos
+    // Hojas como en tu Excel: facturas emitidas, complementos, recibidas, nóminas
+    let tabAct = "calc";
     const listaXml = () => {
-      const kAll = calcMesMio(y, m, {...S.sel, excluir: []}), F = kAll.fuentes || {}, subidos = new Set([...S.sel.docs.map(d=>d.uuid), ...S.sel.comps.map(c=>c.uuid), ...S.sel.noms.map(n=>n.uuid)]), ex = new Set(S.sel.excluir);
-      const it = (u, txt, monto) => `<label class="check" style="margin:0;align-items:flex-start"><input type="checkbox" data-mcx="${esc(u)}" ${ex.has(u)?"":"checked"}><span style="flex:1">${txt}${subidos.has(u)?` <span class="st parcial" style="font-size:10px">subido por ti</span> <button class="linkbtn" type="button" data-mcdel="${esc(u)}" style="font-size:11px">quitar XML</button>`:""}</span><span class="num" style="white-space:nowrap">${monto}</span></label>`;
-      const sec = (t, filas) => filas.length ? `<div style="margin:10px 0 4px;font-weight:600;font-size:13px">${t} <span class="fsub">(${filas.length})</span></div><div style="display:grid;gap:3px;font-size:12.5px">${filas.join("")}</div>` : "";
-      const fe = x => `${esc(x.nombre||x.rfc||"")} · ${esc(x.folio||String(x.uuid).slice(0,8))}`;
-      const ing = (F.ingresos||[]).map(x=>it(x.uuid, `${fe(x)} <span class="fsub">${x.metodo||""}</span>`, `${f(+x.subtotal||0)}`));
-      const tras = [...(F.ePUE||[]).map(x=>it(x.uuid, `${fe(x)} <span class="fsub">PUE</span>`, `IVA ${f(+x.iva||0)}`)), ...(F.cobrosMes||[]).map(c=>it(c.f.uuid, `${fe(c.f)} <span class="fsub">cobro PPD</span>`, `IVA ${f(r2(c.iva ?? c.f.iva*c.p))}`)), ...(F.huerfE||[]).map(c=>it(c.uuid, `${esc(c.nombre||c.rfc||"")} <span class="fsub">complemento sin su factura</span>`, `IVA ${f(+c.iva||0)}`))];
-      const acr = [...(F.rPUE||[]).map(x=>it(x.uuid, `${fe(x)} <span class="fsub">PUE${x.noDed?" · no deducible":""}</span>`, `IVA ${f(x.noDed?0:+x.iva||0)}`)), ...(F.pagosMes||[]).map(c=>it(c.f.uuid, `${fe(c.f)} <span class="fsub">pago PPD</span>`, `IVA ${f(c.f.noDed?0:r2(c.iva ?? c.f.iva*c.p))}`)), ...(F.huerfanos||[]).map(c=>it(c.uuid, `${esc(c.nombre||c.rfc||"")} <span class="fsub">complemento sin su factura</span>`, `IVA ${f(+c.iva||0)}`))];
-      const nom = (F.nm||[]).map(n=>it(n.uuid||n.id, `${esc(n.nombre||"")} <span class="fsub">${+n.imss>0?"sueldos":"asimilados"}</span>`, `${f(+n.percepciones||0)} · ISR ${f(+n.isr||0)}`));
-      // Lo que quité y ya no sale en la lista (por ejemplo, una nómina) también se puede volver a poner
-      const vistos = new Set([...(F.ingresos||[]).map(x=>x.uuid), ...(F.ePUE||[]).map(x=>x.uuid), ...(F.cobrosMes||[]).map(c=>c.f.uuid), ...(F.huerfE||[]).map(c=>c.uuid), ...(F.rPUE||[]).map(x=>x.uuid), ...(F.pagosMes||[]).map(c=>c.f.uuid), ...(F.huerfanos||[]).map(c=>c.uuid), ...(F.nm||[]).map(n=>n.uuid||n.id)]);
-      const otrosEx = S.sel.excluir.filter(u=>!vistos.has(u)).map(u=>it(u, esc(u.slice(0,8)), ""));
-      const tot = ing.length + tras.length + acr.length + nom.length;
-      return (tot ? "" : `<div class="empty" style="padding:14px">La app no tiene XML para este mes. Sube los tuyos.</div>`) + sec("Ingresos del mes (ISR)", ing) + sec("IVA cobrado", tras) + sec("IVA pagado (acreditable)", acr) + sec("Nóminas", nom) + sec("Quitados que ya no aparecen", otrosEx);
+      const kAll = calcMesMio(y, m, {...S.sel, excluir: []}), F = kAll.fuentes || {}, ex = new Set(S.sel.excluir), mkk = mesKey(y,m);
+      const subidos = new Set([...S.sel.docs.map(d=>d.uuid), ...S.sel.comps.map(c=>c.uuid), ...S.sel.noms.map(n=>n.uuid)]);
+      const allC = [...complementos, ...S.sel.comps], allF = [...facturas, ...S.sel.docs.filter(d=>!facturas.some(x=>x.uuid===d.uuid))];
+      const n2 = x => x ? f(+x) : "", u8 = u => String(u||"").slice(0,8), fc = d => String(d||"").slice(0,10);
+      const chk = u => `<input type="checkbox" data-mcx="${esc(u)}" ${ex.has(u)?"":"checked"} title="Quitar o poner en mi cálculo">`;
+      const sub = u => subidos.has(u) ? ` <span class="st parcial" style="font-size:10px">subido por ti</span> <button class="linkbtn" type="button" data-mcdel="${esc(u)}" style="font-size:11px">quitar XML</button>` : "";
+      const hoja = (titulo, nota, cols, filas, totIdx) => {
+        const vis = filas.filter(r=>!r.off);
+        const tot = totIdx.map(ix=>r2(vis.reduce((a,r)=>a+(+r.v[ix]||0),0)));
+        return `<div style="margin:14px 0 4px;font-weight:700">${titulo} <span class="fsub">(${filas.length})</span></div>${nota?`<div class="fsub" style="max-width:none;white-space:normal;margin-bottom:4px">${nota}</div>`:""}
+        ${filas.length ? `<div class="sheet" style="overflow:auto"><table class="decl mch" style="font-size:12px;min-width:100%"><thead><tr>${cols.map((c,ix)=>`<th class="${totIdx.includes(ix)?"num":""}">${c}</th>`).join("")}</tr></thead><tbody>
+          ${filas.map(r=>`<tr style="${r.off?"opacity:.45":""}">${r.v.map((x,ix)=>`<td class="${totIdx.includes(ix)?"num":""}">${totIdx.includes(ix) ? n2(x) : x}</td>`).join("")}</tr>`).join("")}
+          <tr style="background:var(--group);font-weight:700">${cols.map((c,ix)=>`<td class="num">${ix===0?"":totIdx.includes(ix)?f(tot[totIdx.indexOf(ix)]):ix===1?"Total":""}</td>`).join("")}</tr></tbody></table></div>` : `<div class="fsub" style="padding:4px 0 8px">Ninguna.</div>`}`;
+      };
+      // Facturas emitidas
+      const emi = F.ingresos || [];
+      const filaE = (x, conChk) => ({off: conChk && ex.has(x.uuid), v:[conChk?chk(x.uuid):"", esc(x.estadoSAT||"Vigente"), `${esc(x.folio||"")}<div class="uuid">${u8(x.uuid)}</div>${sub(x.uuid)}`, fc(x.fecha), esc(x.rfc||""), esc(x.nombre||""), esc(x.formaPago||""), esc(x.metodo||""), `<div style="max-width:220px;white-space:normal">${esc(x.conceptos||"")}</div>`, +x.subtotal||0, +x.total||0, +x.ivaBase||0, +x.iva||0]});
+      const colE = ["", "Estado SAT", "Folio / UUID", "Fecha emisión", "RFC receptor", "Nombre receptor", "Forma", "Método", "Conceptos", "SubTotal", "Total", "IVA 16 Base", "IVA 16 Importe"];
+      const pEmi = hoja("Facturas emitidas PPD", "Su subtotal cuenta en tus ingresos nominales (ISR). Su IVA cuenta hasta que te pagan (complementos).", colE, emi.filter(x=>x.metodo==="PPD").map(x=>filaE(x,true)), [9,10,11,12])
+        + hoja("Facturas emitidas PUE", "Cuentan en ingresos nominales y en IVA trasladado del mes.", colE, emi.filter(x=>x.metodo!=="PPD").map(x=>filaE(x,true)), [9,10,11,12]);
+      // Complementos (cobros y pagos del mes)
+      const filasComp = (lista, huer) => {
+        const out = [];
+        for(const c of lista){
+          const cs = allC.filter(z=>z.doc===c.f.uuid && String(z.fechaPago).slice(0,7)===mkk && !/cancel/i.test(z.estadoSAT||""));
+          if(cs.length) cs.forEach(z=>out.push({off: ex.has(c.f.uuid), v:[chk(c.f.uuid), fc(z.fechaPago), esc(z.rfc||c.f.rfc||""), esc(z.nombre||c.f.nombre||""), `${esc(c.f.folio||"")}<div class="uuid">${u8(z.uuid)}</div>${sub(z.uuid)}`, r2((+z.impPagado||0)+(+z.saldoInsoluto||0)), +z.impPagado||0, +z.saldoInsoluto||0, +z.ivaBase||+c.ivaBase||0, +z.iva||+c.iva||0]}));
+          else out.push({off: ex.has(c.f.uuid), v:[chk(c.f.uuid), "<span class='fsub'>pago en banco</span>", esc(c.f.rfc||""), esc(c.f.nombre||""), `${esc(c.f.folio||"")}<div class="uuid">${u8(c.f.uuid)}</div>`, "", r2(c.p*(+c.f.total||0)), "", r2(c.ivaBase ?? (+c.f.ivaBase||0)*c.p), r2(c.iva ?? (+c.f.iva||0)*c.p)]});
+        }
+        for(const z of huer) out.push({off: ex.has(z.uuid), v:[chk(z.uuid), fc(z.fechaPago), esc(z.rfc||""), esc(z.nombre||""), `<span class="fsub">sin su factura</span><div class="uuid">${u8(z.uuid)}</div>${sub(z.uuid)}`, r2((+z.impPagado||0)+(+z.saldoInsoluto||0)), +z.impPagado||0, +z.saldoInsoluto||0, +z.ivaBase||0, +z.iva||0]});
+        return out;
+      };
+      const colC = ["", "Fecha de pago", "RFC", "Nombre", "Folio factura / UUID", "Saldo anterior", "Pagado", "Saldo insoluto", "IVA 16 Base", "IVA 16 Importe"];
+      const pCE = hoja("Complementos emitidos (cobrados en el mes)", "Su IVA es tu IVA trasladado cobrado de facturas PPD.", colC, filasComp(F.cobrosMes||[], F.huerfE||[]), [5,6,7,8,9]);
+      const pCR = hoja("Complementos recibidos (pagados en el mes)", "Su IVA es tu IVA acreditable de facturas PPD.", colC, filasComp(F.pagosMes||[], F.huerfanos||[]), [5,6,7,8,9]);
+      // Facturas recibidas
+      const filaR = (x, conChk) => ({off: conChk && ex.has(x.uuid), v:[conChk?chk(x.uuid):"", esc(x.estadoSAT||"Vigente"), `${esc(x.folio||"")}<div class="uuid">${u8(x.uuid)}</div>${sub(x.uuid)}`, fc(x.fecha), esc(x.rfc||""), esc(x.nombre||""), esc(x.formaPago||""), esc(x.metodo||""), `<div style="max-width:200px;white-space:normal">${esc(x.conceptos||"")}</div>`, +x.subtotal||0, +x.total||0, +x.ivaBase||0, +x.iva||0, +x.isrRet||0, +x.ivaRet||0]});
+      const colR = ["", "Estado SAT", "Folio / UUID", "Fecha emisión", "RFC emisor", "Nombre emisor", "Forma", "Método", "Conceptos", "SubTotal", "Total", "IVA 16 Base", "IVA 16 Importe", "ISR retenido", "IVA retenido"];
+      const recPPD = allF.filter(x=>x.tipo==="recibida" && x.anio===y && x.mes===m && x.metodo==="PPD" && !/cancel/i.test(x.estadoSAT||""));
+      const rP = F.rPUE || [];
+      const pRec = hoja("Facturas recibidas PPD", "Informativas: su IVA cuenta cuando se pagan (ve Complementos recibidos).", colR, recPPD.map(x=>filaR(x,false)), [9,10,11,12,13,14])
+        + hoja("Facturas recibidas PUE", "Su IVA es acreditable en el mes.", colR, rP.filter(x=>!x.noDed).map(x=>filaR(x,true)), [9,10,11,12,13,14])
+        + hoja("No deducibles", "No suman IVA acreditable.", colR, rP.filter(x=>x.noDed).map(x=>filaR(x,true)), [9,10,11,12,13,14]);
+      // Nóminas
+      const colN = ["", "Fecha de pago", "Nombre", "Tipo", "Total percepciones", "Exento", "Total deducciones", "ISR retenido", "IMSS", "Neto"];
+      const pNom = hoja("Nóminas del mes", "Pagos de sueldos y asimilados, y su ISR retenido.", colN, (F.nm||[]).map(n=>{ const u = n.uuid||n.id; return {off: ex.has(u), v:[chk(u), fc(n.fechaPago), `${esc(n.nombre||"")}${sub(u)}`, +n.imss>0?"Sueldos":"Asimilados", +n.percepciones||0, +n.exento||0, +n.deducciones||0, +n.isr||0, +n.imss||0, +n.neto||0]}; }), [4,5,6,7,8,9]);
+      const cuenta = {emi: emi.length, ce: (F.cobrosMes||[]).length + (F.huerfE||[]).length, rec: recPPD.length + rP.length, cr: (F.pagosMes||[]).length + (F.huerfanos||[]).length, nom: (F.nm||[]).length};
+      dlg.querySelectorAll(".pairbar [data-mctab]").forEach(b=>{ const c = cuenta[b.dataset.mctab], i = b.querySelector("i"); if(c!=null && i) i.textContent = c; });
+      $("mcPane_emi").innerHTML = pEmi; $("mcPane_ce").innerHTML = pCE; $("mcPane_rec").innerHTML = pRec; $("mcPane_cr").innerHTML = pCR; $("mcPane_nom").innerHTML = pNom;
+      return "";
+    };
+    // Hoja CALCULO como la tuya
+    const pintarHoja = V => {
+      const B = mcValores(A, {}), fila = (sig, t, x, nota, tab, fuerte) => { const v = V[x], ap = B[x], dif = x && Math.abs((+v||0) - (+ap||0)) > (x==="coef"||x==="tasaISN" ? 1e-6 : 1);
+          return `<tr${fuerte?' style="font-weight:700;background:var(--group)"':""}><td style="width:34px;color:var(--muted)">${sig||""}</td><td>${t}</td><td class="num" style="white-space:nowrap">${x ? fmt(x, v) : ""}${dif ? `<div class="fsub" style="color:var(--late-ink);max-width:none">app: ${fmt(x, ap)}</div>` : ""}</td><td class="fsub" style="max-width:none;white-space:normal">${nota||""}${tab?` <button class="linkbtn" type="button" data-mctab="${tab}" style="font-size:11px">ver</button>`:""}</td></tr>`; };
+      const sec = t => `<tr class="sec"><td colspan="4"><strong>${t}</strong></td></tr>`;
+      const ivaTxt = V.ivaNeto < 0 ? "Saldo a favor" : "Cantidad a cargo";
+      $("mcPane_calc").innerHTML = `<div class="fsub" style="max-width:none;margin:8px 0">${esc((empresas.find(x=>x.id===empresa)||{}).nombre||"")} · ${MESES[m-1].toUpperCase()} ${y}. Los montos salen de tus XML palomeados (o de lo que escribas a mano en "Contra la app"). Si alguno es distinto al de la app, abajo ves el de la app en rojo.</div>
+      <table class="decl" style="width:100%;font-size:13px"><tbody>
+      ${sec("ISR personas morales")}${fila("", "Ingresos nominales facturados", "ingMes", "Subtotal de todas las facturas emitidas en el mes", "emi")}${fila("(+)", "Ingresos nominales de periodos anteriores", "ingAnt", "Suma de los ingresos nominales de los meses pasados")}${fila("(=)", "Total de ingresos nominales del periodo", "ingAcum")}${fila("(×)", "Coeficiente de utilidad", "coef")}${fila("(×)", "ISR al 30% sobre la utilidad", "isrCausado")}${fila("(−)", "Pagos provisionales anteriores", "pagosAnt")}${fila("", "Cantidad a pagar", "isrPM", "", "", true)}
+      ${sec("ISR retenciones por salarios")}${fila("", "Pagos de sueldos", "nomSue", "Columna total percepciones", "nom")}${fila("", "ISR retenido por sueldos", "isrSue", "", "nom")}${fila("", "Cantidad a pagar", "isrSue", "", "", true)}
+      ${sec("ISR retenciones por asimilados a salarios")}${fila("", "Pagos de asimilados a salarios", "nomAsi", "Columna total percepciones", "nom")}${fila("", "Cantidad a pagar", "isrAsi", "", "", true)}
+      ${sec("Impuesto al Valor Agregado · personas morales")}${fila("", "Valor de los actos o actividades gravados a la tasa del 16%", "trasBase", "Base 16% de facturas emitidas PUE y complementos cobrados en el mes", "ce")}${fila("", "IVA a cargo a la tasa del 16%", "tras", "IVA 16% de facturas PUE y complementos cobrados en el mes", "ce")}${fila("", "Total de los actos pagados a la tasa del 16%", "acrBase", "Base 16% de facturas recibidas PUE y complementos pagados", "cr")}${fila("", "Total de IVA acreditable", "acr", "IVA de facturas recibidas PUE y complementos pagados", "rec")}${fila("(−)", "IVA retenido por clientes", "ivaRetCli")}${fila("(+)", "Otras cantidades a cargo (IVA que retuviste)", "retIva", "Retenciones de IVA en facturas recibidas PUE y complementos pagados")}${fila("", ivaTxt, "ivaNeto", "", "", true)}
+      ${sec("IVA retenciones")}${fila("", "Cantidad a pagar", "retIva", "Retención de IVA en facturas recibidas", "rec", true)}
+      ${sec("Retención de ISR persona física y RESICO")}${fila("", "RESICO", "isrRES", "", "rec")}${fila("", "Persona física", "isrPF", "", "rec")}${fila("", "Total a pagar", "isrRet", "", "", true)}
+      ${sec("Impuesto sobre nómina")}${fila("", "Total de nómina (sueldos y asimilados)", "nomTot", "", "nom")}${fila("(×)", "Tasa", "tasaISN")}${fila("", "Total a pagar", "isn", "", "", true)}
+      ${sec("Impuesto cedular")}${fila("", "RESICO", "cedRES", "", "rec")}${fila("", "Persona física", "cedPF", "", "rec")}${fila("", "Total a pagar", "cedTot", "", "", true)}
+      ${sec(`Total de impuestos de ${MESES[m-1].toLowerCase()}`)}${fila("", "SAT", "totSAT")}${fila("", "SATEG", "totSATEG")}
+      </tbody></table>`;
     };
     const tabla = () => `<table class="decl" style="width:100%;font-size:13px"><thead><tr><th>Concepto</th><th class="num">De mis XML</th><th class="num" style="width:150px">Mi monto (a mano)</th><th class="num">App</th><th class="num">Diferencia</th></tr></thead><tbody>${MC_FILAS.map(([x, t])=>{
         if(!t && !NOM_CU[x] && !MC_EXTRA[x]) return `<tr class="sec"><td colspan="5"><strong>${x}</strong></td></tr>`;
@@ -7714,15 +7771,19 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
       dlg.querySelectorAll("[data-mcb]").forEach(td=>{ const x = td.dataset.mcb; td.textContent = fmt(x, deXml[x]); });
       dlg.querySelectorAll("[data-mcd]").forEach(td=>{ const x = td.dataset.mcd, d = x==="coef" ? +(V[x]-A[x]).toFixed(4) : x==="tasaISN" ? V[x]-A[x] : r2(V[x]-A[x]), ok = x==="coef"||x==="tasaISN" ? Math.abs(d)<1e-6 : Math.abs(d)<=1; if(!ok) n++;
         td.innerHTML = ok ? '<span class="st pagado" style="font-size:10px">Igual</span>' : `<strong style="color:var(--late-ink)">${fmt(x, d)}</strong>`; });
+      pintarHoja(V);
       $("mcResumen").innerHTML = n ? `<strong style="color:var(--late-ink)">${n} ${n===1?"renglón distinto":"renglones distintos"} a la app</strong>` : '<strong style="color:var(--done-ink)">Igual a la app</strong>';
       return V;
     };
-    const pintarLista = () => { $("mcLista").innerHTML = listaXml(); };
+    const pintarLista = () => { listaXml(); };
     dlg.innerHTML = `<h2 style="margin-bottom:2px">Mi cálculo de ${MESES[m-1].toLowerCase()} ${y}</h2>
-      <p class="fsub" style="max-width:none;white-space:normal;margin:0 0 10px">Parte de los XML de la app: quita los que no van, sube los que falten y, si quieres, escribe tu monto a mano en cualquier renglón (si lo dejas vacío, se usa el de tus XML). Nada de esto cambia el cálculo de la app. <span id="mcResumen"></span></p>
-      <div style="display:grid;grid-template-columns:minmax(280px,1fr) minmax(420px,1.5fr);gap:16px;align-items:start">
-        <div class="bpanel" style="margin:0"><h3 style="display:flex;justify-content:space-between;align-items:center;gap:8px">Mis XML del mes<span style="display:flex;gap:6px"><button class="btn sm" type="button" id="mcSubir">Subir XML o .zip</button><button class="linkbtn" type="button" id="mcTodos">Volver a palomear todos</button></span></h3><input type="file" id="mcFile" accept=".xml,.zip" multiple hidden><div id="mcLista" style="padding:4px 14px 12px;max-height:58vh;overflow:auto"></div></div>
-        <div class="bpanel" style="margin:0"><h3>Mi cálculo contra la app<small>Los ingresos y pagos de meses anteriores vienen de la app; si los tuyos son otros, escríbelos a mano.</small></h3><div style="max-height:58vh;overflow:auto">${tabla()}</div></div>
+      <p class="fsub" style="max-width:none;white-space:normal;margin:0 0 10px">Igual que tu Excel: una pestaña por hoja. Despalomea los XML que no van y sube los que falten. Nada de esto cambia el cálculo de la app. <span id="mcResumen"></span></p>
+      <div class="pairbar" style="flex-wrap:wrap;gap:6px;margin-bottom:8px">${[["calc","Cálculo"],["emi","Facturas emitidas"],["ce","Comp. emitidos"],["rec","Facturas recibidas"],["cr","Comp. recibidos"],["nom","Nóminas"],["vs","Contra la app"]].map(([t,n])=>`<button class="btn sm${t==="calc"?" primary":""}" type="button" data-mctab="${t}">${n}${["emi","ce","rec","cr","nom"].includes(t)?' <i style="font-style:normal;opacity:.7"></i>':""}</button>`).join("")}
+        <span style="margin-left:auto;display:flex;gap:6px;align-items:center"><button class="btn sm" type="button" id="mcSubir">Subir XML o .zip</button><button class="linkbtn" type="button" id="mcTodos">Volver a palomear todos</button></span></div>
+      <input type="file" id="mcFile" accept=".xml,.zip" multiple hidden>
+      <div style="max-height:64vh;overflow:auto">
+        <div class="mcpane" id="mcPane_calc"></div><div class="mcpane" id="mcPane_emi" hidden></div><div class="mcpane" id="mcPane_ce" hidden></div><div class="mcpane" id="mcPane_rec" hidden></div><div class="mcpane" id="mcPane_cr" hidden></div><div class="mcpane" id="mcPane_nom" hidden></div>
+        <div class="mcpane" id="mcPane_vs" hidden><p class="fsub" style="max-width:none;margin:8px 0">Si tu monto es otro, escríbelo a mano (si lo dejas vacío, se usa el de tus XML). Los ingresos y pagos de meses anteriores vienen de la app.</p>${tabla()}</div>
       </div>
       <div class="dlg-actions"><button class="btn" type="button" id="mcCancel">Cancelar</button><button class="btn primary" type="button" id="mcOk">Guardar mi cálculo</button></div>`;
     pintarLista(); pintarNumeros();
@@ -7748,6 +7809,7 @@ window.DRIVE_SCRIPT_TOKEN = "0cf361653cde6c369fa02309defcbee1";
         }catch(err){ setSaving(""); console.error(err); toast("No pude leer esos archivos."); } }
     };
     dlg.onclick = async e => {
+      const tb = e.target.closest("[data-mctab]"); if(tb){ tabAct = tb.dataset.mctab; dlg.querySelectorAll(".mcpane").forEach(p=>p.hidden = p.id!=="mcPane_"+tabAct); dlg.querySelectorAll(".pairbar [data-mctab]").forEach(b=>b.classList.toggle("primary", b.dataset.mctab===tabAct)); return; }
       if(e.target.closest("#mcSubir")){ $("mcFile").click(); return; }
       if(e.target.closest("#mcTodos")){ S.sel.excluir = []; pintarLista(); pintarNumeros(); return; }
       const del = e.target.closest("[data-mcdel]"); if(del){ const u = del.dataset.mcdel; S.sel.docs = S.sel.docs.filter(d=>d.uuid!==u); S.sel.comps = S.sel.comps.filter(c=>c.uuid!==u); S.sel.noms = S.sel.noms.filter(n=>n.uuid!==u); S.sel.excluir = S.sel.excluir.filter(x=>x!==u); pintarLista(); pintarNumeros(); return; }
